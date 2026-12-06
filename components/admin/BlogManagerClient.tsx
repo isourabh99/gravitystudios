@@ -7,11 +7,8 @@ import {
   Plus,
   Search,
   GripVertical,
-  Edit2,
-  Trash2,
   Eye,
   EyeOff,
-  ExternalLink,
   Check,
   X,
   FileText,
@@ -28,8 +25,10 @@ import {
 import CtaButton from "@/components/ui/CtaButton";
 import CustomInputField from "@/components/ui/CustomInputField";
 import CustomSelect from "@/components/ui/CustomSelect";
+import StudioActionButton from "@/components/ui/StudioActionButton";
 import ScrambleText from "@/components/ui/ScrambleText";
 import { useAdminTheme } from "@/components/admin/AdminThemeContext";
+import ResponsivePreview from "@/components/admin/ResponsivePreview";
 
 interface BlogManagerClientProps {
   initialBlogs: BlogPostItem[];
@@ -212,7 +211,7 @@ export default function BlogManagerClient({
             <h1 className={`text-xl sm:text-2xl font-bold font-mg12-bold tracking-tight ${textHeading}`}>
               <ScrambleText text="Blogs & Editorial CMS" hoverColor={accentColor} />
             </h1>
-            <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 font-mono text-[11px] font-bold">
+            <span className="px-2.5 py-1 rounded-none bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 font-mono text-[11px] font-bold">
               MONGODB DIRECT
             </span>
           </div>
@@ -232,7 +231,7 @@ export default function BlogManagerClient({
       </div>
 
       {toastMessage && (
-        <div className="p-4 rounded-xl bg-emerald-950/40 border border-emerald-500/30 text-emerald-300 text-xs font-mono flex items-center justify-between animate-fadeIn">
+        <div className="p-4 rounded-none bg-emerald-950/40 border border-emerald-500/30 text-emerald-300 text-xs font-mono flex items-center justify-between animate-fadeIn">
           <div className="flex items-center gap-2">
             <Check className="w-4 h-4 text-emerald-400" />
             <span>{toastMessage}</span>
@@ -244,15 +243,15 @@ export default function BlogManagerClient({
       )}
 
       {/* Control Bar: Search & Drag-Drop Instruction */}
-      <div className={`flex flex-col sm:flex-row items-center justify-between gap-4 p-4 rounded-2xl border ${cardCls}`}>
-        <div className="relative w-full sm:w-80">
-          <Search className="w-4 h-4 text-neutral-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
+      <div className={`flex flex-col sm:flex-row items-center justify-between gap-4 p-4 border ${cardCls}`}>
+        <div className="w-full sm:w-80">
+          <CustomInputField
+            label=""
+            name="searchPosts"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search posts in MongoDB..."
-            className={`w-full pl-10 pr-4 py-2 rounded-xl border font-mono text-xs placeholder-neutral-500 focus:outline-none transition-colors ${inputCls}`}
+            isDark={!isLight}
           />
         </div>
 
@@ -269,7 +268,7 @@ export default function BlogManagerClient({
       </div>
 
       {/* Blog Posts List Table */}
-      <div className={`rounded-2xl border overflow-hidden ${cardCls}`}>
+      <div className={`rounded-none border overflow-hidden ${cardCls}`}>
         {filteredBlogs.length > 0 ? (
           <div className={`divide-y ${borderSep}`}>
             {filteredBlogs.map((blog, index) => {
@@ -278,7 +277,7 @@ export default function BlogManagerClient({
 
               return (
                 <div
-                  key={blog.slug}
+                  key={`${blog.id || blog.slug}-${index}`}
                   draggable={true}
                   onDragStart={(e) => handleDragStart(e, index)}
                   onDragOver={(e) => handleDragOver(e, index)}
@@ -306,7 +305,7 @@ export default function BlogManagerClient({
                       {blog.number || `0${index + 1}`}
                     </span>
 
-                    <div className="w-16 h-12 rounded-xl bg-neutral-900 border border-neutral-800 overflow-hidden shrink-0 relative">
+                    <div className="w-16 h-12 rounded-none bg-neutral-900 border border-neutral-800 overflow-hidden shrink-0 relative">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={blog.coverImage || "/favicon.svg"}
@@ -332,23 +331,20 @@ export default function BlogManagerClient({
 
                   {/* Right: Actions */}
                   <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
-                    <Link
+                    <StudioActionButton
+                      action="view"
                       href={`/news/${blog.slug}`}
                       target="_blank"
-                      className={`p-2 rounded-lg border text-xs transition-colors ${
-                        isLight
-                          ? "bg-neutral-100 hover:bg-neutral-200 text-neutral-700 border-neutral-300"
-                          : "bg-neutral-900 hover:bg-neutral-800 text-neutral-400 border-neutral-800"
-                      }`}
+                      isDark={!isLight}
+                      size="sm"
                       title="Preview on Live Site"
-                    >
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </Link>
+                      ariaLabel="Preview on Live Site"
+                    />
 
                     <button
                       type="button"
                       onClick={() => handleTogglePublish(blog.slug)}
-                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-mono transition-colors cursor-pointer ${
+                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-none border text-xs font-mono transition-colors cursor-pointer ${
                         blog.published
                           ? "bg-emerald-500/10 text-emerald-500 border-emerald-500/20 font-bold"
                           : isLight
@@ -360,30 +356,45 @@ export default function BlogManagerClient({
                       <span className="hidden sm:inline">{blog.published ? "PUBLISHED" : "DRAFT"}</span>
                     </button>
 
-                    <button
-                      type="button"
+                    <StudioActionButton
+                      action="edit"
+                      isDark={!isLight}
+                      size="sm"
                       onClick={() => {
                         setEditingBlog({ ...blog });
                         setIsCreatingNew(false);
                       }}
-                      className={`p-2 rounded-lg border transition-colors cursor-pointer ${
-                        isLight
-                          ? "bg-neutral-100 hover:bg-neutral-200 text-neutral-700 border-neutral-300"
-                          : "bg-neutral-900 hover:bg-neutral-800 text-neutral-300 border-neutral-800"
-                      }`}
                       title="Edit Post"
-                    >
-                      <Edit2 className="w-3.5 h-3.5" />
-                    </button>
+                      ariaLabel="Edit Post"
+                    />
 
-                    <button
-                      type="button"
-                      onClick={() => setDeleteConfirmSlug(blog.slug)}
-                      className="p-2 rounded-lg border border-rose-500/20 bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 transition-colors cursor-pointer"
-                      title="Delete Post"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                    {deleteConfirmSlug === blog.slug ? (
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(blog.slug)}
+                          className="px-2.5 py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-mono font-bold cursor-pointer"
+                        >
+                          CONFIRM DELETE
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDeleteConfirmSlug(null)}
+                          className="px-2 py-1.5 border border-neutral-700 text-neutral-400 hover:text-white text-[10px] font-mono cursor-pointer"
+                        >
+                          CANCEL
+                        </button>
+                      </div>
+                    ) : (
+                      <StudioActionButton
+                        action="delete"
+                        isDark={!isLight}
+                        size="sm"
+                        onClick={() => setDeleteConfirmSlug(blog.slug)}
+                        title="Delete Post"
+                        ariaLabel="Delete Post"
+                      />
+                    )}
                   </div>
                 </div>
               );
@@ -403,56 +414,31 @@ export default function BlogManagerClient({
         )}
       </div>
 
-      {/* Delete Confirmation Modal */}
-      {deleteConfirmSlug && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs">
-          <div className={`max-w-md w-full p-6 rounded-2xl border space-y-4 shadow-2xl ${cardCls}`}>
-            <h3 className={`text-base font-bold ${textHeading}`}>Delete Blog Post</h3>
-            <p className={`text-xs font-mono leading-relaxed ${textSub}`}>
-              Are you sure you want to permanently delete this post from MongoDB Atlas? This action cannot be reversed.
-            </p>
-            <div className="flex justify-end gap-3 pt-2">
-              <button
-                type="button"
-                onClick={() => setDeleteConfirmSlug(null)}
-                className={`px-4 py-2 rounded-xl text-xs font-mono border transition-colors ${
-                  isLight ? "bg-neutral-100 hover:bg-neutral-200 border-neutral-300 text-black" : "bg-neutral-900 hover:bg-neutral-800 border-neutral-800 text-white"
-                }`}
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={() => handleDelete(deleteConfirmSlug)}
-                className="px-4 py-2 rounded-xl text-xs font-mono bg-rose-600 hover:bg-rose-700 text-white font-bold transition-colors"
-              >
-                Delete from MongoDB
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Edit / Create Blog Post Modal */}
+      {/* INLINE BLOG POST EDITOR + SMALL LIVE PREVIEW (NO MODALS) */}
       {editingBlog && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs overflow-y-auto">
-          <div className={`max-w-2xl w-full p-6 sm:p-8 rounded-2xl border space-y-6 shadow-2xl my-8 ${cardCls}`}>
-            <div className={`flex items-center justify-between pb-4 border-b ${borderSep}`}>
-              <div className="flex items-center gap-3">
-                <Newspaper className="w-5 h-5 text-[#ED3327]" />
+        <div className={`p-6 sm:p-8 border space-y-6 ${cardCls}`}>
+          <div className={`flex items-center justify-between pb-4 border-b ${borderSep}`}>
+            <div className="flex items-center gap-3">
+              <Newspaper className="w-5 h-5 text-[#ED3327]" />
+              <div>
                 <h3 className={`text-base sm:text-lg font-bold font-mg12-bold ${textHeading}`}>
                   {isCreatingNew ? "Create New Blog Post" : `Edit Post: ${editingBlog.title}`}
                 </h3>
+                <span className="text-[10px] font-mono text-blue-400">API: /api/pages/blogs/list</span>
               </div>
-              <button
-                onClick={() => setEditingBlog(null)}
-                className="p-1.5 rounded-lg text-neutral-400 hover:text-black dark:hover:text-white"
-              >
-                <X className="w-5 h-5" />
-              </button>
             </div>
+            <button
+              type="button"
+              onClick={() => setEditingBlog(null)}
+              className="px-3 py-1.5 border border-neutral-800 text-xs font-mono text-neutral-400 hover:text-white flex items-center gap-1.5 cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+              <span>CLOSE EDITOR</span>
+            </button>
+          </div>
 
-            <form onSubmit={handleSaveModal} className="space-y-4">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <form onSubmit={handleSaveModal} className="lg:col-span-8 space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <CustomInputField
                   label="Post Title"
@@ -557,6 +543,61 @@ export default function BlogManagerClient({
                 </div>
               </div>
             </form>
+
+            {/* Desktop + Mobile Card Preview */}
+            <div className="lg:col-span-4">
+              <ResponsivePreview
+                title="LIVE PREVIEW"
+                renderDesktop={() => (
+                  <div className="bg-[#F4F4F0] text-neutral-900 p-4 space-y-3">
+                    <div className="aspect-[16/10] bg-black relative overflow-hidden">
+                      {editingBlog.coverImage && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={editingBlog.coverImage}
+                          alt={editingBlog.title || "Preview"}
+                          className="w-full h-full object-cover"
+                        />
+                      )}
+                      <span className="absolute bottom-2 left-2 px-2 py-0.5 bg-black/80 text-white font-mono text-[9px] uppercase tracking-wider">
+                        {editingBlog.badge || editingBlog.category || "INSIGHT"}
+                      </span>
+                    </div>
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="space-y-1">
+                        <h4 className="font-mg12-bold text-sm font-bold leading-snug line-clamp-2">
+                          {editingBlog.title || "Untitled Article"}
+                        </h4>
+                        <p className="text-[10px] font-mono text-neutral-500">
+                          {editingBlog.publishedAt || "Today"} · {editingBlog.category}
+                        </p>
+                      </div>
+                      <span className="w-6 h-6 bg-[#ED3327] text-white flex items-center justify-center text-xs shrink-0">
+                        ↗
+                      </span>
+                    </div>
+                  </div>
+                )}
+                renderMobile={() => (
+                  <div className="bg-[#F4F4F0] text-neutral-900 p-3 space-y-2">
+                    <div className="aspect-[16/10] bg-black relative overflow-hidden">
+                      {editingBlog.coverImage && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={editingBlog.coverImage}
+                          alt={editingBlog.title || "Preview"}
+                          className="w-full h-full object-cover"
+                        />
+                      )}
+                    </div>
+                    <h4 className="font-mg12-bold text-xs font-bold leading-snug line-clamp-2">
+                      {editingBlog.title || "Untitled Article"}
+                    </h4>
+                    <p className="text-[9px] font-mono text-neutral-500">{editingBlog.category}</p>
+                  </div>
+                )}
+              />
+            </div>
           </div>
         </div>
       )}

@@ -61,9 +61,9 @@ export default function TrafficBarChart({
             </div>
 
             {/* Progress track */}
-            <div className="w-full h-2 bg-neutral-900 rounded-full overflow-hidden border border-neutral-800/80">
+            <div className="w-full h-2 bg-neutral-900 rounded-none overflow-hidden border border-neutral-800/80">
               <div
-                className="h-full rounded-full transition-all duration-500 ease-out"
+                className="h-full rounded-none transition-all duration-500 ease-out"
                 style={{
                   width: `${pct}%`,
                   backgroundColor: isHovered ? accentColor : "#333333",

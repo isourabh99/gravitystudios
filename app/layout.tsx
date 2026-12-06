@@ -7,7 +7,9 @@ import GoogleAnalytics from "@/components/analytics/GoogleAnalytics";
 import MetaPixel from "@/components/analytics/MetaPixel";
 import ScrollRestoration from "@/components/providers/ScrollRestoration";
 import { Analytics } from "@vercel/analytics/next";
-import { getCMSStore } from "@/lib/cms/store";
+import { SpeedInsights } from "@vercel/speed-insights/next";
+import { getCMSStore, getActiveNavbarTheme } from "@/lib/cms/store";
+import { CMSProvider } from "@/components/providers/CMSProvider";
 
 const mg12Bold = localFont({
   src: "./fonts/mg12-bold.woff2",
@@ -95,8 +97,10 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const store = await getCMSStore();
-  const theme = store.theme;
+  const [store, activeNavbar] = await Promise.all([
+    getCMSStore(),
+    getActiveNavbarTheme(),
+  ]);
   const geo = store.geo;
   const tracking = store.tracking;
 
@@ -122,8 +126,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         contactPoint: {
           "@type": "ContactPoint",
           contactType: "customer support",
-          email: store.branding.contactEmail || "isourabhsoni99@gmail.com",
-          telephone: store.branding.contactPhone || "+91-8871795472",
+          email: "isourabhsoni99@gmail.com",
+          telephone: "+91-8871795472",
         },
         sameAs: [
           geo.linkedinUrl || "https://linkedin.com/in/isourabh99",
@@ -150,20 +154,20 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       suppressHydrationWarning
     >
       <head>
-        <link rel="icon" href={store.branding.faviconUrl || "/favicon.svg"} type="image/svg+xml" />
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 
-        {/* Dynamic Theme Color Injection */}
+        {/* Studio Color Tokens */}
         <style
           dangerouslySetInnerHTML={{
             __html: `
               :root {
-                --background: ${theme.background || "#000000"};
-                --foreground: ${theme.foreground || "#F4F4F0"};
-                --accent-color: ${theme.accentColor || "#ED3327"};
-                --button-bg: ${theme.buttonBgColor || "#000000"};
-                --button-text: ${theme.buttonTextColor || "#FFFFFF"};
-                --button-hover-bg: ${theme.buttonHoverBg || "#ED3327"};
-                --scramble-hover: ${theme.scrambleHoverColor || "#ED3327"};
+                --background: #000000;
+                --foreground: #F4F4F0;
+                --accent-color: #ED3327;
+                --button-bg: #000000;
+                --button-text: #FFFFFF;
+                --button-hover-bg: #ED3327;
+                --scramble-hover: #ED3327;
               }
             `,
           }}
@@ -179,14 +183,20 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <ScrollRestoration />
         <GoogleAnalytics gaId={tracking.googleAnalyticsId} />
         <MetaPixel pixelId={tracking.metaPixelEnabled ? tracking.metaPixelId : undefined} />
-        {tracking.vercelAnalyticsEnabled && <Analytics />}
+        {tracking.vercelAnalyticsEnabled && <Analytics debug={false} />}
+        <SpeedInsights debug={false} />
         {tracking.customHeadScripts && (
           <div dangerouslySetInnerHTML={{ __html: tracking.customHeadScripts }} />
         )}
         <SmoothScrollProvider>
-          <UniversalLoaderWrapper>
-            {children}
-          </UniversalLoaderWrapper>
+          <CMSProvider
+            navbar={activeNavbar}
+            footer={store.footer}
+          >
+            <UniversalLoaderWrapper>
+              {children}
+            </UniversalLoaderWrapper>
+          </CMSProvider>
         </SmoothScrollProvider>
       </body>
     </html>

@@ -1,5 +1,5 @@
 import React from "react";
-import { getBlogPosts, getThemeSettings } from "@/lib/cms/store";
+import { getBlogPosts } from "@/lib/cms/store";
 import BlogManagerClient from "@/components/admin/BlogManagerClient";
 
 export const metadata = {
@@ -8,15 +8,12 @@ export const metadata = {
 };
 
 export default async function AdminBlogsPage() {
-  const [blogs, theme] = await Promise.all([
-    getBlogPosts(),
-    getThemeSettings(),
-  ]);
+  const blogs = await getBlogPosts();
 
   return (
     <BlogManagerClient
       initialBlogs={blogs}
-      accentColor={theme.accentColor}
+      accentColor="#ED3327"
     />
   );
 }

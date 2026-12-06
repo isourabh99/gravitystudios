@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence, useScroll } from "framer-motion";
-import { PROJECTS, Project } from "@/data/projectsData";
+import type { Project } from "@/data/projectsData";
 import ProjectDetailDrawer from "@/components/projects/ProjectDetailDrawer";
 import CtaButton from "@/components/ui/CtaButton";
 import ScrambleText from "@/components/ui/ScrambleText";
@@ -21,113 +21,6 @@ interface ClientTestimonial {
   projectSlug: string;
   linkedIn?: string;
 }
-
-const CLIENT_TESTIMONIALS: ClientTestimonial[] = [
-  {
-    id: "client-1",
-    name: "Rohan Mehta",
-    role: "CEO & Co-founder, Sutra Enterprise",
-    company: "Sutra CRM",
-    image: "/images/clients/indian-client-1.jpg?v=3",
-    objectPosition: "center 20%",
-    quote:
-      "Gravity translated our enterprise AI workflows into an effortless, ultra-responsive digital benchmark. Inbound enterprise inquiries jumped by 240% within the first month.",
-    projectSlug: "sutra-crm",
-    linkedIn: "https://linkedin.com",
-  },
-  {
-    id: "client-2",
-    name: "Ananya Singhal",
-    role: "Founder & Creative Director, Indus Luxe",
-    company: "Indus Luxe",
-    image: "/images/clients/indian-client-2.jpg?v=3",
-    objectPosition: "center 15%",
-    quote:
-      "The craftsmanship and motion fidelity Gravity brought to Indus Luxe redefined how heritage luxury is experienced online. Fluid, immersive, and exquisitely detailed.",
-    projectSlug: "indus-luxe",
-    linkedIn: "https://linkedin.com",
-  },
-  {
-    id: "client-3",
-    name: "Vikram Malhotra",
-    role: "CTO & Co-founder, Sarva Cloud Systems",
-    company: "Sarva CMS",
-    image: "/images/clients/indian-client-3.jpg?v=3",
-    objectPosition: "center 20%",
-    quote:
-      "The Gravity engineering team delivered blazing-fast headless WebGL interactions with zero compromise on accessibility. The most capable creative tech partner we've worked with.",
-    projectSlug: "sarva-cms",
-    linkedIn: "https://linkedin.com",
-  },
-  {
-    id: "client-4",
-    name: "Devika Rao",
-    role: "Co-founder & Head of Product, Kala 3D",
-    company: "Kala Studio",
-    image: "/images/clients/indian-client-4.jpg?v=3",
-    objectPosition: "center 15%",
-    quote:
-      "Working with Gravity was simply delightful. They immediately grasped our technical nuances and turned our 3D spatial product into a breathtaking benchmark.",
-    projectSlug: "kala-studio",
-    linkedIn: "https://linkedin.com",
-  },
-  {
-    id: "client-5",
-    name: "Aditya Verma",
-    role: "Managing Partner, Kosh Wealth & Capital",
-    company: "Kosh Wealth",
-    image: "/images/clients/indian-client-5.jpg?v=3",
-    objectPosition: "center 20%",
-    quote:
-      "In fintech, trust and speed are everything. Gravity built a high-frequency algorithmic terminal interface that gave our institutional investors immense confidence.",
-    projectSlug: "kosh-wealth",
-    linkedIn: "https://linkedin.com",
-  },
-  {
-    id: "client-6",
-    name: "Kabir Sen",
-    role: "VP of Operations, Pravaah Freight",
-    company: "Pravaah Logistics",
-    image: "/images/clients/indian-client-6.jpg?v=3",
-    objectPosition: "center 15%",
-    quote:
-      "Gravity transformed our real-time telemetry tracking into an intuitive, visually stunning mission control interface. Real-time fleet visibility reached 99.8%.",
-    projectSlug: "pravaah-logistics",
-    linkedIn: "https://linkedin.com",
-  },
-  {
-    id: "client-7",
-    name: "Dr. Meera Nambiar",
-    role: "Chief Medical Officer, Veda Clinical",
-    company: "Veda Health",
-    image: "/images/clients/indian-client-7.jpg?v=3",
-    objectPosition: "center 20%",
-    quote:
-      "Patient intelligence requires utmost empathy and clinical clarity. Gravity delivered a healthcare experience that makes complex diagnostics feel accessible and human.",
-    projectSlug: "veda-health",
-    linkedIn: "https://linkedin.com",
-  },
-  {
-    id: "client-8",
-    name: "Arjun Nair",
-    role: "Head of AI & Robotics, Drishti Labs",
-    company: "Drishti AI",
-    image: "/images/clients/indian-client-8.jpg?v=3",
-    objectPosition: "center 20%",
-    quote:
-      "Gravity pushes the absolute boundary of real-time 3D, WebGL, and generative interfaces. Our spatial computer vision platform now leads the global industry standard.",
-    projectSlug: "drishti-ai",
-    linkedIn: "https://linkedin.com",
-  },
-];
-
-// Paired for desktop: 2 cards per slide (4 slides total)
-const CLIENT_PAIRS: [ClientTestimonial, ClientTestimonial][] = [
-  [CLIENT_TESTIMONIALS[0], CLIENT_TESTIMONIALS[1]],
-  [CLIENT_TESTIMONIALS[2], CLIENT_TESTIMONIALS[3]],
-  [CLIENT_TESTIMONIALS[4], CLIENT_TESTIMONIALS[5]],
-  [CLIENT_TESTIMONIALS[6], CLIENT_TESTIMONIALS[7]],
-];
 
 interface ClientCardProps {
   client: ClientTestimonial;
@@ -269,9 +162,35 @@ function ClientCard({ client, onOpenCaseStudy, isMobile }: ClientCardProps) {
 
 export default function ClientsSection() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [clientsList, setClientsList] = useState<ClientTestimonial[]>([]);
+  const [projectsList, setProjectsList] = useState<Project[]>([]);
   const lenis = useSmoothScroll();
 
-  // Desktop Pinned Scroll Container (400vh)
+  useEffect(() => {
+    fetch("/api/pages/home/clients")
+      .then((res) => res.json())
+      .then((res) => {
+        const items = res?.data?.clients || res?.data?.items;
+        if (Array.isArray(items)) setClientsList(items);
+      })
+      .catch(() => {});
+
+    fetch("/api/cms/projects")
+      .then((res) => res.json())
+      .then((res) => {
+        if (res?.success && Array.isArray(res.projects)) setProjectsList(res.projects);
+      })
+      .catch(() => {});
+  }, []);
+
+  const clientPairs: ClientTestimonial[][] = [];
+  for (let i = 0; i < clientsList.length; i += 2) {
+    clientPairs.push(clientsList.slice(i, i + 2));
+  }
+  const totalDesktopSlides = Math.max(1, clientPairs.length);
+  const totalMobileSlides = Math.max(1, clientsList.length);
+
+  // Desktop Pinned Scroll Container
   const desktopContainerRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress: desktopProgress } = useScroll({
     target: desktopContainerRef,
@@ -282,13 +201,13 @@ export default function ClientsSection() {
 
   useEffect(() => {
     const unsubscribe = desktopProgress.on("change", (latest) => {
-      const idx = Math.min(3, Math.max(0, Math.floor(latest * 4)));
+      const idx = Math.min(totalDesktopSlides - 1, Math.max(0, Math.floor(latest * totalDesktopSlides)));
       setDesktopSlide(idx);
     });
     return () => unsubscribe();
-  }, [desktopProgress]);
+  }, [desktopProgress, totalDesktopSlides]);
 
-  // Mobile Pinned Scroll Container (800vh for 8 individual slides)
+  // Mobile Pinned Scroll Container
   const mobileContainerRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress: mobileProgress } = useScroll({
     target: mobileContainerRef,
@@ -299,11 +218,11 @@ export default function ClientsSection() {
 
   useEffect(() => {
     const unsubscribe = mobileProgress.on("change", (latest) => {
-      const idx = Math.min(7, Math.max(0, Math.floor(latest * 8)));
+      const idx = Math.min(totalMobileSlides - 1, Math.max(0, Math.floor(latest * totalMobileSlides)));
       setMobileSlide(idx);
     });
     return () => unsubscribe();
-  }, [mobileProgress]);
+  }, [mobileProgress, totalMobileSlides]);
 
   // Section entry scramble trigger: fires once when reaching clients section after hero
   const sectionRef = useRef<HTMLElement>(null);
@@ -340,8 +259,8 @@ export default function ClientsSection() {
   }, [lenis]);
 
   const handleOpenCaseStudy = (projectSlug: string) => {
-    const matched = PROJECTS.find((p) => p.slug === projectSlug) || PROJECTS[0];
-    setSelectedProject(matched);
+    const matched = projectsList.find((p) => p.slug === projectSlug) || projectsList[0] || null;
+    if (matched) setSelectedProject(matched);
   };
 
   const handleDesktopDotClick = (idx: number) => {
@@ -393,10 +312,10 @@ export default function ClientsSection() {
               {/* Progress Indicator Dots */}
               <div className="flex items-center gap-3">
                 <span className="font-mono text-xs text-neutral-400 uppercase tracking-widest">
-                  PAIR 0{desktopSlide + 1} / 04
+                  PAIR {String(desktopSlide + 1).padStart(2, "0")} / {String(totalDesktopSlides).padStart(2, "0")}
                 </span>
                 <div className="flex items-center gap-1.5">
-                  {CLIENT_PAIRS.map((_, idx) => (
+                  {clientPairs.map((_, idx) => (
                     <button
                       key={idx}
                       type="button"
@@ -493,27 +412,34 @@ export default function ClientsSection() {
                 </div>
               </div>
 
-              {/* PARTS 2 & 3: The 2 Client Cards (Top-aligned & Hover-Aligned to h-[430px] xl:h-[435px]) */}
+              {/* PARTS 2 & 3: The Client Cards */}
               <div className="col-span-2">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={desktopSlide}
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -20 }}
-                    transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-                    className="grid grid-cols-2 gap-6 xl:gap-8 items-start"
-                  >
-                    <ClientCard
-                      client={CLIENT_PAIRS[desktopSlide][0]}
-                      onOpenCaseStudy={handleOpenCaseStudy}
-                    />
-                    <ClientCard
-                      client={CLIENT_PAIRS[desktopSlide][1]}
-                      onOpenCaseStudy={handleOpenCaseStudy}
-                    />
-                  </motion.div>
-                </AnimatePresence>
+                {clientPairs.length === 0 ? (
+                  <div className="h-[330px] border border-neutral-800 bg-neutral-950/60 flex items-center justify-center">
+                    <p className="font-mono text-xs uppercase tracking-widest text-neutral-500">
+                      No client testimonials configured yet. Add via CMS API.
+                    </p>
+                  </div>
+                ) : (
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={desktopSlide}
+                      initial={{ opacity: 0, x: 20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -20 }}
+                      transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                      className="grid grid-cols-2 gap-6 xl:gap-8 items-start"
+                    >
+                      {clientPairs[desktopSlide]?.map((c) => (
+                        <ClientCard
+                          key={c.id}
+                          client={c}
+                          onOpenCaseStudy={handleOpenCaseStudy}
+                        />
+                      ))}
+                    </motion.div>
+                  </AnimatePresence>
+                )}
               </div>
             </div>
           </div>
@@ -550,11 +476,11 @@ export default function ClientsSection() {
                     />
                   </h2>
                   <span className="font-mono text-[10px] text-neutral-400 uppercase tracking-widest mt-0.5 block">
-                    SLIDE 0{mobileSlide + 1} / 08
+                    SLIDE {String(mobileSlide + 1).padStart(2, "0")} / {String(totalMobileSlides).padStart(2, "0")}
                   </span>
                 </div>
                 <div className="flex items-center gap-1">
-                  {CLIENT_TESTIMONIALS.map((_, idx) => (
+                  {clientsList.map((_, idx) => (
                     <span
                       key={idx}
                       className={`h-1.5 transition-all duration-300 rounded-none ${
@@ -567,22 +493,32 @@ export default function ClientsSection() {
 
               {/* Middle: Exactly 1 Large Card per Slide on Mobile (Expanded by default!) */}
               <div className="flex-1 flex flex-col justify-center my-auto py-2">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={mobileSlide}
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                    className="w-full max-w-[340px] sm:max-w-[360px] mx-auto"
-                  >
-                    <ClientCard
-                      client={CLIENT_TESTIMONIALS[mobileSlide]}
-                      onOpenCaseStudy={handleOpenCaseStudy}
-                      isMobile={true}
-                    />
-                  </motion.div>
-                </AnimatePresence>
+                {clientsList.length === 0 ? (
+                  <div className="py-12 border border-neutral-800 text-center">
+                    <p className="font-mono text-xs uppercase tracking-widest text-neutral-500">
+                      No clients configured yet.
+                    </p>
+                  </div>
+                ) : (
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={mobileSlide}
+                      initial={{ opacity: 0, scale: 0.95 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.95 }}
+                      transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                      className="w-full max-w-[340px] sm:max-w-[360px] mx-auto"
+                    >
+                      {clientsList[mobileSlide] && (
+                        <ClientCard
+                          client={clientsList[mobileSlide]}
+                          onOpenCaseStudy={handleOpenCaseStudy}
+                          isMobile={true}
+                        />
+                      )}
+                    </motion.div>
+                  </AnimatePresence>
+                )}
               </div>
 
               <p className="text-center font-mono text-[9px] text-neutral-500 uppercase tracking-widest pb-1">

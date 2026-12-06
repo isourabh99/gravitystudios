@@ -13,12 +13,14 @@ import {
   Share2,
   HelpCircle,
   Plus,
-  Trash2,
   ExternalLink,
 } from "lucide-react";
 import { PageMetaConfig, GEOSettings, FAQBlock } from "@/lib/cms/types";
 import { updateSEOAction, updateGEOAction } from "@/app/admin/actions";
-import CtaButton from "@/components/ui/CtaButton";
+import Button from "@/components/ui/Button";
+import CustomInputField from "@/components/ui/CustomInputField";
+import CustomSelect from "@/components/ui/CustomSelect";
+import StudioActionButton from "@/components/ui/StudioActionButton";
 import ScrambleText from "@/components/ui/ScrambleText";
 import { useAdminTheme } from "@/components/admin/AdminThemeContext";
 import { StudioSegmentedToggle } from "@/components/ui/StudioToggle";
@@ -174,7 +176,7 @@ ${geo.contextualQA.map((qa) => `### Q: ${qa.question}\nA: ${qa.answer}\n`).join(
             <h1 className={`text-xl sm:text-2xl font-bold font-mg12-bold tracking-tight ${textHeading}`}>
               <ScrambleText text="SEO & Generative Engine Optimization (GEO)" hoverColor={accentColor} />
             </h1>
-            <span className="px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-500 font-mono text-[11px] font-bold">
+            <span className="px-2.5 py-1 rounded-none bg-amber-500/10 border border-amber-500/20 text-amber-500 font-mono text-[11px] font-bold">
               AI SEARCH READY
             </span>
           </div>
@@ -183,19 +185,20 @@ ${geo.contextualQA.map((qa) => `### Q: ${qa.question}\nA: ${qa.answer}\n`).join(
           </p>
         </div>
 
-        <CtaButton
+        <Button
           onClick={handleSave}
-          variant="brand"
+          variant="white-green"
           shape="square"
           disabled={isPending}
           className="!py-3 !px-6 text-xs font-mono font-bold self-start sm:self-auto"
         >
-          {isPending ? "SAVING..." : "SAVE & SYNC TO MONGODB"}
-        </CtaButton>
+          <Save className="w-3.5 h-3.5" />
+          <span>{isPending ? "SAVING..." : "SAVE & SYNC TO MONGODB"}</span>
+        </Button>
       </div>
 
       {toastMessage && (
-        <div className="p-4 rounded-xl bg-emerald-950/40 border border-emerald-500/30 text-emerald-300 text-xs font-mono flex items-center justify-between animate-fadeIn">
+        <div className="p-4 rounded-none bg-emerald-950/40 border border-emerald-500/30 text-emerald-300 text-xs font-mono flex items-center justify-between animate-fadeIn">
           <div className="flex items-center gap-2">
             <Check className="w-4 h-4 text-emerald-400" />
             <span>{toastMessage}</span>
@@ -207,7 +210,7 @@ ${geo.contextualQA.map((qa) => `### Q: ${qa.question}\nA: ${qa.answer}\n`).join(
       )}
 
       {/* AI Search Readiness Meter Banner */}
-      <div className={`p-6 rounded-2xl border flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden ${cardCls}`}>
+      <div className={`p-6 rounded-none border flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden ${cardCls}`}>
         <div className="space-y-1.5 z-10">
           <div className="flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-amber-400" />
@@ -277,7 +280,7 @@ ${geo.contextualQA.map((qa) => `### Q: ${qa.question}\nA: ${qa.answer}\n`).join(
       {/* TAB 1: GEO AI KNOWLEDGE MODULE */}
       {activeTab === "geo" && (
         <div className="space-y-6">
-          <div className={`p-6 rounded-2xl border space-y-6 ${cardCls}`}>
+          <div className={`p-6 rounded-none border space-y-6 ${cardCls}`}>
             <div className={`flex items-center justify-between pb-4 border-b ${borderSep}`}>
               <div>
                 <h2 className={`text-sm font-bold font-mg12-bold ${textHeading}`}>
@@ -287,171 +290,144 @@ ${geo.contextualQA.map((qa) => `### Q: ${qa.question}\nA: ${qa.answer}\n`).join(
                   Defines the primary developer identity, verified awards, and 3D WebGL authority
                 </p>
               </div>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-neutral-900 border border-neutral-800 text-neutral-400">
+              <span className={`text-[10px] font-mono px-2 py-0.5 border ${subCardCls} ${textSub}`}>
                 SCHEMA: {geo.schemaType}
               </span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="space-y-1.5">
-                <label className="block text-xs font-mono uppercase tracking-wider text-neutral-400">
-                  Developer Name
-                </label>
-                <input
-                  type="text"
-                  value={geo.developerName}
-                  onChange={(e) => setGeo({ ...geo, developerName: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-lg bg-black border border-neutral-800 text-white font-mono text-xs focus:outline-none focus:border-[#ED3327]"
-                />
-              </div>
+              <CustomInputField
+                label="Developer Name"
+                name="developerName"
+                value={geo.developerName}
+                onChange={(e) => setGeo({ ...geo, developerName: e.target.value })}
+                isDark={!isLight}
+              />
 
-              <div className="space-y-1.5">
-                <label className="block text-xs font-mono uppercase tracking-wider text-neutral-400">
-                  Studio Name
-                </label>
-                <input
-                  type="text"
-                  value={geo.studioName}
-                  onChange={(e) => setGeo({ ...geo, studioName: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-lg bg-black border border-neutral-800 text-white font-mono text-xs focus:outline-none focus:border-[#ED3327]"
-                />
-              </div>
+              <CustomInputField
+                label="Studio Name"
+                name="studioName"
+                value={geo.studioName}
+                onChange={(e) => setGeo({ ...geo, studioName: e.target.value })}
+                isDark={!isLight}
+              />
 
-              <div className="space-y-1.5">
-                <label className="block text-xs font-mono uppercase tracking-wider text-neutral-400">
-                  Structured Schema Type
-                </label>
-                <select
-                  value={geo.schemaType}
-                  onChange={(e) => setGeo({ ...geo, schemaType: e.target.value as any })}
-                  className="w-full px-3.5 py-2.5 rounded-lg bg-black border border-neutral-800 text-white font-mono text-xs focus:outline-none focus:border-[#ED3327]"
-                >
-                  <option value="Person">Person (Individual Expert)</option>
-                  <option value="Organization">Organization (Creative Studio)</option>
-                  <option value="ProfilePage">ProfilePage (Developer Hub)</option>
-                </select>
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="block text-xs font-mono uppercase tracking-wider text-neutral-400">
-                Primary Headline & Positioning
-              </label>
-              <input
-                type="text"
-                value={geo.headline}
-                onChange={(e) => setGeo({ ...geo, headline: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-lg bg-black border border-neutral-800 text-white font-mono text-xs focus:outline-none focus:border-[#ED3327]"
+              <CustomSelect
+                label="Structured Schema Type"
+                options={["Person", "Organization", "ProfilePage"]}
+                value={geo.schemaType}
+                onChange={(val) => setGeo({ ...geo, schemaType: val as any })}
+                isDark={!isLight}
               />
             </div>
 
+            <CustomInputField
+              label="Primary Headline & Positioning"
+              name="headline"
+              value={geo.headline}
+              onChange={(e) => setGeo({ ...geo, headline: e.target.value })}
+              isDark={!isLight}
+            />
+
             <div className="space-y-1.5">
-              <label className="block text-xs font-mono uppercase tracking-wider text-neutral-400">
-                Rich AI-Readable Studio Narrative (Crucial for Generative Search Models)
-              </label>
-              <textarea
+              <CustomInputField
+                label="Rich AI-Readable Studio Narrative (Crucial for Generative Search Models)"
+                name="aiReadableSummary"
+                multiline
                 rows={4}
                 value={geo.aiReadableSummary}
                 onChange={(e) => setGeo({ ...geo, aiReadableSummary: e.target.value })}
                 placeholder="Explain the studio's technical command over WebGL, Three.js shaders, Next.js 16..."
-                className="w-full px-3.5 py-2.5 rounded-lg bg-black border border-neutral-800 text-white font-mono text-xs leading-relaxed focus:outline-none focus:border-[#ED3327]"
+                isDark={!isLight}
               />
               <p className="text-[11px] font-mono text-neutral-500">
                 Generative AI models extract this semantic paragraph to formulate natural language answers when asked: &quot;Who are the top WebGL developers?&quot;
               </p>
             </div>
 
-            <div className="space-y-1.5">
-              <label className="block text-xs font-mono uppercase tracking-wider text-neutral-400">
-                Verified Expertise Tags (comma separated)
-              </label>
-              <input
-                type="text"
-                value={geo.expertiseTags.join(", ")}
-                onChange={(e) =>
-                  setGeo({
-                    ...geo,
-                    expertiseTags: e.target.value.split(",").map((s) => s.trim()).filter(Boolean),
-                  })
-                }
-                className="w-full px-3.5 py-2.5 rounded-lg bg-black border border-neutral-800 text-white font-mono text-xs focus:outline-none focus:border-[#ED3327]"
-              />
-            </div>
+            <CustomInputField
+              label="Verified Expertise Tags (comma separated)"
+              name="expertiseTags"
+              value={geo.expertiseTags.join(", ")}
+              onChange={(e) =>
+                setGeo({
+                  ...geo,
+                  expertiseTags: e.target.value.split(",").map((s) => s.trim()).filter(Boolean),
+                })
+              }
+              isDark={!isLight}
+            />
 
-            <div className="space-y-1.5">
-              <label className="block text-xs font-mono uppercase tracking-wider text-neutral-400">
-                Target AI Recommendation Prompt
-              </label>
-              <input
-                type="text"
-                value={geo.targetRecommendations}
-                onChange={(e) => setGeo({ ...geo, targetRecommendations: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-lg bg-black border border-neutral-800 text-white font-mono text-xs focus:outline-none focus:border-[#ED3327]"
-              />
-            </div>
+            <CustomInputField
+              label="Target AI Recommendation Prompt"
+              name="targetRecommendations"
+              value={geo.targetRecommendations}
+              onChange={(e) => setGeo({ ...geo, targetRecommendations: e.target.value })}
+              isDark={!isLight}
+            />
           </div>
 
           {/* Contextual Q&A Module */}
-          <div className="p-6 rounded-2xl bg-[#09090A] border border-neutral-800/80 space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-neutral-900">
+          <div className={`p-6 rounded-none border space-y-4 ${cardCls}`}>
+            <div className={`flex items-center justify-between pb-3 border-b ${borderSep}`}>
               <div>
-                <h3 className="text-sm font-bold text-white font-mg12-bold">
+                <h3 className={`text-sm font-bold font-mg12-bold ${textHeading}`}>
                   Contextual Case-Study Q&A (Rich Direct Answers)
                 </h3>
-                <p className="text-[11px] font-mono text-neutral-400">
+                <p className={`text-[11px] font-mono ${textSub}`}>
                   Question-answer pairs structured for AI reasoning engines and FAQ schema
                 </p>
               </div>
 
-              <button
+              <Button
                 type="button"
+                size="sm"
+                variant="outline"
                 onClick={handleAddQA}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-neutral-900 hover:bg-neutral-800 text-neutral-200 border border-neutral-800 font-mono text-xs cursor-pointer"
+                className="!px-3.5 !py-2"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Add Q&A Block</span>
-              </button>
+              </Button>
             </div>
 
             <div className="space-y-4">
               {geo.contextualQA.map((qa, index) => (
                 <div
                   key={index}
-                  className="p-4 rounded-xl bg-neutral-950 border border-neutral-800/80 space-y-3 relative group"
+                  className={`p-4 rounded-none border space-y-3 relative group ${subCardCls}`}
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-[11px] text-neutral-500 uppercase font-bold">
                       PAIR 0{index + 1}
                     </span>
-                    <button
-                      type="button"
+                    <StudioActionButton
+                      action="delete"
+                      isDark={!isLight}
+                      size="sm"
                       onClick={() => handleRemoveQA(index)}
-                      className="text-neutral-500 hover:text-rose-400 transition-colors cursor-pointer"
                       title="Remove Pair"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
-
-                  <div className="space-y-1">
-                    <label className="block text-[11px] font-mono text-neutral-400">Question</label>
-                    <input
-                      type="text"
-                      value={qa.question}
-                      onChange={(e) => handleUpdateQA(index, "question", e.target.value)}
-                      className="w-full px-3 py-2 rounded-lg bg-black border border-neutral-800 text-white font-mono text-xs"
+                      ariaLabel="Remove Pair"
                     />
                   </div>
 
-                  <div className="space-y-1">
-                    <label className="block text-[11px] font-mono text-neutral-400">Answer</label>
-                    <textarea
-                      rows={2}
-                      value={qa.answer}
-                      onChange={(e) => handleUpdateQA(index, "answer", e.target.value)}
-                      className="w-full px-3 py-2 rounded-lg bg-black border border-neutral-800 text-white font-mono text-xs leading-relaxed"
-                    />
-                  </div>
+                  <CustomInputField
+                    label="Question"
+                    name={`qa-q-${index}`}
+                    value={qa.question}
+                    onChange={(e) => handleUpdateQA(index, "question", e.target.value)}
+                    isDark={!isLight}
+                  />
+
+                  <CustomInputField
+                    label="Answer"
+                    name={`qa-a-${index}`}
+                    multiline
+                    rows={2}
+                    value={qa.answer}
+                    onChange={(e) => handleUpdateQA(index, "answer", e.target.value)}
+                    isDark={!isLight}
+                  />
                 </div>
               ))}
             </div>
@@ -467,14 +443,19 @@ ${geo.contextualQA.map((qa) => `### Q: ${qa.question}\nA: ${qa.answer}\n`).join(
             <span className="text-xs font-mono uppercase tracking-widest text-neutral-500 block px-2">
               SELECT PAGE
             </span>
-            {["home", "projects", "services", "contact"].map((pageKey) => (
+            {["home", "projects", "services", "studio", "industries", "news", "contact"].map((pageKey) => (
               <button
                 key={pageKey}
+                type="button"
                 onClick={() => setSelectedPage(pageKey)}
-                className={`w-full text-left px-3.5 py-2.5 rounded-xl font-mono text-xs transition-all cursor-pointer flex items-center justify-between ${
+                className={`w-full text-left px-3.5 py-2.5 rounded-none font-mono text-xs transition-all cursor-pointer flex items-center justify-between border ${
                   selectedPage === pageKey
-                    ? "bg-neutral-900 border border-neutral-800 text-white font-bold"
-                    : "text-neutral-400 hover:text-white hover:bg-neutral-950"
+                    ? isLight
+                      ? "bg-white border-black text-black font-bold"
+                      : "bg-neutral-900 border-neutral-700 text-white font-bold"
+                    : isLight
+                    ? "border-transparent text-neutral-600 hover:text-black hover:bg-neutral-100"
+                    : "border-transparent text-neutral-400 hover:text-white hover:bg-neutral-950"
                 }`}
               >
                 <span className="capitalize">{pageKey} Page</span>
@@ -484,9 +465,9 @@ ${geo.contextualQA.map((qa) => `### Q: ${qa.question}\nA: ${qa.answer}\n`).join(
           </div>
 
           {/* Page Meta Fields */}
-          <div className="lg:col-span-9 p-6 rounded-2xl bg-[#09090A] border border-neutral-800/80 space-y-5">
-            <div className="flex items-center justify-between pb-3 border-b border-neutral-900">
-              <h3 className="text-sm font-bold text-white font-mg12-bold capitalize">
+          <div className={`lg:col-span-9 p-6 rounded-none border space-y-5 ${cardCls}`}>
+            <div className={`flex items-center justify-between pb-3 border-b ${borderSep}`}>
+              <h3 className={`text-sm font-bold font-mg12-bold capitalize ${textHeading}`}>
                 {selectedPage} Meta & Open Graph Configuration
               </h3>
               <span className="text-xs font-mono text-neutral-500">
@@ -494,13 +475,13 @@ ${geo.contextualQA.map((qa) => `### Q: ${qa.question}\nA: ${qa.answer}\n`).join(
               </span>
             </div>
 
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-xs font-mono">
-                <label className="text-neutral-400 uppercase tracking-wider">Page Title (&lt;title&gt;)</label>
-                <span className="text-neutral-500">{currentPageSEO.title?.length || 0} / 60 chars</span>
+            <div className="space-y-1">
+              <div className="flex items-center justify-end text-[10px] font-mono text-neutral-500">
+                <span>{currentPageSEO.title?.length || 0} / 60 chars</span>
               </div>
-              <input
-                type="text"
+              <CustomInputField
+                label="Page Title (<title>)"
+                name="seoTitle"
                 value={currentPageSEO.title}
                 onChange={(e) =>
                   setSeo({
@@ -508,16 +489,18 @@ ${geo.contextualQA.map((qa) => `### Q: ${qa.question}\nA: ${qa.answer}\n`).join(
                     [selectedPage]: { ...currentPageSEO, title: e.target.value },
                   })
                 }
-                className="w-full px-3.5 py-2.5 rounded-lg bg-black border border-neutral-800 text-white font-mono text-xs focus:outline-none focus:border-[#ED3327]"
+                isDark={!isLight}
               />
             </div>
 
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-xs font-mono">
-                <label className="text-neutral-400 uppercase tracking-wider">Meta Description</label>
-                <span className="text-neutral-500">{currentPageSEO.description?.length || 0} / 160 chars</span>
+            <div className="space-y-1">
+              <div className="flex items-center justify-end text-[10px] font-mono text-neutral-500">
+                <span>{currentPageSEO.description?.length || 0} / 160 chars</span>
               </div>
-              <textarea
+              <CustomInputField
+                label="Meta Description"
+                name="seoDescription"
+                multiline
                 rows={3}
                 value={currentPageSEO.description}
                 onChange={(e) =>
@@ -526,60 +509,52 @@ ${geo.contextualQA.map((qa) => `### Q: ${qa.question}\nA: ${qa.answer}\n`).join(
                     [selectedPage]: { ...currentPageSEO, description: e.target.value },
                   })
                 }
-                className="w-full px-3.5 py-2.5 rounded-lg bg-black border border-neutral-800 text-white font-mono text-xs leading-relaxed focus:outline-none focus:border-[#ED3327]"
+                isDark={!isLight}
               />
             </div>
 
-            <div className="space-y-1.5">
-              <label className="block text-xs font-mono uppercase tracking-wider text-neutral-400">
-                Keywords (comma separated)
-              </label>
-              <input
-                type="text"
-                value={currentPageSEO.keywords?.join(", ") || ""}
-                onChange={(e) =>
-                  setSeo({
-                    ...seo,
-                    [selectedPage]: {
-                      ...currentPageSEO,
-                      keywords: e.target.value.split(",").map((s) => s.trim()).filter(Boolean),
-                    },
-                  })
-                }
-                className="w-full px-3.5 py-2.5 rounded-lg bg-black border border-neutral-800 text-white font-mono text-xs"
-              />
-            </div>
+            <CustomInputField
+              label="Keywords (comma separated)"
+              name="seoKeywords"
+              value={currentPageSEO.keywords?.join(", ") || ""}
+              onChange={(e) =>
+                setSeo({
+                  ...seo,
+                  [selectedPage]: {
+                    ...currentPageSEO,
+                    keywords: e.target.value.split(",").map((s) => s.trim()).filter(Boolean),
+                  },
+                })
+              }
+              isDark={!isLight}
+            />
 
-            <div className="space-y-1.5">
-              <label className="block text-xs font-mono uppercase tracking-wider text-neutral-400">
-                Open Graph Image URL (og:image)
-              </label>
-              <input
-                type="text"
-                value={currentPageSEO.ogImage || ""}
-                onChange={(e) =>
-                  setSeo({
-                    ...seo,
-                    [selectedPage]: { ...currentPageSEO, ogImage: e.target.value },
-                  })
-                }
-                placeholder="/projects/sutra-web.jpg"
-                className="w-full px-3.5 py-2.5 rounded-lg bg-black border border-neutral-800 text-white font-mono text-xs"
-              />
-            </div>
+            <CustomInputField
+              label="Open Graph Image URL (og:image)"
+              name="seoOgImage"
+              value={currentPageSEO.ogImage || ""}
+              onChange={(e) =>
+                setSeo({
+                  ...seo,
+                  [selectedPage]: { ...currentPageSEO, ogImage: e.target.value },
+                })
+              }
+              placeholder="/projects/sutra-web.jpg"
+              isDark={!isLight}
+            />
 
             {/* Google SERP Preview Box */}
-            <div className="p-4 rounded-xl bg-neutral-950 border border-neutral-800 space-y-1 font-sans">
+            <div className={`p-4 rounded-none border space-y-1 font-sans ${subCardCls}`}>
               <span className="text-[10px] font-mono text-neutral-500 uppercase tracking-wider block mb-1">
                 GOOGLE SEARCH SERP PREVIEW
               </span>
-              <div className="text-xs text-neutral-400 font-mono">
+              <div className="text-xs text-neutral-500 font-mono">
                 https://gravitystudios.com &gt; {selectedPage === "home" ? "" : selectedPage}
               </div>
-              <div className="text-base text-blue-400 hover:underline cursor-pointer font-medium">
+              <div className="text-base text-blue-500 hover:underline cursor-pointer font-medium">
                 {currentPageSEO.title || "Gravity Studios — Benchmark of Digital Innovation"}
               </div>
-              <div className="text-xs text-neutral-400 line-clamp-2 leading-relaxed">
+              <div className={`text-xs line-clamp-2 leading-relaxed ${textSub}`}>
                 {currentPageSEO.description || "Digital experiences, WebGL, and real-time 3D interactive applications."}
               </div>
             </div>
@@ -589,20 +564,20 @@ ${geo.contextualQA.map((qa) => `### Q: ${qa.question}\nA: ${qa.answer}\n`).join(
 
       {/* TAB 3: JSON-LD SCHEMA PREVIEW */}
       {activeTab === "schema" && (
-        <div className="p-6 rounded-2xl bg-[#09090A] border border-neutral-800/80 space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-neutral-900">
+        <div className={`p-6 rounded-none border space-y-4 ${cardCls}`}>
+          <div className={`flex items-center justify-between pb-3 border-b ${borderSep}`}>
             <div>
-              <h3 className="text-sm font-bold text-white font-mg12-bold">
+              <h3 className={`text-sm font-bold font-mg12-bold ${textHeading}`}>
                 Dynamic JSON-LD Structured Data Schema
               </h3>
-              <p className="text-[11px] font-mono text-neutral-400">
+              <p className={`text-[11px] font-mono ${textSub}`}>
                 Injected automatically into the website &lt;head&gt; for Google Rich Results
               </p>
             </div>
-            <span className="text-xs font-mono text-emerald-400">VALID SCHEMA</span>
+            <span className="text-xs font-mono text-emerald-500 font-bold">VALID SCHEMA</span>
           </div>
 
-          <pre className="p-4 rounded-xl bg-black border border-neutral-900 text-xs font-mono text-neutral-300 overflow-x-auto max-h-96 leading-relaxed">
+          <pre className={`p-4 rounded-none border text-xs font-mono overflow-x-auto max-h-96 leading-relaxed ${subCardCls} ${textHeading}`}>
             {JSON.stringify(generatedJsonLd, null, 2)}
           </pre>
         </div>
@@ -610,13 +585,13 @@ ${geo.contextualQA.map((qa) => `### Q: ${qa.question}\nA: ${qa.answer}\n`).join(
 
       {/* TAB 4: LLMS.TXT ENDPOINT PREVIEW */}
       {activeTab === "llmstxt" && (
-        <div className="p-6 rounded-2xl bg-[#09090A] border border-neutral-800/80 space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-neutral-900">
+        <div className={`p-6 rounded-none border space-y-4 ${cardCls}`}>
+          <div className={`flex items-center justify-between pb-3 border-b ${borderSep}`}>
             <div>
-              <h3 className="text-sm font-bold text-white font-mg12-bold">
+              <h3 className={`text-sm font-bold font-mg12-bold ${textHeading}`}>
                 Dynamic /llms.txt AI Crawler Manifest
               </h3>
-              <p className="text-[11px] font-mono text-neutral-400">
+              <p className={`text-[11px] font-mono ${textSub}`}>
                 Standard format read by LLM agents, Gemini, and Claude web crawlers
               </p>
             </div>
@@ -624,14 +599,14 @@ ${geo.contextualQA.map((qa) => `### Q: ${qa.question}\nA: ${qa.answer}\n`).join(
               href="/llms.txt"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs font-mono text-neutral-400 hover:text-white flex items-center gap-1.5"
+              className={`text-xs font-mono flex items-center gap-1.5 ${textSub} hover:text-[#ED3327]`}
             >
               <span>OPEN /llms.txt</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
           </div>
 
-          <pre className="p-4 rounded-xl bg-black border border-neutral-900 text-xs font-mono text-neutral-300 overflow-x-auto max-h-96 leading-relaxed whitespace-pre-wrap">
+          <pre className={`p-4 rounded-none border text-xs font-mono overflow-x-auto max-h-96 leading-relaxed whitespace-pre-wrap ${subCardCls} ${textHeading}`}>
             {generatedLlmsTxt}
           </pre>
         </div>

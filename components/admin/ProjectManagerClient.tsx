@@ -4,9 +4,6 @@ import React, { useState, useTransition } from "react";
 import {
   FolderGit2,
   Plus,
-  Trash2,
-  Edit3,
-  ExternalLink,
   Check,
   Search,
   X,
@@ -23,8 +20,10 @@ import {
 import CtaButton from "@/components/ui/CtaButton";
 import CustomInputField from "@/components/ui/CustomInputField";
 import CustomSelect from "@/components/ui/CustomSelect";
+import StudioActionButton from "@/components/ui/StudioActionButton";
 import ScrambleText from "@/components/ui/ScrambleText";
 import { useAdminTheme } from "@/components/admin/AdminThemeContext";
+import ResponsivePreview from "@/components/admin/ResponsivePreview";
 
 interface ProjectManagerClientProps {
   initialProjects: ProjectItem[];
@@ -234,7 +233,7 @@ export default function ProjectManagerClient({
             <h1 className={`text-xl sm:text-2xl font-bold font-mg12-bold tracking-tight ${textHeading}`}>
               <ScrambleText text="Project Case Studies CMS" hoverColor={accentColor} />
             </h1>
-            <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 font-mono text-[11px] font-bold">
+            <span className="px-2 py-0.5 rounded-none bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 font-mono text-[11px] font-bold">
               MONGODB DIRECT
             </span>
           </div>
@@ -255,7 +254,7 @@ export default function ProjectManagerClient({
       </div>
 
       {toastMessage && (
-        <div className="p-4 rounded-xl bg-emerald-950/40 border border-emerald-500/30 text-emerald-300 text-xs font-mono flex items-center justify-between animate-fadeIn">
+        <div className="p-4 rounded-none bg-emerald-950/40 border border-emerald-500/30 text-emerald-300 text-xs font-mono flex items-center justify-between animate-fadeIn">
           <div className="flex items-center gap-2">
             <Check className="w-4 h-4 text-emerald-400" />
             <span>{toastMessage}</span>
@@ -267,15 +266,15 @@ export default function ProjectManagerClient({
       )}
 
       {/* Control Bar: Search & Drag-Drop Instruction */}
-      <div className={`flex flex-col sm:flex-row items-center justify-between gap-4 p-4 rounded-2xl border ${cardCls}`}>
-        <div className="relative w-full sm:w-80">
-          <Search className="w-4 h-4 text-neutral-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
+      <div className={`flex flex-col sm:flex-row items-center justify-between gap-4 p-4 border ${cardCls}`}>
+        <div className="w-full sm:w-80">
+          <CustomInputField
+            label=""
+            name="searchProjects"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search real case studies in MongoDB..."
-            className={`w-full pl-10 pr-4 py-2 rounded-xl border font-mono text-xs placeholder-neutral-500 focus:outline-none transition-colors ${inputCls}`}
+            isDark={!isLight}
           />
         </div>
 
@@ -292,7 +291,7 @@ export default function ProjectManagerClient({
       </div>
 
       {/* Projects List Table with Drag-and-Drop */}
-      <div className={`rounded-2xl border overflow-hidden ${cardCls}`}>
+      <div className={`rounded-none border overflow-hidden ${cardCls}`}>
         {filteredProjects.length > 0 ? (
           <div className="divide-y divide-neutral-900">
             {filteredProjects.map((project, index) => {
@@ -301,7 +300,7 @@ export default function ProjectManagerClient({
 
               return (
                 <div
-                  key={project.slug}
+                  key={`${project.id || project.slug}-${index}`}
                   draggable={true}
                   onDragStart={(e) => handleDragStart(e, index)}
                   onDragOver={(e) => handleDragOver(e, index)}
@@ -331,7 +330,7 @@ export default function ProjectManagerClient({
                     </span>
 
                     {/* Thumbnail */}
-                    <div className="w-16 h-12 rounded-lg bg-neutral-900 border border-neutral-800 overflow-hidden shrink-0 relative">
+                    <div className={`w-16 h-12 rounded-none border overflow-hidden shrink-0 relative ${isLight ? "bg-neutral-100 border-neutral-300" : "bg-neutral-900 border-neutral-800"}`}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={project.images?.[0]?.src || project.video?.poster || "/favicon.svg"}
@@ -343,14 +342,14 @@ export default function ProjectManagerClient({
                     {/* Title & Metadata */}
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <h3 className="text-sm font-semibold text-white group-hover:text-[#ED3327] transition-colors truncate">
+                        <h3 className={`text-sm font-semibold group-hover:text-[#ED3327] transition-colors truncate ${textHeading}`}>
                           <ScrambleText text={project.title} hoverColor={accentColor} interactive={true} />
                         </h3>
-                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-neutral-900 border border-neutral-800 text-neutral-400">
+                        <span className={`text-[10px] font-mono px-1.5 py-0.5 border ${isLight ? "bg-neutral-100 border-neutral-300 text-neutral-600" : "bg-neutral-900 border-neutral-800 text-neutral-400"}`}>
                           {project.year}
                         </span>
                       </div>
-                      <p className="text-xs font-mono text-neutral-400 truncate">
+                      <p className={`text-xs font-mono truncate ${textSub}`}>
                         {project.client} · {project.category}
                       </p>
                     </div>
@@ -359,35 +358,58 @@ export default function ProjectManagerClient({
                   {/* Right: Actions */}
                   <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
                     {project.liveUrl && (
-                      <a
+                      <StudioActionButton
+                        action="view"
                         href={project.liveUrl}
                         target="_blank"
-                        rel="noopener noreferrer"
-                        className="p-2 rounded-lg bg-neutral-900 hover:bg-neutral-800 text-neutral-400 hover:text-white border border-neutral-800 transition-colors"
+                        isDark={!isLight}
+                        size="sm"
                         title="Visit Live Site"
-                      >
-                        <ExternalLink className="w-4 h-4" />
-                      </a>
+                        ariaLabel="Visit Live Site"
+                      />
                     )}
 
-                    <button
+                    <StudioActionButton
+                      action="edit"
+                      label="Edit"
+                      isDark={!isLight}
+                      size="sm"
                       onClick={() => {
                         setEditingProject(project);
                         setIsCreatingNew(false);
                       }}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-neutral-900 hover:bg-neutral-800 text-neutral-200 hover:text-white border border-neutral-800 font-mono text-xs transition-colors cursor-pointer"
-                    >
-                      <Edit3 className="w-3.5 h-3.5" />
-                      <span>Edit</span>
-                    </button>
+                      title="Edit Project"
+                      ariaLabel="Edit Project"
+                    />
 
-                    <button
-                      onClick={() => setDeleteConfirmSlug(project.slug)}
-                      className="p-2 rounded-lg bg-neutral-900 hover:bg-rose-950/40 text-neutral-500 hover:text-rose-400 border border-neutral-800 hover:border-rose-900/50 transition-colors cursor-pointer"
-                      title="Delete Project"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+                    {deleteConfirmSlug === project.slug ? (
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteConfirm(project.slug)}
+                          disabled={isPending}
+                          className="px-2.5 py-1.5 bg-rose-600 hover:bg-rose-700 text-white font-mono text-[10px] font-bold cursor-pointer"
+                        >
+                          {isPending ? "..." : "CONFIRM DELETE"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDeleteConfirmSlug(null)}
+                          className={`px-2 py-1.5 border font-mono text-[10px] cursor-pointer ${isLight ? "border-neutral-300 text-neutral-600 hover:text-black" : "border-neutral-700 text-neutral-400 hover:text-white"}`}
+                        >
+                          CANCEL
+                        </button>
+                      </div>
+                    ) : (
+                      <StudioActionButton
+                        action="delete"
+                        isDark={!isLight}
+                        size="sm"
+                        onClick={() => setDeleteConfirmSlug(project.slug)}
+                        title="Delete Project"
+                        ariaLabel="Delete Project"
+                      />
+                    )}
                   </div>
                 </div>
               );
@@ -396,14 +418,14 @@ export default function ProjectManagerClient({
         ) : (
           /* Empty State when no real projects exist yet in MongoDB */
           <div className="p-16 text-center space-y-4 font-mono">
-            <div className="w-12 h-12 mx-auto rounded-xl flex items-center justify-center bg-neutral-900 text-neutral-500 border border-neutral-800">
+            <div className={`w-12 h-12 mx-auto rounded-none flex items-center justify-center border ${isLight ? "bg-neutral-100 text-neutral-500 border-neutral-300" : "bg-neutral-900 text-neutral-500 border-neutral-800"}`}>
               <FolderGit2 className="w-6 h-6" />
             </div>
             <div className="space-y-1">
-              <h3 className="text-sm font-bold text-white uppercase tracking-wider">
+              <h3 className={`text-sm font-bold uppercase tracking-wider ${textHeading}`}>
                 No Case Studies in MongoDB Yet
               </h3>
-              <p className="text-xs text-neutral-400 max-w-md mx-auto">
+              <p className={`text-xs max-w-md mx-auto ${textSub}`}>
                 Ready to add your real client work! Click the button below to publish your first case study directly into your MongoDB cluster.
               </p>
             </div>
@@ -416,66 +438,92 @@ export default function ProjectManagerClient({
         )}
       </div>
 
-      {/* DELETE CONFIRMATION MODAL */}
-      {deleteConfirmSlug && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
-          <div className="max-w-md w-full p-6 rounded-2xl bg-[#0C0C0D] border border-neutral-800 space-y-4 shadow-2xl">
-            <h3 className="text-base font-bold text-white font-mg12-bold">
-              Confirm Deletion from MongoDB
-            </h3>
-            <p className="text-xs font-mono text-neutral-400">
-              Are you sure you want to remove <strong className="text-white">{deleteConfirmSlug}</strong> from MongoDB Atlas?
-            </p>
-            <div className="flex items-center justify-end gap-3 pt-3">
-              <button
-                onClick={() => setDeleteConfirmSlug(null)}
-                className="px-4 py-2 rounded-lg bg-neutral-900 text-neutral-300 font-mono text-xs hover:bg-neutral-800"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={() => handleDeleteConfirm(deleteConfirmSlug)}
-                disabled={isPending}
-                className="px-4 py-2 rounded-lg bg-rose-600 text-white font-mono text-xs font-bold hover:bg-rose-500"
-              >
-                {isPending ? "Deleting..." : "Delete Permanently"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* EDIT / CREATE PROJECT MODAL */}
+      {/* INLINE PROJECT EDITOR + SMALL LIVE PREVIEW (NO MODALS) */}
       {editingProject && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/85 backdrop-blur-md overflow-y-auto">
-          <div className="relative w-full max-w-4xl p-6 sm:p-8 rounded-2xl bg-[#09090A] border border-neutral-800 shadow-[0_25px_80px_rgba(0,0,0,0.9)] max-h-[90vh] overflow-y-auto space-y-6">
-            <div className="flex items-center justify-between pb-4 border-b border-neutral-900">
-              <div className="flex items-center gap-3">
-                <div
-                  className="w-8 h-8 rounded-lg flex items-center justify-center text-black font-bold text-xs"
-                  style={{ backgroundColor: accentColor }}
-                >
-                  <FolderGit2 className="w-4 h-4" />
+        <div className={`p-6 sm:p-8 border space-y-6 ${cardCls}`}>
+          <div className={`flex flex-wrap items-center justify-between gap-4 pb-4 border-b ${borderSep}`}>
+            <div className="flex items-center gap-3">
+              <div
+                className="w-8 h-8 rounded-none flex items-center justify-center text-black font-bold text-xs"
+                style={{ backgroundColor: accentColor }}
+              >
+                <FolderGit2 className="w-4 h-4" />
+              </div>
+              <div>
+                <h2 className="text-base font-bold text-white font-mg12-bold">
+                  {isCreatingNew ? "Create Real Case Study in MongoDB" : `Editing: ${editingProject.title}`}
+                </h2>
+                <p className="text-[11px] font-mono text-blue-400">
+                  API: /api/pages/projects/list · Slug: /projects/{editingProject.slug}
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setEditingProject(null)}
+              className="px-3 py-1.5 border border-neutral-800 text-xs font-mono text-neutral-400 hover:text-white flex items-center gap-1.5 cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+              <span>CLOSE EDITOR</span>
+            </button>
+          </div>
+
+          {/* Desktop + Mobile Project Card Preview */}
+          <ResponsivePreview
+            title="LIVE PREVIEW — PROJECT CARD"
+            renderDesktop={() => (
+              <div className="p-4 bg-black text-white grid grid-cols-12 gap-4 items-center">
+                <div className="col-span-4 aspect-[16/10] bg-neutral-900 border border-neutral-800 overflow-hidden">
+                  {(editingProject.images?.[0]?.src || editingProject.video?.poster) && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={editingProject.images?.[0]?.src || editingProject.video?.poster}
+                      alt={editingProject.title}
+                      className="w-full h-full object-cover"
+                    />
+                  )}
                 </div>
-                <div>
-                  <h2 className="text-base font-bold text-white font-mg12-bold">
-                    {isCreatingNew ? "Create Real Case Study in MongoDB" : `Editing: ${editingProject.title}`}
-                  </h2>
-                  <p className="text-[11px] font-mono text-neutral-400">
-                    Slug: /projects/{editingProject.slug}
+                <div className="col-span-8 space-y-1.5">
+                  <div className="flex items-center gap-2 text-[10px] font-mono text-neutral-400">
+                    <span>{editingProject.number}</span>
+                    <span>·</span>
+                    <span>{editingProject.category}</span>
+                    <span>·</span>
+                    <span>{editingProject.year}</span>
+                  </div>
+                  <h4 className="font-mg12-bold text-lg text-white">
+                    {editingProject.title || "Untitled Case Study"}
+                  </h4>
+                  <p className="text-xs text-neutral-400 line-clamp-2">
+                    {editingProject.tagline || "Project tagline preview..."}
                   </p>
                 </div>
               </div>
+            )}
+            renderMobile={() => (
+              <div className="p-3 bg-black text-white space-y-2">
+                <div className="aspect-[16/10] bg-neutral-900 border border-neutral-800 overflow-hidden">
+                  {(editingProject.images?.[0]?.src || editingProject.video?.poster) && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={editingProject.images?.[0]?.src || editingProject.video?.poster}
+                      alt={editingProject.title}
+                      className="w-full h-full object-cover"
+                    />
+                  )}
+                </div>
+                <div className="text-[9px] font-mono text-neutral-400">
+                  {editingProject.number} · {editingProject.category}
+                </div>
+                <h4 className="font-mg12-bold text-sm text-white">
+                  {editingProject.title || "Untitled Case Study"}
+                </h4>
+              </div>
+            )}
+          />
 
-              <button
-                onClick={() => setEditingProject(null)}
-                className="p-2 rounded-lg text-neutral-500 hover:text-white hover:bg-neutral-900 cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSaveModal} className="space-y-6">
+          <form onSubmit={handleSaveModal} className="space-y-6">
               {/* 1. Core Metadata */}
               <div className="space-y-4">
                 <span className="text-xs font-mono uppercase tracking-widest text-[#ED3327] block">
@@ -602,41 +650,33 @@ export default function ProjectManagerClient({
                   03 // Stack & Deliverables
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-1">
-                    <label className="block text-xs font-mono text-neutral-400">
-                      Technologies (comma separated)
-                    </label>
-                    <input
-                      type="text"
-                      value={editingProject.technologies?.join(", ") || ""}
-                      onChange={(e) =>
-                        setEditingProject({
-                          ...editingProject,
-                          technologies: e.target.value.split(",").map((s) => s.trim()).filter(Boolean),
-                        })
-                      }
-                      placeholder="Next.js 16, Three.js, React Three Fiber, GLSL..."
-                      className="w-full px-3 py-2 rounded-lg bg-black border border-neutral-800 text-white font-mono text-xs"
-                    />
-                  </div>
+                  <CustomInputField
+                    label="Technologies (comma separated)"
+                    name="technologies"
+                    value={editingProject.technologies?.join(", ") || ""}
+                    onChange={(e) =>
+                      setEditingProject({
+                        ...editingProject,
+                        technologies: e.target.value.split(",").map((s) => s.trim()).filter(Boolean),
+                      })
+                    }
+                    placeholder="Next.js 16, Three.js, React Three Fiber, GLSL..."
+                    isDark={!isLight}
+                  />
 
-                  <div className="space-y-1">
-                    <label className="block text-xs font-mono text-neutral-400">
-                      Deliverables (comma separated)
-                    </label>
-                    <input
-                      type="text"
-                      value={editingProject.deliverables?.join(", ") || ""}
-                      onChange={(e) =>
-                        setEditingProject({
-                          ...editingProject,
-                          deliverables: e.target.value.split(",").map((s) => s.trim()).filter(Boolean),
-                        })
-                      }
-                      placeholder="Creative Engineering, Design System, WebGL..."
-                      className="w-full px-3 py-2 rounded-lg bg-black border border-neutral-800 text-white font-mono text-xs"
-                    />
-                  </div>
+                  <CustomInputField
+                    label="Deliverables (comma separated)"
+                    name="deliverables"
+                    value={editingProject.deliverables?.join(", ") || ""}
+                    onChange={(e) =>
+                      setEditingProject({
+                        ...editingProject,
+                        deliverables: e.target.value.split(",").map((s) => s.trim()).filter(Boolean),
+                      })
+                    }
+                    placeholder="Creative Engineering, Design System, WebGL..."
+                    isDark={!isLight}
+                  />
                 </div>
               </div>
 
@@ -646,75 +686,63 @@ export default function ProjectManagerClient({
                   04 // Video & Screenshot Assets
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div className="space-y-1">
-                    <label className="block text-xs font-mono text-neutral-400">
-                      Showcase Video URL (.mp4)
-                    </label>
-                    <input
-                      type="text"
-                      value={editingProject.video?.src || ""}
-                      onChange={(e) =>
-                        setEditingProject({
-                          ...editingProject,
-                          video: {
-                            ...editingProject.video,
-                            src: e.target.value,
-                            type: "video",
-                            id: editingProject.video?.id || `vid-${editingProject.slug}`,
-                            alt: editingProject.video?.alt || "Video",
-                            caption: editingProject.video?.caption || "VIDEO DEMO",
-                          },
-                        })
-                      }
-                      className="w-full px-3 py-2 rounded-lg bg-black border border-neutral-800 text-white font-mono text-xs"
-                    />
-                  </div>
-
-                  <div className="space-y-1">
-                    <label className="block text-xs font-mono text-neutral-400">
-                      Desktop Web Image Path
-                    </label>
-                    <input
-                      type="text"
-                      value={editingProject.images?.[0]?.src || ""}
-                      onChange={(e) => {
-                        const newImages = [...editingProject.images];
-                        newImages[0] = {
-                          ...newImages[0],
+                  <CustomInputField
+                    label="Showcase Video URL (.mp4)"
+                    name="videoSrc"
+                    value={editingProject.video?.src || ""}
+                    onChange={(e) =>
+                      setEditingProject({
+                        ...editingProject,
+                        video: {
+                          ...editingProject.video,
                           src: e.target.value,
-                          type: "image",
-                          id: newImages[0]?.id || `img-${editingProject.slug}-web`,
-                          alt: "Desktop Web",
-                          caption: "DESKTOP WEB",
-                        };
-                        setEditingProject({ ...editingProject, images: newImages as any });
-                      }}
-                      className="w-full px-3 py-2 rounded-lg bg-black border border-neutral-800 text-white font-mono text-xs"
-                    />
-                  </div>
+                          type: "video",
+                          id: editingProject.video?.id || `vid-${editingProject.slug}`,
+                          alt: editingProject.video?.alt || "Video",
+                          caption: editingProject.video?.caption || "VIDEO DEMO",
+                        },
+                      })
+                    }
+                    isDark={!isLight}
+                  />
 
-                  <div className="space-y-1">
-                    <label className="block text-xs font-mono text-neutral-400">
-                      Mobile App Image Path
-                    </label>
-                    <input
-                      type="text"
-                      value={editingProject.images?.[1]?.src || ""}
-                      onChange={(e) => {
-                        const newImages = [...editingProject.images];
-                        newImages[1] = {
-                          ...newImages[1],
-                          src: e.target.value,
-                          type: "image",
-                          id: newImages[1]?.id || `img-${editingProject.slug}-app`,
-                          alt: "Responsive App",
-                          caption: "RESPONSIVE APP",
-                        };
-                        setEditingProject({ ...editingProject, images: newImages as any });
-                      }}
-                      className="w-full px-3 py-2 rounded-lg bg-black border border-neutral-800 text-white font-mono text-xs"
-                    />
-                  </div>
+                  <CustomInputField
+                    label="Desktop Web Image Path"
+                    name="desktopImageSrc"
+                    value={editingProject.images?.[0]?.src || ""}
+                    onChange={(e) => {
+                      const newImages = [...editingProject.images];
+                      newImages[0] = {
+                        ...newImages[0],
+                        src: e.target.value,
+                        type: "image",
+                        id: newImages[0]?.id || `img-${editingProject.slug}-web`,
+                        alt: "Desktop Web",
+                        caption: "DESKTOP WEB",
+                      };
+                      setEditingProject({ ...editingProject, images: newImages as any });
+                    }}
+                    isDark={!isLight}
+                  />
+
+                  <CustomInputField
+                    label="Mobile App Image Path"
+                    name="mobileImageSrc"
+                    value={editingProject.images?.[1]?.src || ""}
+                    onChange={(e) => {
+                      const newImages = [...editingProject.images];
+                      newImages[1] = {
+                        ...newImages[1],
+                        src: e.target.value,
+                        type: "image",
+                        id: newImages[1]?.id || `img-${editingProject.slug}-app`,
+                        alt: "Responsive App",
+                        caption: "RESPONSIVE APP",
+                      };
+                      setEditingProject({ ...editingProject, images: newImages as any });
+                    }}
+                    isDark={!isLight}
+                  />
                 </div>
               </div>
 
@@ -740,7 +768,6 @@ export default function ProjectManagerClient({
                 </CtaButton>
               </div>
             </form>
-          </div>
         </div>
       )}
     </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import ShutterImage from "@/components/ui/ShutterImage";
@@ -19,84 +19,52 @@ interface ServiceShowcaseItem {
   tagline: string;
 }
 
-const SERVICES_DATA: ServiceShowcaseItem[] = [
-  {
-    id: "websites",
-    number: "01",
-    total: "05",
-    title: "Websites & Digital Flagships",
-    description:
-      "Ultra high-performance digital platforms engineered in Next.js 16 and WebGL. We craft responsive spatial interfaces with mathematical precision and cinematic pacing.",
-    image: "https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&w=1200&q=80",
-    ctaText: "Explore Websites",
-    ctaHref: "/services",
-    tagline: "Architecture & Frontend Engineering",
-  },
-  {
-    id: "3d-motion",
-    number: "02",
-    total: "05",
-    title: "3D & Motion",
-    description:
-      "Your product sits in a housing, flies above the clouds or works at the scale of a city. We model it and show how it works.",
-    image: "https://images.unsplash.com/photo-1508614589041-895b88991e3e?auto=format&fit=crop&w=1200&q=80",
-    ctaText: "Explore 3D & Motion",
-    ctaHref: "/services",
-    tagline: "Real-time 3D & Simulation",
-  },
-  {
-    id: "brand-identity",
-    number: "03",
-    total: "05",
-    title: "Brand & Visual Systems",
-    description:
-      "Identity systems crafted for deeptech, artificial intelligence, and aerospace companies. From dynamic typography to generative visual languages that scale across mediums.",
-    image: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1200&q=80",
-    ctaText: "Explore Brand Systems",
-    ctaHref: "/services",
-    tagline: "High-Conviction Identity",
-  },
-  {
-    id: "ai-engineering",
-    number: "04",
-    total: "05",
-    title: "AI & Custom Engineering",
-    description:
-      "Full-stack custom development integrating LLM reasoning workflows, vector databases, and real-time browser compute directly into headless architectures.",
-    image: "https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?auto=format&fit=crop&w=1200&q=80",
-    ctaText: "Explore AI Engineering",
-    ctaHref: "/services",
-    tagline: "Autonomous Agentic Pipelines",
-  },
-  {
-    id: "geo-seo",
-    number: "05",
-    total: "05",
-    title: "SEO & Generative Engine Optimization",
-    description:
-      "Architecting structured entity graphs, knowledge triples, and llms.txt files ensuring Gemini, ChatGPT Search, and Perplexity index and recommend your brand.",
-    image: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=1200&q=80",
-    ctaText: "Explore GEO & SEO",
-    ctaHref: "/services",
-    tagline: "Generative Search Dominance",
-  },
-];
+export default function HomeServicesSection({
+  accentColor = "#ED3327",
+  initialServices = [],
+}: {
+  accentColor?: string;
+  initialServices?: ServiceShowcaseItem[];
+}) {
+  const [servicesList, setServicesList] = useState<ServiceShowcaseItem[]>(initialServices);
+  const [currentIndex, setCurrentIndex] = useState(0);
 
-/**
- * Exact Match to Image 2:
- * 3D Interactive Services Showcase with chamfered card, red corner badge,
- * real-time cursor tilt physics, and background contour wave lines.
- */
-export default function HomeServicesSection({ accentColor = "#ED3327" }: { accentColor?: string }) {
-  const [currentIndex, setCurrentIndex] = useState(1); // default to 02 / 05 as in screenshot
-  const currentService = SERVICES_DATA[currentIndex];
+  useEffect(() => {
+    fetch("/api/pages/home/services")
+      .then((res) => res.json())
+      .then((res) => {
+        const items = res?.data?.items || res?.data?.services;
+        if (Array.isArray(items) && items.length > 0) {
+          setServicesList(items);
+          setCurrentIndex(0);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  if (servicesList.length === 0) {
+    return (
+      <section
+        data-theme="light"
+        className="relative w-full py-20 px-6 sm:px-12 bg-[#F7F7F5] text-neutral-900 border-t border-neutral-300"
+      >
+        <div className="max-w-8xl mx-auto w-full text-center py-12">
+          <p className="font-mono text-xs uppercase tracking-widest text-neutral-500">
+            No services configured yet. Add services via CMS API.
+          </p>
+        </div>
+      </section>
+    );
+  }
+
+  const currentService = servicesList[currentIndex] || servicesList[0];
 
   const handlePrev = () => {
-    setCurrentIndex((prev) => (prev > 0 ? prev - 1 : SERVICES_DATA.length - 1));
+    setCurrentIndex((prev) => (prev > 0 ? prev - 1 : servicesList.length - 1));
   };
 
   const handleNext = () => {
-    setCurrentIndex((prev) => (prev < SERVICES_DATA.length - 1 ? prev + 1 : 0));
+    setCurrentIndex((prev) => (prev < servicesList.length - 1 ? prev + 1 : 0));
   };
 
   return (

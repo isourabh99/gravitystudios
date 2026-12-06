@@ -1,14 +1,43 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import GravityLogo from "@/components/logo/GravityLogo";
 import CopyrightBar from "@/components/ui/CopyrightBar";
 import ScrambleText from "@/components/ui/ScrambleText";
 import Link from "next/link";
 import { useSmoothScroll } from "@/components/providers/SmoothScrollProvider";
+import { useCMS } from "@/components/providers/CMSProvider";
 
 export default function Footer() {
   const lenis = useSmoothScroll();
+  const { footer, navbar } = useCMS();
+  const [latestProjects, setLatestProjects] = useState<{ name: string; href: string }[]>([]);
+
+  useEffect(() => {
+    fetch("/api/cms/projects")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.success && Array.isArray(data.projects)) {
+          setLatestProjects(
+            data.projects.slice(0, 4).map((p: any) => ({
+              name: p.title || p.name || p.slug,
+              href: `/projects/${p.slug}`,
+            }))
+          );
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const navLinks = (navbar?.columns || []).flatMap((col) =>
+    col.visible !== false ? col.links || [] : []
+  );
+
+  const socialLinks = [
+    footer.linkedinUrl ? { name: "LinkedIn", href: footer.linkedinUrl } : null,
+    footer.githubUrl ? { name: "GitHub", href: footer.githubUrl } : null,
+    footer.twitterUrl ? { name: "Twitter", href: footer.twitterUrl } : null,
+  ].filter(Boolean) as { name: string; href: string }[];
 
   const scrollToTop = () => {
     if (lenis) {
@@ -22,32 +51,29 @@ export default function Footer() {
     <footer data-theme="light" className="relative bg-[#F4F4F0] text-neutral-900 px-6 sm:px-12 py-6 sm:py-8 select-none min-h-screen flex flex-col justify-between border-t border-neutral-300 overflow-visible">
       <div className="max-w-8xl mx-auto w-full flex-1 flex flex-col justify-between">
 
-        {/* Top Header Row matching Screenshot */}
+        {/* Top Header Row */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start pb-6 border-b border-neutral-300">
-          {/* Giant Title: GET IN TOUCH. */}
           <div className="lg:col-span-8">
             <h2 className="font-mg12-regular text-4xl sm:text-6xl lg:text-[6.5rem] xl:text-[7.2rem] leading-none text-neutral-900 tracking-tight">
               GET IN TOUCH.
             </h2>
           </div>
 
-          {/* Right Column Intro Text */}
           <div className="lg:col-span-4 pt-2">
-            <p className="text-sm sm:text-[15px] font-mg12-regular font-light text-neutral-600 leading-relaxed max-w-md">
-              We build premium websites on Framer, Astro or Next.js, using motion design and interactive 3D to make complex products clear and easy to buy.
-            </p>
+            {footer.tagline && (
+              <p className="text-sm sm:text-[15px] font-mg12-regular font-light text-neutral-600 leading-relaxed max-w-md">
+                {footer.tagline}
+              </p>
+            )}
           </div>
         </div>
 
         {/* Middle 4-Column Content Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 py-4 sm:py-6 text-sm sm:text-[15px] font-mg12-regular font-light">
 
-          {/* Column 1: Vertical Social Links (LinkedIn & Instagram only, removed Twitter & GitHub) */}
+          {/* Column 1: Vertical Social Links */}
           <div className="lg:col-span-3 flex flex-col border-t border-neutral-300">
-            {[
-              { name: "LinkedIn", href: "https://linkedin.com/in/isourabh99" },
-              { name: "Instagram", href: "https://instagram.com/isaurabh_99" },
-            ].map((social) => (
+            {socialLinks.map((social) => (
               <a
                 key={social.name}
                 href={social.href}
@@ -63,64 +89,56 @@ export default function Footer() {
             ))}
           </div>
 
-          {/* Column 2: Navigation & Latest Projects with ScrambleText hover */}
+          {/* Column 2: Navigation & Latest Projects */}
           <div className="lg:col-span-3 space-y-6">
             <div className="space-y-2">
               <span className="block text-[13px] sm:text-sm font-mg12-regular font-light tracking-[0.2em] text-neutral-600 uppercase select-none">
                 NAVIGATION
               </span>
               <div className="space-y-1.5 flex flex-col items-start">
-                {[
-                  { name: "Studio", href: "/#studio" },
-                  { name: "Our projects", href: "/projects" },
-                  { name: "Our services", href: "/services" },
-                  { name: "News", href: "/#news" },
-                  { name: "Contact", href: "/contact" },
-                  { name: "Studio Admin", href: "/admin" },
-                ].map((item) => (
-                  <Link key={item.name} href={item.href} className="block">
+                {navLinks.map((item) => (
+                  <Link key={item.name + item.href} href={item.href} className="block">
                     <ScrambleText text={item.name} hoverColor="#ED3327" />
                   </Link>
                 ))}
               </div>
             </div>
 
-            <div className="space-y-2">
-              <span className="block text-[13px] sm:text-sm font-mg12-regular font-light tracking-[0.2em] text-neutral-600 uppercase select-none">
-                LATEST PROJECTS
-              </span>
-              <div className="space-y-1.5 flex flex-col items-start">
-                {[
-                  { name: "Sutra CRM", href: "/projects/sutra-crm" },
-                  { name: "Indus Luxe", href: "/projects/indus-luxe" },
-                  { name: "Sarva CMS", href: "/projects/sarva-cms" },
-                  { name: "Kala Studio", href: "/projects/kala-studio" },
-                ].map((proj) => (
-                  <Link key={proj.name} href={proj.href} className="block cursor-pointer">
-                    <ScrambleText text={proj.name} hoverColor="#ED3327" />
-                  </Link>
-                ))}
+            {latestProjects.length > 0 && (
+              <div className="space-y-2">
+                <span className="block text-[13px] sm:text-sm font-mg12-regular font-light tracking-[0.2em] text-neutral-600 uppercase select-none">
+                  LATEST PROJECTS
+                </span>
+                <div className="space-y-1.5 flex flex-col items-start">
+                  {latestProjects.map((proj) => (
+                    <Link key={proj.href} href={proj.href} className="block cursor-pointer">
+                      <ScrambleText text={proj.name} hoverColor="#ED3327" />
+                    </Link>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
           </div>
 
-          {/* Column 3: Contact with ScrambleText hover */}
+          {/* Column 3: Contact */}
           <div className="lg:col-span-3 space-y-2">
             <span className="block text-[13px] sm:text-sm font-mg12-regular font-light tracking-[0.2em] text-neutral-600 uppercase select-none">
               CONTACT
             </span>
             <div className="space-y-2 text-neutral-800">
-              <a href="mailto:isourabhsoni99@gmail.com" className="block">
-                <ScrambleText text="isourabhsoni99@gmail.com" hoverColor="#ED3327" />
-              </a>
-              <a
-                href="https://wa.me/919109270472"
-                target="_blank"
-                rel="noreferrer"
-                className="block font-mono text-sm sm:text-[14px] text-neutral-600 hover:text-[#ED3327] transition-colors"
-              >
-                <ScrambleText text="Whatsapp • +91 9109270472" hoverColor="#ED3327" />
-              </a>
+              {footer.email && (
+                <a href={`mailto:${footer.email}`} className="block">
+                  <ScrambleText text={footer.email} hoverColor="#ED3327" />
+                </a>
+              )}
+              {footer.phone && (
+                <a
+                  href={`tel:${footer.phone.replace(/\s+/g, "")}`}
+                  className="block font-mono text-sm sm:text-[14px] text-neutral-600 hover:text-[#ED3327] transition-colors"
+                >
+                  <ScrambleText text={footer.phone} hoverColor="#ED3327" />
+                </a>
+              )}
             </div>
           </div>
 

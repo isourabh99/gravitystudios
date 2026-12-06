@@ -21,13 +21,13 @@ export default function ThemeToggleSwitch({
   size = "md",
 }: ThemeToggleSwitchProps) {
   const iconSize = size === "sm" ? "w-3.5 h-3.5" : "w-4 h-4";
-  const itemPadding = size === "sm" ? "p-1.5 rounded-lg" : "p-2 rounded-xl";
+  const itemPadding = size === "sm" ? "p-1.5 rounded-none" : "p-2 rounded-none";
 
   return (
     <div
       role="group"
       aria-label="Color theme switcher"
-      className={`inline-flex items-center p-1 rounded-2xl border transition-all duration-200 select-none ${
+      className={`inline-flex items-center p-1 rounded-none border transition-all duration-200 select-none ${
         isDark
           ? "bg-[#0c0c0e] border-[#222226] text-neutral-400 shadow-inner"
           : "bg-neutral-100 border-neutral-300 text-neutral-600 shadow-inner"
@@ -99,12 +99,12 @@ export function StudioSegmentedToggle<T extends string = string>({
   size = "md",
 }: StudioSegmentedToggleProps<T>) {
   const itemPadding =
-    size === "sm" ? "px-2.5 py-1 text-[11px] rounded-lg" : "px-3.5 py-1.5 text-xs rounded-xl";
+    size === "sm" ? "px-2.5 py-1 text-[11px] rounded-none" : "px-3.5 py-1.5 text-xs rounded-none";
   const iconSize = size === "sm" ? "w-3 h-3" : "w-3.5 h-3.5";
 
   return (
     <div
-      className={`inline-flex items-center p-1 rounded-2xl border transition-all duration-200 select-none ${
+      className={`inline-flex items-center p-1 rounded-none border transition-all duration-200 select-none ${
         isDark
           ? "bg-[#0c0c0e] border-[#222226] text-neutral-400 shadow-inner"
           : "bg-neutral-100 border-neutral-300 text-neutral-600 shadow-inner"
@@ -159,7 +159,7 @@ export function StudioBooleanSwitch({
   return (
     <div
       onClick={() => onChange(!checked)}
-      className={`flex items-center justify-between p-3 rounded-xl border transition-colors cursor-pointer select-none ${
+      className={`flex items-center justify-between p-3 rounded-none border transition-colors cursor-pointer select-none ${
         isDark
           ? "bg-[#0c0c0e] border-[#222226] hover:border-neutral-700"
           : "bg-neutral-50 border-neutral-200 hover:border-neutral-300"
@@ -184,7 +184,7 @@ export function StudioBooleanSwitch({
 
       {/* Capsule toggle pill */}
       <div
-        className={`w-11 h-6 flex items-center rounded-full p-0.5 transition-colors duration-200 ${
+        className={`w-11 h-6 flex items-center rounded-none p-0.5 transition-colors duration-200 ${
           checked
             ? "bg-emerald-500"
             : isDark
@@ -193,7 +193,7 @@ export function StudioBooleanSwitch({
         }`}
       >
         <div
-          className={`bg-white w-5 h-5 rounded-full shadow-md transform transition-transform duration-200 ${
+          className={`bg-white w-5 h-5 rounded-none shadow-md transform transition-transform duration-200 ${
             checked ? "translate-x-5" : "translate-x-0"
           }`}
         />

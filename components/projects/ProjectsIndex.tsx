@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { PROJECTS, Project } from "@/data/projectsData";
+import type { Project } from "@/data/projectsData";
 import ProjectsHeroBanner from "@/components/projects/ProjectsHeroBanner";
 import ViewModeToggle from "@/components/projects/ViewModeToggle";
 import ProjectListRow from "@/components/projects/ProjectListRow";
@@ -14,7 +14,7 @@ export default function ProjectsIndex({
 }: {
   initialProjects?: Project[];
 }) {
-  const [projectsList, setProjectsList] = useState<Project[]>(initialProjects || PROJECTS);
+  const [projectsList, setProjectsList] = useState<Project[]>(initialProjects || []);
   const [viewMode, setViewMode] = useState<"list" | "grid">("list");
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [activeProjectNumber, setActiveProjectNumber] = useState<string>("01");

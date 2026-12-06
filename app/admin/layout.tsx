@@ -1,8 +1,10 @@
 import React from "react";
-import { headers } from "next/headers";
+import { cookies } from "next/headers";
 import { verifyAdminSession } from "@/lib/auth/adminAuth";
-import { getCMSStore } from "@/lib/cms/store";
+import { getAdminProfile } from "@/lib/cms/store";
 import AdminShellClient from "@/components/admin/AdminShellClient";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Admin Studio Control & CMS | Gravity Studios",
@@ -18,15 +20,25 @@ export default async function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const isAuthenticated = await verifyAdminSession();
-  const store = await getCMSStore();
+  const [isAuthenticated, profile, cookieStore] = await Promise.all([
+    verifyAdminSession(),
+    getAdminProfile(),
+    cookies(),
+  ]);
+
+  const cookieTheme = cookieStore.get("gravity_admin_theme")?.value;
+  const resolvedTheme: "dark" | "light" =
+    cookieTheme === "light" || cookieTheme === "dark"
+      ? cookieTheme
+      : profile.adminTheme || "dark";
 
   return (
     <AdminShellClient
       isAuthenticated={isAuthenticated}
-      accentColor={store.theme.accentColor}
-      initialAdminTheme={store.theme.adminTheme || "dark"}
-      brandName={store.branding.textLogo.brandName}
+      accentColor="#ED3327"
+      initialAdminTheme={resolvedTheme}
+      brandName="gravity studios"
+      profile={profile}
     >
       {children}
     </AdminShellClient>

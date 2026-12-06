@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import { Project, PROJECTS } from "@/data/projectsData";
+import type { Project } from "@/data/projectsData";
 import { useUniversalLoader } from "@/components/loader/UniversalLoaderWrapper";
 import CopyrightBar from "@/components/ui/CopyrightBar";
 
@@ -114,9 +114,9 @@ export interface ProjectsHeroBannerProps {
 export default function ProjectsHeroBanner({
   onSelectProject,
   onExploreClick,
-  projects = PROJECTS,
+  projects = [],
 }: ProjectsHeroBannerProps) {
-  const projectsList = projects && projects.length > 0 ? projects : PROJECTS;
+  const projectsList = projects || [];
   const { isLoading } = useUniversalLoader();
   const isReady = !isLoading;
 
@@ -124,6 +124,7 @@ export default function ProjectsHeroBanner({
   const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
+    if (projectsList.length === 0) return;
     const timer = setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % projectsList.length);
     }, 3200);
@@ -362,24 +363,38 @@ export default function ProjectsHeroBanner({
               </div>
             );
           })}
+          {projectsList.length === 0 && (
+            <div className="w-[300px] sm:w-[460px] aspect-16/10 bg-neutral-950 border border-neutral-800 flex flex-col items-center justify-center text-center p-6 space-y-2">
+              <span className="font-mono text-xs text-[#ED3327] uppercase tracking-widest">
+                NO PROJECTS PUBLISHED
+              </span>
+              <p className="text-xs font-mono text-neutral-400">
+                Add projects from /admin/projects to display them here.
+              </p>
+            </div>
+          )}
         </div>
 
         {/* Carousel Navigation Dots & Controls */}
         <div className="w-full max-w-8xl mx-auto px-6 sm:px-12 pt-3 flex items-center justify-between text-xs font-mono text-neutral-500">
           <div className="flex items-center gap-2">
-            <span className="text-white font-bold">{activeProject.number}</span>
+            <span className="text-white font-bold">{activeProject?.number || "00"}</span>
             <span>/</span>
             <span>{String(projectsList.length).padStart(2, "0")}</span>
-            <span className="hidden sm:inline text-neutral-400 ml-2 uppercase tracking-wider">
-              {activeProject.title} — {activeProject.category}
-            </span>
+            {activeProject && (
+              <span className="hidden sm:inline text-neutral-400 ml-2 uppercase tracking-wider">
+                {activeProject.title} — {activeProject.category}
+              </span>
+            )}
           </div>
 
           {/* Navigation Arrows */}
           <div className="flex items-center gap-2">
             <button
               type="button"
+              disabled={projectsList.length === 0}
               onClick={() =>
+                projectsList.length > 0 &&
                 setActiveIndex((prev) => (prev - 1 + projectsList.length) % projectsList.length)
               }
               aria-label="Previous Project"

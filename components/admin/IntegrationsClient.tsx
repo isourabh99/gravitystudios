@@ -14,6 +14,7 @@ import { TrackingSettings } from "@/lib/cms/types";
 import { updateTrackingAction } from "@/app/admin/actions";
 import CtaButton from "@/components/ui/CtaButton";
 import ScrambleText from "@/components/ui/ScrambleText";
+import CustomInputField from "@/components/ui/CustomInputField";
 import { useAdminTheme } from "@/components/admin/AdminThemeContext";
 import { StudioBooleanSwitch } from "@/components/ui/StudioToggle";
 
@@ -85,7 +86,7 @@ export default function IntegrationsClient({
       </div>
 
       {toastMessage && (
-        <div className="p-4 rounded-xl bg-emerald-950/40 border border-emerald-500/30 text-emerald-300 text-xs font-mono flex items-center justify-between animate-fadeIn">
+        <div className="p-4 rounded-none bg-emerald-950/40 border border-emerald-500/30 text-emerald-300 text-xs font-mono flex items-center justify-between animate-fadeIn">
           <div className="flex items-center gap-2">
             <Check className="w-4 h-4 text-emerald-400" />
             <span>{toastMessage}</span>
@@ -99,10 +100,10 @@ export default function IntegrationsClient({
       {/* Grid of Trackers */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* 1. VERCEL ANALYTICS */}
-        <div className={`p-6 rounded-2xl border space-y-4 ${cardCls}`}>
+        <div className={`p-6 rounded-none border space-y-4 ${cardCls}`}>
           <div className={`flex items-center justify-between pb-3 border-b ${borderSep}`}>
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-black text-white dark:bg-white dark:text-black flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
+              <div className="w-8 h-8 rounded-none bg-black text-white dark:bg-white dark:text-black flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
                 ▲
               </div>
               <div>
@@ -132,10 +133,10 @@ export default function IntegrationsClient({
         </div>
 
         {/* 2. GOOGLE ANALYTICS (GA4) */}
-        <div className={`p-6 rounded-2xl border space-y-4 ${cardCls}`}>
+        <div className={`p-6 rounded-none border space-y-4 ${cardCls}`}>
           <div className={`flex items-center justify-between pb-3 border-b ${borderSep}`}>
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-500 flex items-center justify-center font-bold text-xs shrink-0">
+              <div className="w-8 h-8 rounded-none bg-amber-500/20 text-amber-500 flex items-center justify-center font-bold text-xs shrink-0">
                 <Activity className="w-4 h-4" />
               </div>
               <div>
@@ -159,25 +160,23 @@ export default function IntegrationsClient({
             </div>
           </div>
 
-          <div className="space-y-1.5 pt-1">
-            <label className={`block text-xs font-mono uppercase tracking-wider ${textSub}`}>
-              Measurement ID (G-XXXXXXXXXX)
-            </label>
-            <input
-              type="text"
+          <div className="pt-1">
+            <CustomInputField
+              label="Measurement ID (G-XXXXXXXXXX)"
+              name="googleAnalyticsId"
               value={tracking.googleAnalyticsId}
               onChange={(e) => setTracking({ ...tracking, googleAnalyticsId: e.target.value })}
               placeholder="G-ABC123XYZ"
-              className={`w-full px-3.5 py-2.5 rounded-xl border font-mono text-xs focus:outline-none transition-colors ${inputCls}`}
+              isDark={!isLight}
             />
           </div>
         </div>
 
         {/* 3. META PIXEL */}
-        <div className={`p-6 rounded-2xl border space-y-4 ${cardCls}`}>
+        <div className={`p-6 rounded-none border space-y-4 ${cardCls}`}>
           <div className={`flex items-center justify-between pb-3 border-b ${borderSep}`}>
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-blue-500/20 text-blue-500 flex items-center justify-center font-bold text-xs shrink-0">
+              <div className="w-8 h-8 rounded-none bg-blue-500/20 text-blue-500 flex items-center justify-center font-bold text-xs shrink-0">
                 <Radio className="w-4 h-4" />
               </div>
               <div>
@@ -201,25 +200,23 @@ export default function IntegrationsClient({
             </div>
           </div>
 
-          <div className="space-y-1.5 pt-1">
-            <label className={`block text-xs font-mono uppercase tracking-wider ${textSub}`}>
-              Meta Pixel ID
-            </label>
-            <input
-              type="text"
+          <div className="pt-1">
+            <CustomInputField
+              label="Meta Pixel ID"
+              name="metaPixelId"
               value={tracking.metaPixelId}
               onChange={(e) => setTracking({ ...tracking, metaPixelId: e.target.value })}
               placeholder="123456789012345"
-              className={`w-full px-3.5 py-2.5 rounded-xl border font-mono text-xs focus:outline-none transition-colors ${inputCls}`}
+              isDark={!isLight}
             />
           </div>
         </div>
 
         {/* 4. CUSTOM HEADER INJECTION */}
-        <div className={`p-6 rounded-2xl border space-y-4 ${cardCls}`}>
+        <div className={`p-6 rounded-none border space-y-4 ${cardCls}`}>
           <div className={`flex items-center justify-between pb-3 border-b ${borderSep}`}>
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-purple-500/20 text-purple-500 flex items-center justify-center font-bold text-xs shrink-0">
+              <div className="w-8 h-8 rounded-none bg-purple-500/20 text-purple-500 flex items-center justify-center font-bold text-xs shrink-0">
                 <Code className="w-4 h-4" />
               </div>
               <div>
@@ -243,16 +240,16 @@ export default function IntegrationsClient({
             </div>
           </div>
 
-          <div className="space-y-1.5 pt-1">
-            <label className={`block text-xs font-mono uppercase tracking-wider ${textSub}`}>
-              Raw Snippet Code
-            </label>
-            <textarea
+          <div className="pt-1">
+            <CustomInputField
+              label="Raw Snippet Code"
+              name="customHeadScripts"
+              multiline
               rows={3}
               value={tracking.customHeadScripts}
               onChange={(e) => setTracking({ ...tracking, customHeadScripts: e.target.value })}
               placeholder="<!-- Injected into <head> safely -->"
-              className={`w-full px-3.5 py-2.5 rounded-xl border font-mono text-xs focus:outline-none transition-colors ${inputCls}`}
+              isDark={!isLight}
             />
           </div>
         </div>

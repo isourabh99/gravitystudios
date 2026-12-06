@@ -1,7 +1,23 @@
 import { MongoClient, Db } from "mongodb";
 
 const uri = process.env.MONGODB_URI || "";
-const dbName = process.env.MONGODB_DB || "gravity_portfolio";
+const dbName = process.env.MONGODB_DB || "gravity_studio_localDB";
+
+export const CMS_COLLECTIONS = [
+  "navbars",
+  "footers",
+  "pages",
+  "projects",
+  "blogs",
+  "seo",
+  "geo",
+  "tracking",
+  "profiles",
+  "inquiries",
+  "inquiry_templates",
+  "update_logs",
+  "communication_settings",
+] as const;
 
 interface MongoGlobalCache {
   conn: { client: MongoClient; db: Db } | null;
@@ -74,13 +90,20 @@ export async function connectToDatabase(): Promise<{ client: MongoClient | null;
 /**
  * Test live MongoDB connection
  */
-export async function testMongoConnection(): Promise<{ success: boolean; message: string; pingMs?: number }> {
+export async function testMongoConnection(): Promise<{
+  success: boolean;
+  message: string;
+  pingMs?: number;
+  database?: string;
+  collections?: { name: string; count: number }[];
+}> {
   const startTime = Date.now();
   const conn = await connectToDatabase();
 
   if (!conn.isConnected || !conn.db) {
     return {
       success: false,
+      database: dbName,
       message: conn.error || "Could not connect to MongoDB server.",
     };
   }
@@ -88,15 +111,75 @@ export async function testMongoConnection(): Promise<{ success: boolean; message
   try {
     await conn.db.command({ ping: 1 });
     const pingMs = Date.now() - startTime;
+    const cols = await conn.db.listCollections().toArray();
+    const collections = await Promise.all(
+      cols.map(async (c) => ({
+        name: c.name,
+        count: await conn.db!.collection(c.name).countDocuments(),
+      }))
+    );
+
     return {
       success: true,
       message: `Connected successfully to MongoDB database "${dbName}" in ${pingMs}ms.`,
       pingMs,
+      database: dbName,
+      collections,
     };
   } catch (err: any) {
     return {
       success: false,
+      database: dbName,
       message: `Ping failed: ${err.message}`,
+    };
+  }
+}
+
+/**
+ * Initialize all 10 separate empty collections in the new MongoDB database (0 documents inserted)
+ */
+export async function initEmptyCollections(): Promise<{
+  success: boolean;
+  database: string;
+  created: string[];
+  existing: string[];
+  error?: string;
+}> {
+  const conn = await connectToDatabase();
+  if (!conn.isConnected || !conn.db) {
+    return {
+      success: false,
+      database: dbName,
+      created: [],
+      existing: [],
+      error: conn.error || "Could not connect to MongoDB.",
+    };
+  }
+
+  try {
+    const existingList = (await conn.db.listCollections().toArray()).map((c) => c.name);
+    const created: string[] = [];
+
+    for (const colName of CMS_COLLECTIONS) {
+      if (!existingList.includes(colName)) {
+        await conn.db.createCollection(colName);
+        created.push(colName);
+      }
+    }
+
+    return {
+      success: true,
+      database: dbName,
+      created,
+      existing: existingList,
+    };
+  } catch (err: any) {
+    return {
+      success: false,
+      database: dbName,
+      created: [],
+      existing: [],
+      error: err?.message || "Failed to initialize collections.",
     };
   }
 }

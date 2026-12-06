@@ -1,30 +1,5 @@
 import { Project } from "@/data/projectsData";
 
-export type ThemeMode = "dark" | "light" | "system";
-
-export interface ThemeSettings {
-  mode: ThemeMode;
-  background: string;       // e.g., "#000000"
-  foreground: string;       // e.g., "#F4F4F0"
-  accentColor: string;      // e.g., "#ED3327"
-  secondaryAccent: string;  // e.g., "#3B82F6"
-  glassmorphism: boolean;
-  gridOverlay: boolean;
-  scanlines: boolean;
-  fontFamily: "mg12" | "inter" | "mono" | "system";
-
-  // Button & Scramble Text customizer
-  buttonShape: "square" | "pill" | "rounded";
-  buttonBgColor: string;
-  buttonTextColor: string;
-  buttonHoverBg: string;
-  scrambleEnabled: boolean;
-  scrambleHoverColor: string;
-
-  // Admin Theme preference
-  adminTheme: "dark" | "light";
-}
-
 export type LogoType = "text" | "image";
 export type LogoFontWeight = "light" | "regular" | "semibold" | "bold";
 
@@ -44,19 +19,6 @@ export interface ImageLogoConfig {
   alt: string;
   height: number;            // in pixels, e.g. 28
   maxWidth?: number;
-}
-
-export interface BrandingSettings {
-  logoType: LogoType;
-  textLogo: TextLogoConfig;
-  imageLogo: ImageLogoConfig;
-  faviconUrl?: string;
-  tagline: string;
-  companyName: string;
-  foundingYear: string;
-  location: string;
-  contactEmail: string;
-  contactPhone?: string;
 }
 
 export interface PageMetaConfig {
@@ -222,11 +184,154 @@ export interface BlogPostItem {
   orderIndex: number;
 }
 
+export interface NavLinkItem {
+  name: string;
+  href: string;
+}
+
+export interface NavbarColumn {
+  id: string;
+  title: string;
+  visible: boolean;
+  links: NavLinkItem[];
+}
+
+export interface MenuBoxSection {
+  id: string;
+  title: string;
+  visible: boolean;
+  links: NavLinkItem[];
+}
+
+export interface NavbarSettings {
+  isActive?: boolean;
+  col1Links: NavLinkItem[];
+  col2Links: NavLinkItem[];
+  columns?: NavbarColumn[];
+  menuBoxes?: MenuBoxSection[];
+  menuBoxLabel: string;
+  menuBoxCtaText: string;
+  menuBoxCtaHref: string;
+  showScrambleEffect: boolean;
+  showMenuBoxProjects?: boolean;
+  menuBoxProjectsTitle?: string;
+  menuBoxProjects?: NavLinkItem[];
+  showMenuBoxSocials?: boolean;
+  menuBoxSocialsTitle?: string;
+  menuBoxSocials?: NavLinkItem[];
+  showMenuBoxCta?: boolean;
+}
+
+export interface NavbarThemeItem {
+  id: string;
+  name: string;
+  isActive: boolean;
+  isDefault?: boolean;
+  columns: NavbarColumn[];
+  menuBoxes?: MenuBoxSection[];
+  logoType: LogoType;
+  textLogo: TextLogoConfig;
+  imageLogo: ImageLogoConfig;
+  menuBoxLabel: string;
+  menuBoxCtaText: string;
+  menuBoxCtaHref: string;
+  showScrambleEffect: boolean;
+  showMenuBoxProjects?: boolean;
+  menuBoxProjectsTitle?: string;
+  menuBoxProjects?: NavLinkItem[];
+  showMenuBoxSocials?: boolean;
+  menuBoxSocialsTitle?: string;
+  menuBoxSocials?: NavLinkItem[];
+  showMenuBoxCta?: boolean;
+  updatedAt: string;
+}
+
+export interface FooterSettings {
+  tagline: string;
+  email: string;
+  phone: string;
+  linkedinUrl: string;
+  githubUrl: string;
+  twitterUrl: string;
+  copyrightText: string;
+}
+
+export interface AdminProfile {
+  username: string;
+  fullName: string;
+  email: string;
+  role: string;
+  bio: string;
+  avatarUrl: string;
+  adminTheme?: "dark" | "light";
+  updatedAt?: string;
+}
+
+export type InquiryStatus = "new" | "read" | "replied";
+
+export interface ContactInquiry {
+  id: string;
+  firstName: string;
+  lastName: string;
+  workEmail: string;
+  company?: string;
+  phone?: string;
+  projectType: string;
+  howDidYouHear?: string;
+  message: string;
+  updatesConsent: boolean;
+  status: InquiryStatus;
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export type MessageChannel = "email" | "whatsapp";
+
+export interface UpdateTemplate {
+  id: string;
+  name: string;
+  channel: "email" | "whatsapp" | "both";
+  subject: string;
+  body: string;
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export interface CommunicationSettings {
+  smtpHost: string;
+  smtpPort: number;
+  smtpSecure: boolean;
+  smtpUser: string;
+  smtpPass: string;
+  fromName: string;
+  fromEmail: string;
+  whatsappPhoneNumberId: string;
+  whatsappAccessToken: string;
+  updatedAt?: string;
+}
+
+export interface UpdateDeliveryLog {
+  id: string;
+  recipientEmail: string;
+  recipientPhone?: string;
+  recipientName: string;
+  channel: MessageChannel;
+  kind: "reply" | "occasional_update";
+  templateId?: string;
+  templateName?: string;
+  subject?: string;
+  body: string;
+  status: "sent" | "failed";
+  error?: string;
+  sentAt: string;
+}
+
 export interface CMSFullStore {
   version: string;
   updatedAt: string;
-  theme: ThemeSettings;
-  branding: BrandingSettings;
+  navbar?: NavbarSettings;
+  navbars?: NavbarThemeItem[];
+  footer?: FooterSettings;
   seo: Record<string, PageMetaConfig>;
   geo: GEOSettings;
   tracking: TrackingSettings;

@@ -15,6 +15,7 @@ export interface CustomInputFieldProps {
   rows?: number;
   className?: string;
   isDark?: boolean;
+  size?: "sm" | "md";
 }
 
 export default function CustomInputField({
@@ -30,6 +31,7 @@ export default function CustomInputField({
   rows = 6,
   className = "",
   isDark = false,
+  size = "md",
 }: CustomInputFieldProps) {
   const labelColor = isDark ? "text-neutral-300" : "text-neutral-800";
   const optionalColor = isDark ? "text-neutral-500" : "text-neutral-400";
@@ -37,21 +39,25 @@ export default function CustomInputField({
     ? "bg-[#0D0D10] border-neutral-800 text-neutral-100 placeholder:text-neutral-600 focus:border-neutral-500"
     : "bg-white border-neutral-300 text-neutral-900 placeholder:text-neutral-400 focus:border-black";
 
+  const hasHeader = Boolean(label || optional);
+
   return (
-    <div className={`space-y-2 w-full ${className}`}>
-      <div className="flex items-center justify-between select-none">
-        <label
-          htmlFor={name}
-          className={`text-[11px] sm:text-xs font-mono tracking-wider uppercase ${labelColor}`}
-        >
-          {label}
-        </label>
-        {optional && (
-          <span className={`text-[11px] sm:text-xs font-mono tracking-wider uppercase ${optionalColor}`}>
-            OPTIONAL
-          </span>
-        )}
-      </div>
+    <div className={`${hasHeader ? "space-y-2 " : ""}w-full ${className}`}>
+      {hasHeader && (
+        <div className="flex items-center justify-between select-none">
+          <label
+            htmlFor={name}
+            className={`text-[11px] sm:text-xs font-mono tracking-wider uppercase ${labelColor}`}
+          >
+            {label}
+          </label>
+          {optional && (
+            <span className={`text-[11px] sm:text-xs font-mono tracking-wider uppercase ${optionalColor}`}>
+              OPTIONAL
+            </span>
+          )}
+        </div>
+      )}
       {multiline ? (
         <textarea
           id={name}
@@ -72,7 +78,9 @@ export default function CustomInputField({
           onChange={onChange}
           required={required}
           placeholder={placeholder}
-          className={`w-full border px-4 py-3 font-mg12-regular text-sm rounded-none outline-none transition-colors ${fieldBase}`}
+          className={`w-full border ${
+            size === "sm" ? "h-9 px-3 py-1.5 text-xs" : "px-4 py-3 text-sm"
+          } font-mg12-regular rounded-none outline-none transition-all duration-200 ${fieldBase}`}
         />
       )}
     </div>

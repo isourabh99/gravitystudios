@@ -1,10 +1,19 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import AdminSidebar from "./AdminSidebar";
 import AdminHeader from "./AdminHeader";
 import { AdminThemeProvider, useAdminTheme } from "./AdminThemeContext";
+import { StudioToastProvider } from "@/components/ui/StudioToast";
+import GravityLogo from "@/components/logo/GravityLogo";
+import Button from "@/components/ui/Button";
+import CopyrightBar from "@/components/ui/CopyrightBar";
+import ThemeToggleSwitch from "@/components/ui/StudioToggle";
+import ScrambleText from "@/components/ui/ScrambleText";
+import { ShieldAlert, ArrowLeft, Database, ShieldCheck, Sparkles } from "lucide-react";
+import { AdminProfile } from "@/lib/cms/types";
 
 interface AdminShellClientProps {
   children: React.ReactNode;
@@ -12,14 +21,17 @@ interface AdminShellClientProps {
   accentColor?: string;
   initialAdminTheme?: "dark" | "light";
   brandName?: string;
+  profile?: AdminProfile;
 }
 
 function AdminShellInner({
   children,
   isAuthenticated,
+  profile,
 }: {
   children: React.ReactNode;
   isAuthenticated: boolean;
+  profile?: AdminProfile;
 }) {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -29,28 +41,164 @@ function AdminShellInner({
   const isLoginPage = pathname === "/admin/login";
 
   if (isLoginPage) {
-    return <main className="min-h-screen w-full bg-[#000000]">{children}</main>;
+    return <main className="min-h-screen w-full">{children}</main>;
   }
 
   if (!isAuthenticated) {
     return (
-      <main className="min-h-screen w-full flex items-center justify-center p-6 bg-[#000000]">
-        <div className="max-w-md w-full p-8 rounded-2xl bg-neutral-950 border border-neutral-800 text-center space-y-4">
-          <div className="w-12 h-12 mx-auto rounded-xl flex items-center justify-center bg-rose-500/10 border border-rose-500/20 text-rose-400 font-mono text-xl font-bold">
-            !
+      <div
+        className={`min-h-screen w-full flex flex-col relative overflow-x-clip select-none font-sans transition-colors duration-300 ease-in-out ${
+          isLight ? "bg-[#F4F4F0] text-neutral-900" : "bg-[#000000] text-[#F4F4F0]"
+        }`}
+      >
+        {/* Top Header matching Website & Login exact padding & logo position */}
+        <header className="w-full px-6 sm:px-12 py-6 relative z-10">
+          <div className="max-w-8xl mx-auto w-full flex items-center justify-between">
+            <GravityLogo showLink={true} isDark={isLight} textSize="text-xl sm:text-2xl" />
+            <div className="flex items-center gap-4">
+              <ThemeToggleSwitch isDark={!isLight} onToggle={toggleTheme} size="sm" />
+              <Link
+                href="/"
+                className={`inline-flex items-center gap-1.5 text-xs font-mono transition-colors ${
+                  isLight ? "text-neutral-600 hover:text-black" : "text-neutral-400 hover:text-white"
+                }`}
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>SITE</span>
+              </Link>
+            </div>
           </div>
-          <h2 className="text-xl font-bold text-white">Authentication Required</h2>
-          <p className="text-xs text-neutral-400 font-mono">
-            Access to Gravity Studios Admin & CMS requires master verification credentials.
-          </p>
-          <a
-            href="/admin/login"
-            className="inline-flex items-center justify-center px-6 py-2.5 rounded-lg bg-white text-black font-mono text-xs font-bold hover:bg-neutral-200 transition-colors"
-          >
-            ENTER PASSCODE
-          </a>
-        </div>
-      </main>
+        </header>
+
+        {/* Center 12-Col Grid matching Login Page Layout */}
+        <main className="flex-1 flex items-center w-full px-6 sm:px-12 py-6 relative z-10">
+          <div className="max-w-8xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
+            {/* LEFT 7 COLS: Editorial Studio Manifesto */}
+            <div className="lg:col-span-7 space-y-6 order-last lg:order-first">
+              <h1
+                className={`font-mg12-regular text-2xl sm:text-3xl lg:text-4xl xl:text-5xl font-normal tracking-tight leading-[1.25] max-w-2xl ${
+                  isLight ? "text-neutral-950" : "text-white"
+                }`}
+              >
+                <ScrambleText
+                  text="The Benchmark of Digital Innovation"
+                  autoPlay={true}
+                  interactive={false}
+                  speed={1.5}
+                />
+              </h1>
+
+              <p
+                className={`text-xs sm:text-sm font-mono leading-relaxed max-w-xl ${
+                  isLight ? "text-neutral-600" : "text-neutral-400"
+                }`}
+              >
+                Centralized Command Portal for real-time WebGL telemetry, dynamic case study deployment, Generative Engine Optimization (GEO), and direct MongoDB synchronization.
+              </p>
+
+              {/* Engine Status Cards */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 font-mono text-xs max-w-xl">
+                <div
+                  className={`p-3.5 border space-y-1 ${
+                    isLight ? "bg-white border-neutral-300" : "bg-[#070709] border-neutral-900"
+                  }`}
+                >
+                  <div className="flex items-center gap-1.5 text-emerald-500 text-[11px]">
+                    <Database className="w-3.5 h-3.5" />
+                    <span>DATABASE</span>
+                  </div>
+                  <div className={`font-bold ${isLight ? "text-neutral-900" : "text-white"}`}>
+                    MongoDB Atlas
+                  </div>
+                </div>
+
+                <div
+                  className={`p-3.5 border space-y-1 ${
+                    isLight ? "bg-white border-neutral-300" : "bg-[#070709] border-neutral-900"
+                  }`}
+                >
+                  <div className="flex items-center gap-1.5 text-blue-500 text-[11px]">
+                    <ShieldCheck className="w-3.5 h-3.5" />
+                    <span>SECURITY</span>
+                  </div>
+                  <div className={`font-bold ${isLight ? "text-neutral-900" : "text-white"}`}>
+                    HMAC-SHA256
+                  </div>
+                </div>
+
+                <div
+                  className={`p-3.5 border space-y-1 ${
+                    isLight ? "bg-white border-neutral-300" : "bg-[#070709] border-neutral-900"
+                  }`}
+                >
+                  <div className="flex items-center gap-1.5 text-amber-500 text-[11px]">
+                    <Sparkles className="w-3.5 h-3.5" />
+                    <span>AI GEO</span>
+                  </div>
+                  <div className={`font-bold ${isLight ? "text-neutral-900" : "text-white"}`}>
+                    llms.txt Active
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* RIGHT 5 COLS: Authentication Prompt Card */}
+            <div className="lg:col-span-5 order-first lg:order-last">
+              <div
+                className={`p-6 sm:p-8 lg:p-10 border space-y-6 shadow-2xl ${
+                  isLight ? "bg-white border-neutral-300" : "bg-[#060608] border-neutral-800"
+                }`}
+              >
+                <div
+                  className={`flex items-center gap-3 pb-4 border-b ${
+                    isLight ? "border-neutral-200" : "border-neutral-900"
+                  }`}
+                >
+                  <div className="w-10 h-10 flex items-center justify-center bg-[#ED3327]/10 border border-[#ED3327]/30 text-[#ED3327] shrink-0">
+                    <ShieldAlert className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <span className="font-mono text-[10px] tracking-widest text-[#ED3327] uppercase block">
+                      RESTRICTED ACCESS
+                    </span>
+                    <h2
+                      className={`font-mg12-regular text-xl sm:text-2xl font-normal tracking-tight ${
+                        isLight ? "text-neutral-950" : "text-white"
+                      }`}
+                    >
+                      Authentication Required
+                    </h2>
+                  </div>
+                </div>
+
+                <p
+                  className={`text-xs font-mono leading-relaxed ${
+                    isLight ? "text-neutral-600" : "text-neutral-400"
+                  }`}
+                >
+                  Access to Gravity Studios Admin & CMS requires master verification credentials.
+                </p>
+
+                <Button
+                  href="/admin/login"
+                  variant={isLight ? "brand" : "white-green"}
+                  shape="square"
+                  className="w-full !py-4 text-xs font-mono font-bold"
+                >
+                  ENTER PASSCODE →
+                </Button>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        {/* Bottom Copyright Bar matching Website Hero */}
+        <footer className="w-full px-6 sm:px-12 pb-6 pt-2 relative z-10">
+          <div className="max-w-8xl mx-auto w-full">
+            <CopyrightBar variant={isLight ? "menu" : "hero"} />
+          </div>
+        </footer>
+      </div>
     );
   }
 
@@ -77,6 +225,7 @@ function AdminShellInner({
           adminTheme={adminTheme}
           isCollapsed={isSidebarCollapsed}
           onToggleCollapse={toggleSidebar}
+          profile={profile}
         />
       </div>
 
@@ -92,6 +241,7 @@ function AdminShellInner({
               accentColor={accentColor}
               adminTheme={adminTheme}
               isCollapsed={false}
+              profile={profile}
             />
           </div>
         </div>
@@ -106,8 +256,8 @@ function AdminShellInner({
           onToggleMobileMenu={() => setMobileMenuOpen(!mobileMenuOpen)}
           isMobileMenuOpen={mobileMenuOpen}
         />
-        <main className="flex-1 px-6 sm:px-12 py-8 overflow-y-auto">
-          <div className="max-w-8xl mx-auto w-full">{children}</div>
+        <main className="flex-1 p-3 sm:p-4 overflow-y-auto">
+          <div className="w-full">{children}</div>
         </main>
       </div>
     </div>
@@ -119,12 +269,20 @@ export default function AdminShellClient({
   isAuthenticated,
   accentColor = "#ED3327",
   initialAdminTheme = "dark",
+  profile,
 }: AdminShellClientProps) {
   return (
     <AdminThemeProvider initialTheme={initialAdminTheme} accentColor={accentColor}>
-      <AdminShellInner isAuthenticated={isAuthenticated}>
-        {children}
-      </AdminShellInner>
+      <AdminToastWrapper>
+        <AdminShellInner isAuthenticated={isAuthenticated} profile={profile}>
+          {children}
+        </AdminShellInner>
+      </AdminToastWrapper>
     </AdminThemeProvider>
   );
+}
+
+function AdminToastWrapper({ children }: { children: React.ReactNode }) {
+  const { isLight } = useAdminTheme();
+  return <StudioToastProvider isDark={!isLight}>{children}</StudioToastProvider>;
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -12,22 +12,31 @@ import {
   Sparkles,
   Radio,
   Database,
-  ArrowUpRight,
   LogOut,
   ChevronDown,
   ChevronRight,
-  PanelLeftClose,
-  PanelLeftOpen,
+  ChevronUp,
+  Globe,
+  Navigation,
+  PanelBottom,
+  User,
+  Sun,
+  Moon,
+  Inbox,
 } from "lucide-react";
 import GravityLogo from "@/components/logo/GravityLogo";
 import ScrambleText from "@/components/ui/ScrambleText";
+import StudioActionButton from "@/components/ui/StudioActionButton";
 import { logoutAction } from "@/app/admin/actions";
+import { useAdminTheme } from "@/components/admin/AdminThemeContext";
+import { AdminProfile } from "@/lib/cms/types";
 
 interface AdminSidebarProps {
   accentColor?: string;
   adminTheme?: "dark" | "light";
   isCollapsed?: boolean;
   onToggleCollapse?: () => void;
+  profile?: AdminProfile;
 }
 
 export default function AdminSidebar({
@@ -35,21 +44,52 @@ export default function AdminSidebar({
   adminTheme = "dark",
   isCollapsed = false,
   onToggleCollapse,
+  profile,
 }: AdminSidebarProps) {
   const pathname = usePathname();
+  const { toggleTheme } = useAdminTheme();
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const profileMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (profileMenuRef.current && !profileMenuRef.current.contains(e.target as Node)) {
+        setProfileMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+  const [globalDropdownOpen, setGlobalDropdownOpen] = useState(
+    pathname.startsWith("/admin/global") ||
+    pathname.startsWith("/admin/seo") ||
+    pathname.startsWith("/admin/integrations") ||
+    pathname.startsWith("/admin/database")
+  );
   const [pagesDropdownOpen, setPagesDropdownOpen] = useState(
-    pathname.startsWith("/admin/pages")
+    pathname.startsWith("/admin/pages") ||
+    pathname.startsWith("/admin/projects") ||
+    pathname.startsWith("/admin/blogs")
   );
 
   const isLight = adminTheme === "light";
 
+  const globalItems = [
+    { name: "Navbar", href: "/admin/global/navbar", badge: "GLOBAL", icon: Navigation },
+    { name: "Footer", href: "/admin/global/footer", badge: "GLOBAL", icon: PanelBottom },
+    { name: "SEO & GEO", href: "/admin/seo", badge: "AI", icon: Sparkles },
+    { name: "Tracking & Pixels", href: "/admin/integrations", badge: null, icon: Radio },
+    { name: "MongoDB Atlas", href: "/admin/database", badge: "DB", icon: Database },
+  ];
+
   const corePages = [
-    { name: "Home Page", slug: "home", href: "/admin/pages/home" },
-    { name: "Projects Page", slug: "projects", href: "/admin/pages/projects" },
-    { name: "Services Page", slug: "services", href: "/admin/pages/services" },
-    { name: "Contact Page", slug: "contact", href: "/admin/pages/contact" },
-    { name: "Studio Page", slug: "studio", href: "/admin/pages/studio" },
-    { name: "News Page", slug: "news", href: "/admin/pages/news" },
+    { name: "Home Page", slug: "home", href: "/admin/pages/home", badge: "4 SEC" },
+    { name: "Projects Page", slug: "projects", href: "/admin/projects", badge: "CRUD" },
+    { name: "Services Page", slug: "services", href: "/admin/pages/services", badge: "SEC" },
+    { name: "Studio Page", slug: "studio", href: "/admin/pages/studio", badge: "SEC" },
+    { name: "Industries Page", slug: "industries", href: "/admin/pages/industries", badge: "SEC" },
+    { name: "Blogs & News", slug: "blogs", href: "/admin/blogs", badge: "CRUD" },
+    { name: "Contact Page", slug: "contact", href: "/admin/pages/contact", badge: "SEC" },
   ];
 
   const mainNavItems = [
@@ -60,138 +100,69 @@ export default function AdminSidebar({
       badge: "LIVE",
     },
     {
-      name: "Theme & Branding",
-      href: "/admin/theme",
-      icon: Palette,
-      badge: "LOGO",
-    },
-    {
-      name: "Projects CMS",
-      href: "/admin/projects",
-      icon: FolderGit2,
-      badge: "D&D",
-    },
-    {
-      name: "Blogs & News CMS",
-      href: "/admin/blogs",
-      icon: Newspaper,
-      badge: "CMS",
+      name: "Contact Inquiries",
+      href: "/admin/inquiries",
+      icon: Inbox,
+      badge: "LEADS",
     },
   ];
 
-  const secondaryNavItems = [
-    {
-      name: "SEO & GEO Center",
-      href: "/admin/seo",
-      icon: Sparkles,
-      badge: "AI READY",
-    },
-    {
-      name: "Tracking & Pixels",
-      href: "/admin/integrations",
-      icon: Radio,
-      badge: null,
-    },
-    {
-      name: "MongoDB Atlas",
-      href: "/admin/database",
-      icon: Database,
-      badge: "CLOUD",
-    },
-  ];
+  const secondaryNavItems: typeof mainNavItems = [];
 
   return (
     <aside
-      className={`border-r flex flex-col justify-between h-screen sticky top-0 select-none z-40 transition-all duration-300 ease-in-out ${
-        isCollapsed ? "w-20" : "w-64 sm:w-72"
-      } ${
-        isLight
+      className={`border-r flex flex-col justify-between h-screen sticky top-0 select-none z-40 transition-all duration-300 ease-in-out ${isCollapsed ? "w-20" : "w-64 sm:w-72"
+        } ${isLight
           ? "bg-[#FFFFFF] border-neutral-200 text-neutral-900 shadow-sm"
           : "bg-[#060608] border-[#1C1C20] text-neutral-100"
-      }`}
+        }`}
     >
       {/* Top Section */}
-      <div>
-        {/* Header: Logo + Collapse Button */}
+      <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
+        {/* Header: Exact h-14 height matching AdminHeader + Custom Animated Close/Open Button */}
         <div
-          className={`p-4 sm:p-5 border-b transition-colors duration-200 ${
-            isLight
-              ? "border-neutral-200 bg-neutral-50/70"
-              : "border-[#1C1C20] bg-[#040405]"
-          }`}
+          className={`h-14 px-4 sm:px-5 border-b shrink-0 flex items-center transition-colors duration-200 ${isLight
+            ? "border-neutral-200 bg-[#FFFFFF]/90"
+            : "border-neutral-900 bg-[#000000]/80"
+            }`}
         >
-          <div className="flex items-center justify-between">
-            {!isCollapsed ? (
-              <div className="overflow-hidden">
-                <GravityLogo showLink={false} isDark={isLight} textSize="text-xl" />
-              </div>
-            ) : (
-              <div className="w-full flex justify-center">
-                <span
-                  className="font-mg12-bold text-xl font-bold tracking-tight cursor-default"
-                  style={{ color: accentColor }}
-                >
-                  G.
-                </span>
-              </div>
-            )}
+          <div className="w-full flex items-center justify-between">
+            <div
+              aria-hidden={isCollapsed}
+              className={`overflow-hidden whitespace-nowrap transition-all duration-200 ease-out ${
+                isCollapsed
+                  ? "max-w-0 opacity-0 -translate-x-2 pointer-events-none"
+                  : "max-w-[180px] opacity-100 translate-x-0"
+              }`}
+            >
+              <GravityLogo showLink={false} isDark={isLight} textSize="text-lg sm:text-xl" />
+            </div>
 
-            {/* Desktop Sidebar Collapse Toggle */}
+            {/* Custom Animated Sidebar Close/Open Toggle (Matching Website CloseButton Animation) */}
             {onToggleCollapse && (
-              <button
-                type="button"
+              <StudioActionButton
+                action={isCollapsed ? "menu" : "close"}
                 onClick={onToggleCollapse}
-                aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-                title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-                className={`hidden md:flex p-1.5 rounded-lg border transition-colors cursor-pointer ${
-                  isLight
-                    ? "bg-white border-neutral-300 text-neutral-600 hover:text-black hover:bg-neutral-100"
-                    : "bg-[#0C0C0E] border-[#222226] text-neutral-400 hover:text-white hover:bg-neutral-800"
-                }`}
-              >
-                {isCollapsed ? (
-                  <PanelLeftOpen className="w-3.5 h-3.5" />
-                ) : (
-                  <PanelLeftClose className="w-3.5 h-3.5" />
-                )}
-              </button>
+                isDark={!isLight}
+                size="sm"
+                bordered={false}
+                ariaLabel={isCollapsed ? "Open sidebar" : "Close sidebar"}
+                title={isCollapsed ? "Open sidebar" : "Close sidebar"}
+                className={`hidden md:inline-flex ${isCollapsed ? "mx-auto" : ""}`}
+              />
             )}
           </div>
-
-          {/* Database Status indicator (MongoDB only!) */}
-          {!isCollapsed ? (
-            <div
-              className={`mt-4 px-3 py-1.5 rounded-xl border flex items-center justify-between text-[11px] font-mono transition-colors ${
-                isLight
-                  ? "bg-neutral-100/80 border-neutral-200 text-neutral-600"
-                  : "bg-[#0A0A0C] border-[#1C1C20] text-neutral-400"
-              }`}
-            >
-              <div className="flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                <span>DB ENGINE:</span>
-              </div>
-              <span className={`font-semibold tracking-wide ${isLight ? "text-neutral-900" : "text-white"}`}>
-                MONGODB ATLAS
-              </span>
-            </div>
-          ) : (
-            <div
-              className="mt-3 flex justify-center"
-              title="MongoDB Atlas Connected"
-            >
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse ring-4 ring-emerald-500/10" />
-            </div>
-          )}
         </div>
 
-        {/* Navigation Items */}
-        <nav className="p-3 space-y-1 overflow-y-auto max-h-[calc(100vh-230px)] no-scrollbar">
+        {/* Navigation Items (Scrollable without visible scrollbar track) */}
+        <nav
+          data-lenis-prevent
+          className="flex-1 min-h-0 p-3 sm:p-4 space-y-1 overflow-y-auto overscroll-contain no-scrollbar"
+        >
           {!isCollapsed && (
             <div
-              className={`px-3 py-1.5 text-[10px] font-mono uppercase tracking-[0.2em] ${
-                isLight ? "text-neutral-400" : "text-neutral-500"
-              }`}
+              className={`px-3 pb-1.5 pt-0 text-[10px] font-mono uppercase tracking-[0.2em] ${isLight ? "text-neutral-400" : "text-neutral-500"
+                }`}
             >
               STUDIO CONTROL
             </div>
@@ -210,17 +181,15 @@ export default function AdminSidebar({
                 key={item.href}
                 href={item.href}
                 title={isCollapsed ? item.name : undefined}
-                className={`flex items-center ${
-                  isCollapsed ? "justify-center px-2 py-3" : "justify-between px-3 py-2.5"
-                } rounded-xl text-xs font-medium transition-all group ${
-                  isActive
+                className={`flex items-center ${isCollapsed ? "justify-center px-2 py-3" : "justify-between px-3 py-2.5"
+                  } rounded-none text-xs font-medium transition-all group ${isActive
                     ? isLight
-                      ? "bg-neutral-100 text-black border border-neutral-300 font-bold shadow-xs"
-                      : "bg-[#141418] text-white border border-[#26262B] font-bold shadow-xs"
+                      ? "bg-neutral-100 text-black  font-bold shadow-xs"
+                      : "bg-[#141418] text-white  font-bold shadow-xs"
                     : isLight
-                    ? "text-neutral-600 hover:text-black hover:bg-neutral-100/70"
-                    : "text-neutral-400 hover:text-white hover:bg-neutral-900/60"
-                }`}
+                      ? "text-neutral-600 hover:text-black hover:bg-neutral-100/70"
+                      : "text-neutral-400 hover:text-white hover:bg-neutral-900/60"
+                  }`}
               >
                 <div className={`flex items-center ${isCollapsed ? "justify-center" : "gap-3"}`}>
                   <Icon
@@ -236,15 +205,14 @@ export default function AdminSidebar({
 
                 {!isCollapsed && item.badge && (
                   <span
-                    className={`text-[9px] font-mono px-1.5 py-0.5 rounded tracking-wider ${
-                      isActive
-                        ? isLight
-                          ? "bg-black text-white"
-                          : "bg-white/10 text-white"
-                        : isLight
+                    className={`text-[9px] font-mono px-1.5 py-0.5 rounded-none tracking-wider ${isActive
+                      ? isLight
+                        ? "bg-black text-white"
+                        : "bg-white/10 text-white"
+                      : isLight
                         ? "bg-neutral-200 text-neutral-600"
                         : "bg-neutral-900 text-neutral-500 border border-neutral-800"
-                    }`}
+                      }`}
                   >
                     {item.badge}
                   </span>
@@ -253,22 +221,108 @@ export default function AdminSidebar({
             );
           })}
 
-          {/* 2. PAGES DROPDOWN (Expandable in full view, direct link in collapsed) */}
+          {/* 2. GLOBAL COMPONENTS DROPDOWN */}
+          <div className="pt-1">
+            {!isCollapsed ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setGlobalDropdownOpen(!globalDropdownOpen)}
+                  className={`flex items-center justify-between w-full px-3 py-2.5 rounded-none text-xs font-medium transition-all cursor-pointer ${pathname.startsWith("/admin/global") ||
+                    pathname.startsWith("/admin/seo")
+                    ? isLight
+                      ? "bg-neutral-100 text-black  font-bold shadow-xs"
+                      : "bg-[#141418] text-white  font-bold shadow-xs"
+                    : isLight
+                      ? "text-neutral-600 hover:text-black hover:bg-neutral-100/70"
+                      : "text-neutral-400 hover:text-white hover:bg-neutral-900/60"
+                    }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <Globe
+                      className="w-4 h-4 shrink-0"
+                      style={pathname.startsWith("/admin/global") ? { color: accentColor } : {}}
+                    />
+                    <span>
+                      <ScrambleText text="Global Sections" hoverColor={accentColor} interactive={true} />
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded-none bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                      GLOBAL
+                    </span>
+                    {globalDropdownOpen ? (
+                      <ChevronDown className="w-3.5 h-3.5 text-neutral-400" />
+                    ) : (
+                      <ChevronRight className="w-3.5 h-3.5 text-neutral-400" />
+                    )}
+                  </div>
+                </button>
+
+                {globalDropdownOpen && (
+                  <div className="pl-5 pr-1 pt-1 pb-2 space-y-1">
+                    {globalItems.map((gItem) => {
+                      const isGActive = pathname.startsWith(gItem.href);
+                      const GIcon = gItem.icon;
+                      return (
+                        <Link
+                          key={gItem.href}
+                          href={gItem.href}
+                          className={`flex items-center justify-between px-3 py-1.5 rounded-none text-[11px] font-mono transition-all ${isGActive
+                            ? isLight
+                              ? "bg-neutral-200 text-black font-bold"
+                              : "bg-neutral-800 text-white font-bold"
+                            : isLight
+                              ? "text-neutral-500 hover:text-black hover:bg-neutral-100"
+                              : "text-neutral-400 hover:text-neutral-200 hover:bg-neutral-900/50"
+                            }`}
+                        >
+                          <span className="flex items-center gap-2">
+                            <GIcon
+                              className="w-3.5 h-3.5 shrink-0"
+                              style={isGActive ? { color: accentColor } : {}}
+                            />
+                            {gItem.name}
+                          </span>
+                          {gItem.badge && (
+                            <span className="text-[9px] text-neutral-500 font-mono">
+                              {gItem.badge}
+                            </span>
+                          )}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                )}
+              </>
+            ) : (
+              <Link
+                href="/admin/global/navbar"
+                title="Global Sections"
+                className="flex items-center justify-center px-2 py-3 rounded-none text-xs font-medium text-neutral-400 hover:text-white hover:bg-neutral-900/60"
+              >
+                <Globe className="w-4 h-4" />
+              </Link>
+            )}
+          </div>
+
+          {/* 3. PAGES DROPDOWN (Matches Exact Website Navigation Structure) */}
           <div className="pt-1">
             {!isCollapsed ? (
               <>
                 <button
                   type="button"
                   onClick={() => setPagesDropdownOpen(!pagesDropdownOpen)}
-                  className={`flex items-center justify-between w-full px-3 py-2.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
-                    pathname.startsWith("/admin/pages")
-                      ? isLight
-                        ? "bg-neutral-100 text-black border border-neutral-300 font-bold shadow-xs"
-                        : "bg-[#141418] text-white border border-[#26262B] font-bold shadow-xs"
-                      : isLight
+                  className={`flex items-center justify-between w-full px-3 py-2.5 rounded-none text-xs font-medium transition-all cursor-pointer ${pathname.startsWith("/admin/pages") ||
+                    pathname.startsWith("/admin/projects") ||
+                    pathname.startsWith("/admin/blogs")
+                    ? isLight
+                      ? "bg-neutral-100 text-black  font-bold shadow-xs"
+                      : "bg-[#141418] text-white  font-bold shadow-xs"
+                    : isLight
                       ? "text-neutral-600 hover:text-black hover:bg-neutral-100/70"
                       : "text-neutral-400 hover:text-white hover:bg-neutral-900/60"
-                  }`}
+                    }`}
                 >
                   <div className="flex items-center gap-3">
                     <FileText
@@ -276,12 +330,12 @@ export default function AdminSidebar({
                       style={pathname.startsWith("/admin/pages") ? { color: accentColor } : {}}
                     />
                     <span>
-                      <ScrambleText text="Pages CMS" hoverColor={accentColor} interactive={true} />
+                      <ScrambleText text="Website Pages" hoverColor={accentColor} interactive={true} />
                     </span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                      6 PAGES
+                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded-none bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                      7 PAGES
                     </span>
                     {pagesDropdownOpen ? (
                       <ChevronDown className="w-3.5 h-3.5 text-neutral-400" />
@@ -295,30 +349,29 @@ export default function AdminSidebar({
                 {pagesDropdownOpen && (
                   <div className="pl-6 pr-1 pt-1 pb-2 space-y-1">
                     {corePages.map((page) => {
-                      const isPageActive = pathname === page.href;
+                      const isPageActive = pathname === page.href || pathname.startsWith(page.href + "/");
                       return (
                         <Link
                           key={page.slug}
                           href={page.href}
-                          className={`flex items-center justify-between px-3 py-1.5 rounded-lg text-[11px] font-mono transition-all ${
-                            isPageActive
-                              ? isLight
-                                ? "bg-neutral-200 text-black font-bold"
-                                : "bg-neutral-800 text-white font-bold"
-                              : isLight
+                          className={`flex items-center justify-between px-3 py-1.5 rounded-none text-[11px] font-mono transition-all ${isPageActive
+                            ? isLight
+                              ? "bg-neutral-200 text-black font-bold"
+                              : "bg-neutral-800 text-white font-bold"
+                            : isLight
                               ? "text-neutral-500 hover:text-black hover:bg-neutral-100"
                               : "text-neutral-400 hover:text-neutral-200 hover:bg-neutral-900/50"
-                          }`}
+                            }`}
                         >
                           <span className="flex items-center gap-2">
                             <span
-                              className="w-1.5 h-1.5 rounded-full"
+                              className="w-1.5 h-1.5 rounded-none"
                               style={{ backgroundColor: isPageActive ? accentColor : "#666666" }}
                             />
                             {page.name}
                           </span>
-                          <span className="text-[10px] text-neutral-500 font-mono">
-                            /{page.slug === "home" ? "" : page.slug}
+                          <span className="text-[9px] text-neutral-500 font-mono">
+                            {page.badge}
                           </span>
                         </Link>
                       );
@@ -330,15 +383,14 @@ export default function AdminSidebar({
               <Link
                 href="/admin/pages/home"
                 title="Pages CMS"
-                className={`flex items-center justify-center px-2 py-3 rounded-xl text-xs font-medium transition-all ${
-                  pathname.startsWith("/admin/pages")
-                    ? isLight
-                      ? "bg-neutral-100 text-black border border-neutral-300 font-bold"
-                      : "bg-[#141418] text-white border border-[#26262B] font-bold"
-                    : isLight
+                className={`flex items-center justify-center px-2 py-3 rounded-none text-xs font-medium transition-all ${pathname.startsWith("/admin/pages")
+                  ? isLight
+                    ? "bg-neutral-100 text-black  font-bold"
+                    : "bg-[#141418] text-white  font-bold"
+                  : isLight
                     ? "text-neutral-600 hover:text-black hover:bg-neutral-100/70"
                     : "text-neutral-400 hover:text-white hover:bg-neutral-900/60"
-                }`}
+                  }`}
               >
                 <FileText
                   className="w-4 h-4"
@@ -358,17 +410,15 @@ export default function AdminSidebar({
                 key={item.href}
                 href={item.href}
                 title={isCollapsed ? item.name : undefined}
-                className={`flex items-center ${
-                  isCollapsed ? "justify-center px-2 py-3" : "justify-between px-3 py-2.5"
-                } rounded-xl text-xs font-medium transition-all group ${
-                  isActive
+                className={`flex items-center ${isCollapsed ? "justify-center px-2 py-3" : "justify-between px-3 py-2.5"
+                  } rounded-none text-xs font-medium transition-all group ${isActive
                     ? isLight
-                      ? "bg-neutral-100 text-black border border-neutral-300 font-bold shadow-xs"
-                      : "bg-[#141418] text-white border border-[#26262B] font-bold shadow-xs"
+                      ? "bg-neutral-100 text-black  font-bold shadow-xs"
+                      : "bg-[#141418] text-white  font-bold shadow-xs"
                     : isLight
-                    ? "text-neutral-600 hover:text-black hover:bg-neutral-100/70"
-                    : "text-neutral-400 hover:text-white hover:bg-neutral-900/60"
-                }`}
+                      ? "text-neutral-600 hover:text-black hover:bg-neutral-100/70"
+                      : "text-neutral-400 hover:text-white hover:bg-neutral-900/60"
+                  }`}
               >
                 <div className={`flex items-center ${isCollapsed ? "justify-center" : "gap-3"}`}>
                   <Icon
@@ -384,15 +434,14 @@ export default function AdminSidebar({
 
                 {!isCollapsed && item.badge && (
                   <span
-                    className={`text-[9px] font-mono px-1.5 py-0.5 rounded tracking-wider ${
-                      isActive
-                        ? isLight
-                          ? "bg-black text-white"
-                          : "bg-white/10 text-white"
-                        : isLight
+                    className={`text-[9px] font-mono px-1.5 py-0.5 rounded-none tracking-wider ${isActive
+                      ? isLight
+                        ? "bg-black text-white"
+                        : "bg-white/10 text-white"
+                      : isLight
                         ? "bg-neutral-200 text-neutral-600"
                         : "bg-neutral-900 text-neutral-500 border border-neutral-800"
-                    }`}
+                      }`}
                   >
                     {item.badge}
                   </span>
@@ -403,41 +452,128 @@ export default function AdminSidebar({
         </nav>
       </div>
 
-      {/* Bottom Footer Actions */}
+      {/* Bottom Profile Menu (Sharp-edged square profile button + popup options) */}
       <div
-        className={`p-3 sm:p-4 border-t space-y-2 transition-colors ${
-          isLight ? "bg-neutral-50/80 border-neutral-200" : "bg-[#040405] border-[#1C1C20]"
-        }`}
-      >
-        <Link
-          href="/"
-          target="_blank"
-          rel="noopener noreferrer"
-          title="View Live Portfolio"
-          className={`flex items-center ${
-            isCollapsed ? "justify-center p-2.5" : "justify-between px-3 py-2"
-          } rounded-xl text-xs font-mono transition-colors ${
-            isLight
-              ? "text-neutral-700 bg-white hover:bg-neutral-100 border border-neutral-200 shadow-xs"
-              : "text-neutral-400 hover:text-white bg-[#0A0A0C] hover:bg-[#121215] border border-[#1C1C20]"
+        ref={profileMenuRef}
+        onMouseEnter={() => setProfileMenuOpen(true)}
+        onMouseLeave={() => setProfileMenuOpen(false)}
+        className={`relative p-3 border-t transition-colors ${isLight ? "bg-neutral-50/80 border-neutral-200" : "bg-[#040405] border-[#1C1C20]"
           }`}
-        >
-          {!isCollapsed && <span>VIEW LIVE SITE</span>}
-          <ArrowUpRight className="w-3.5 h-3.5" />
-        </Link>
+      >
+        {/* Upward Sharp-Edged Popover Menu */}
+        {profileMenuOpen && (
+          <div className="absolute bottom-full left-3 right-3 pb-2 z-50">
+            <div
+              className={`border rounded-none shadow-2xl divide-y ${
+                isLight
+                  ? "bg-white border-neutral-300 divide-neutral-200 text-neutral-900"
+                  : "bg-[#0B0B0E] border-neutral-800 divide-neutral-800 text-neutral-100"
+              }`}
+            >
+              {/* 1. Profile Option */}
+              <Link
+                href="/admin/profile"
+                onClick={() => setProfileMenuOpen(false)}
+                className={`flex items-center gap-2.5 px-3 py-2.5 text-xs font-mono transition-colors ${
+                  isLight ? "hover:bg-neutral-100" : "hover:bg-neutral-900"
+                }`}
+              >
+                <User className="w-3.5 h-3.5 text-[#ED3327] shrink-0" />
+                {!isCollapsed && <span>Profile</span>}
+              </Link>
 
-        <form action={logoutAction}>
-          <button
-            type="submit"
-            title="Exit Studio Admin"
-            className={`flex items-center ${
-              isCollapsed ? "justify-center p-2.5" : "justify-center gap-2 px-3 py-2"
-            } w-full rounded-xl text-xs font-mono text-neutral-500 hover:text-rose-500 hover:bg-rose-500/10 border border-transparent transition-colors cursor-pointer`}
+              {/* 2. Switch to Dark / Light Mode (Depends on current theme) */}
+              <button
+                type="button"
+                onClick={() => {
+                  toggleTheme();
+                  setProfileMenuOpen(false);
+                }}
+                className={`w-full flex items-center gap-2.5 px-3 py-2.5 text-xs font-mono text-left transition-colors cursor-pointer ${
+                  isLight ? "hover:bg-neutral-100" : "hover:bg-neutral-900"
+                }`}
+              >
+                {isLight ? (
+                  <>
+                    <Moon className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                    {!isCollapsed && <span>Switch to Dark Mode</span>}
+                  </>
+                ) : (
+                  <>
+                    <Sun className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                    {!isCollapsed && <span>Switch to Light Mode</span>}
+                  </>
+                )}
+              </button>
+
+              {/* 3. Sign Out */}
+              <form action={logoutAction}>
+                <button
+                  type="submit"
+                  className={`w-full flex items-center gap-2.5 px-3 py-2.5 text-xs font-mono text-left text-rose-500 transition-colors cursor-pointer ${
+                    isLight ? "hover:bg-rose-50" : "hover:bg-rose-950/30"
+                  }`}
+                >
+                  <LogOut className="w-3.5 h-3.5 shrink-0" />
+                  {!isCollapsed && <span>Sign Out</span>}
+                </button>
+              </form>
+            </div>
+          </div>
+        )}
+
+        {/* Sharp-Edged Trigger Button (Dark in Light Mode, White in Dark Mode, No Border, DP on Right) */}
+        <button
+          type="button"
+          onClick={() => setProfileMenuOpen((prev) => !prev)}
+          title="Studio Profile & Account"
+          className={`w-full flex items-center ${
+            isCollapsed ? "justify-center p-2" : "justify-between px-3 py-2"
+          } rounded-none border-0 text-xs font-mono transition-colors cursor-pointer ${
+            isLight
+              ? "bg-neutral-950 text-white hover:bg-neutral-800"
+              : "bg-white text-black hover:bg-neutral-200"
+            }`}
+        >
+          {!isCollapsed && (
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="text-left leading-tight min-w-0">
+                <div className="font-bold text-[11px] uppercase tracking-wider truncate">
+                  {profile?.username || "Studio Lead"}
+                </div>
+                <div
+                  className={`text-[10px] truncate ${
+                    isLight ? "text-neutral-400" : "text-neutral-600"
+                  }`}
+                >
+                  {profile?.role || "Admin Account"}
+                </div>
+              </div>
+              <ChevronUp
+                className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${
+                  isLight ? "text-neutral-400" : "text-neutral-600"
+                } ${profileMenuOpen ? "rotate-180" : ""}`}
+              />
+            </div>
+          )}
+
+          <span
+            className={`w-7 h-7 rounded-none flex items-center justify-center shrink-0 overflow-hidden ${
+              isLight ? "bg-white text-black" : "bg-black text-white"
+            }`}
           >
-            <LogOut className="w-3.5 h-3.5 shrink-0" />
-            {!isCollapsed && <span>EXIT ADMIN</span>}
-          </button>
-        </form>
+            {profile?.avatarUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={profile.avatarUrl}
+                alt={profile.username || "Profile"}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <User className="w-3.5 h-3.5" />
+            )}
+          </span>
+        </button>
       </div>
     </aside>
   );

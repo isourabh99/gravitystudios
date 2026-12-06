@@ -6,7 +6,7 @@ import Navbar from "@/components/navbar/Navbar";
 import Footer from "@/components/footer/Footer";
 import ShutterImage from "@/components/ui/ShutterImage";
 import ScrambleText from "@/components/ui/ScrambleText";
-import { getBlogPostBySlug, getBlogPosts, getThemeSettings } from "@/lib/cms/store";
+import { getBlogPostBySlug, getBlogPosts } from "@/lib/cms/store";
 
 interface BlogPostPageProps {
   params: Promise<{ slug: string }>;
@@ -32,17 +32,16 @@ export async function generateMetadata({ params }: BlogPostPageProps) {
 
 export default async function SingleBlogDetailPage({ params }: BlogPostPageProps) {
   const { slug } = await params;
-  const [blog, allBlogs, theme] = await Promise.all([
+  const [blog, allBlogs] = await Promise.all([
     getBlogPostBySlug(slug),
     getBlogPosts(),
-    getThemeSettings(),
   ]);
 
   if (!blog || blog.published === false) {
     notFound();
   }
 
-  const accentColor = theme.accentColor || "#ED3327";
+  const accentColor = "#ED3327";
 
   // Related blogs (excluding current)
   const relatedBlogs = allBlogs

@@ -2,7 +2,7 @@ import React from "react";
 import Navbar from "@/components/navbar/Navbar";
 import Footer from "@/components/footer/Footer";
 import NewsListingClient from "@/components/news/NewsListingClient";
-import { getBlogPosts, getThemeSettings } from "@/lib/cms/store";
+import { getBlogPosts } from "@/lib/cms/store";
 
 export const metadata = {
   title: "Dispatches & Technical Insights | Gravity Studios",
@@ -10,16 +10,13 @@ export const metadata = {
 };
 
 export default async function NewsPage() {
-  const [blogs, theme] = await Promise.all([
-    getBlogPosts(),
-    getThemeSettings(),
-  ]);
+  const blogs = await getBlogPosts();
 
   return (
     <main className="min-h-screen bg-[#F4F4F0] text-neutral-900 flex flex-col font-sans selection:bg-[#ED3327] selection:text-white">
       <Navbar />
       <div className="flex-1">
-        <NewsListingClient initialBlogs={blogs} accentColor={theme.accentColor} />
+        <NewsListingClient initialBlogs={blogs} accentColor="#ED3327" />
       </div>
       <Footer />
     </main>

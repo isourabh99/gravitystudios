@@ -9,6 +9,8 @@ export interface CustomSelectProps {
   onChange: (val: string) => void;
   className?: string;
   isDark?: boolean;
+  size?: "sm" | "md";
+  menuPlacement?: "bottom" | "top";
 }
 
 export default function CustomSelect({
@@ -18,6 +20,8 @@ export default function CustomSelect({
   onChange,
   className = "",
   isDark = false,
+  size = "md",
+  menuPlacement = "bottom",
 }: CustomSelectProps) {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -41,55 +45,76 @@ export default function CustomSelect({
     : "bg-white border-neutral-300 text-neutral-900";
 
   return (
-    <div className={`space-y-2 relative ${className}`} ref={dropdownRef}>
-      <label className={`block text-[11px] sm:text-xs font-mono tracking-wider uppercase select-none ${labelColor}`}>
-        {label}
-      </label>
+    <div className={`${label ? "space-y-2 " : ""}relative ${className}`} ref={dropdownRef}>
+      {label && (
+        <label className={`block text-[11px] sm:text-xs font-mono tracking-wider uppercase select-none ${labelColor}`}>
+          {label}
+        </label>
+      )}
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className={`w-full border px-4 py-3 flex items-center justify-between font-mg12-regular text-sm rounded-none focus:outline-none transition-colors select-none text-left ${buttonBase}`}
+        className={`group w-full border ${
+          size === "sm" ? "h-9 px-3 py-1.5 text-xs" : "px-4 py-3 text-sm"
+        } flex items-center justify-between gap-2 font-mg12-regular rounded-none focus:outline-none transition-all duration-200 select-none text-left cursor-pointer ${buttonBase}`}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
       >
-        <span>{value}</span>
-        {/* Custom Double Arrow Indicator */}
-        <span className="text-neutral-500 text-xs select-none">⇅</span>
+        <span className="truncate">{value}</span>
+        {/* Animated Double Arrow Indicator */}
+        <span
+          className={`text-neutral-500 text-[11px] select-none transition-transform duration-200 shrink-0 ${
+            isOpen ? "rotate-180 text-[#ED3327]" : "group-hover:translate-y-0.5"
+          }`}
+        >
+          ⇅
+        </span>
       </button>
 
-      {isOpen && (
-        <ul
-          role="listbox"
-          className={`absolute left-0 right-0 top-full mt-1 border shadow-xl z-50 py-1 rounded-none max-h-60 overflow-auto ${menuBase}`}
-        >
-          {options.map((opt) => {
-            const isSelected = opt === value;
-            return (
-              <li
-                key={opt}
-                role="option"
-                aria-selected={isSelected}
-                onClick={() => {
-                  onChange(opt);
-                  setIsOpen(false);
-                }}
-                className={`px-4 py-2.5 text-sm font-mg12-regular cursor-pointer transition-colors flex items-center justify-between ${
-                  isSelected
-                    ? isDark
-                      ? "bg-neutral-800 text-white font-medium"
-                      : "bg-neutral-100 text-black font-medium"
-                    : isDark
-                    ? "text-neutral-300 hover:bg-neutral-800/60 hover:text-white"
-                    : "text-neutral-700 hover:bg-neutral-50 hover:text-black"
-                }`}
-              >
-                <span>{opt}</span>
-                {isSelected && <span className="text-xs">✓</span>}
-              </li>
-            );
-          })}
-        </ul>
-      )}
+      <ul
+        role="listbox"
+        aria-hidden={!isOpen}
+        className={`absolute left-0 right-0 ${
+          menuPlacement === "top"
+            ? "bottom-full mb-1 origin-bottom"
+            : "top-full mt-1 origin-top"
+        } border shadow-xl z-50 py-1 rounded-none max-h-60 overflow-auto transition-all duration-200 ${menuBase} ${
+          isOpen
+            ? "opacity-100 scale-y-100 translate-y-0 pointer-events-auto"
+            : menuPlacement === "top"
+            ? "opacity-0 scale-y-95 translate-y-1 pointer-events-none"
+            : "opacity-0 scale-y-95 -translate-y-1 pointer-events-none"
+        }`}
+      >
+        {options.map((opt) => {
+          const isSelected = opt === value;
+          return (
+            <li
+              key={opt}
+              role="option"
+              aria-selected={isSelected}
+              onClick={() => {
+                onChange(opt);
+                setIsOpen(false);
+              }}
+              className={`${
+                size === "sm" ? "px-3 py-2 text-xs hover:pl-4" : "px-4 py-2.5 text-sm hover:pl-5"
+              } font-mg12-regular cursor-pointer transition-all duration-150 flex items-center justify-between ${
+                isSelected
+                  ? isDark
+                    ? "bg-neutral-800 text-white font-medium"
+                    : "bg-neutral-100 text-black font-medium"
+                  : isDark
+                  ? "text-neutral-300 hover:bg-neutral-800/60 hover:text-white"
+                  : "text-neutral-700 hover:bg-neutral-50 hover:text-black"
+              }`}
+            >
+              <span className="truncate">{opt}</span>
+              {isSelected && <span className="text-[11px] text-[#ED3327] shrink-0">✓</span>}
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }

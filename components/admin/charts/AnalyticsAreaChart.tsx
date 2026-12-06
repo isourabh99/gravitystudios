@@ -25,7 +25,7 @@ export default function AnalyticsAreaChart({
   if (!data || data.length === 0) {
     return (
       <div
-        className="w-full flex items-center justify-center text-xs font-mono text-neutral-500 border border-neutral-800/80 rounded-xl"
+        className="w-full flex items-center justify-center text-xs font-mono text-neutral-500 border border-neutral-800/80 rounded-none"
         style={{ height }}
       >
         NO TELEMETRY DATA RECORDED
@@ -292,21 +292,21 @@ export default function AnalyticsAreaChart({
             top: `${Math.max(10, (getY(activePt.visitors) / viewHeight) * 100 - 8)}%`,
           }}
         >
-          <div className={`${tooltipBg} backdrop-blur-md px-3.5 py-2.5 rounded-lg text-xs font-mono space-y-1 min-w-[150px]`}>
+          <div className={`${tooltipBg} backdrop-blur-md px-3.5 py-2.5 rounded-none text-xs font-mono space-y-1 min-w-[150px]`}>
             <div className={`flex items-center justify-between pb-1 border-b ${tooltipHeaderBorder} text-[11px]`}>
               <span>{activePt.label}</span>
               <span className="text-[10px] text-neutral-400">LIVE</span>
             </div>
             <div className="flex items-center justify-between gap-3 pt-0.5">
               <span className={`flex items-center gap-1.5 ${tooltipTextSecondary}`}>
-                <span className="w-2 h-2 rounded-full" style={{ backgroundColor: accentColor }} />
+                <span className="w-2 h-2 rounded-none" style={{ backgroundColor: accentColor }} />
                 Visitors:
               </span>
               <span className={`font-semibold ${tooltipTextPrimary}`}>{activePt.visitors.toLocaleString()}</span>
             </div>
             <div className="flex items-center justify-between gap-3">
               <span className={`flex items-center gap-1.5 ${tooltipTextMuted}`}>
-                <span className="w-2 h-2 rounded-full bg-neutral-400" />
+                <span className="w-2 h-2 rounded-none bg-neutral-400" />
                 Page Views:
               </span>
               <span className={`font-semibold ${tooltipTextSecondary}`}>{activePt.pageviews.toLocaleString()}</span>

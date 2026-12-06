@@ -6,11 +6,18 @@ import GravityLogo from "@/components/logo/GravityLogo";
 import ScrambleText from "@/components/ui/ScrambleText";
 import CloseButton from "@/components/ui/CloseButton";
 import { useSmoothScroll } from "@/components/providers/SmoothScrollProvider";
+import { useCMS } from "@/components/providers/CMSProvider";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 export default function Navbar() {
   const pathname = usePathname();
+  const { navbar } = useCMS();
+  const branding = {
+    logoType: navbar.logoType,
+    textLogo: navbar.textLogo,
+    imageLogo: navbar.imageLogo,
+  };
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeItem, setActiveItem] = useState("Home");
   const [isDarkBg, setIsDarkBg] = useState(() => (pathname?.startsWith("/contact") || pathname?.startsWith("/services") ? false : true));
@@ -137,64 +144,76 @@ export default function Navbar() {
   const linksY = useTransform(scrollY, [0, 150], [0, -40]);
   const linksOpacity = useTransform(scrollY, [0, 120], [1, 0]);
 
+  if (navbar.isActive === false) {
+    return null;
+  }
+
   return (
     <>
       {/* Fixed Main Header - Transparent Background */}
       <header className="fixed top-0 left-0 right-0 z-50 px-6 sm:px-12 py-6 select-none pointer-events-none transition-colors duration-300">
         <nav className="max-w-8xl mx-auto flex items-start justify-between">
-          {/* Top Left Logo (Adapts to black on light backgrounds, white on dark backgrounds) */}
+          {/* Top Left Logo (Adapts to black on light backgrounds, white on dark backgrounds, or CMS Image Logo) */}
           <div className="flex items-center pointer-events-auto">
-            <GravityLogo showLink={true} isDark={!isDarkBg} textSize="text-xl sm:text-2xl" />
+            {navbar.logoType === "image" && (navbar.imageLogo?.url || navbar.imageLogo?.lightUrl || navbar.imageLogo?.darkUrl) ? (
+              <Link href="/" className="inline-flex items-center">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={
+                    isDarkBg
+                      ? navbar.imageLogo.darkUrl || navbar.imageLogo.url
+                      : navbar.imageLogo.lightUrl || navbar.imageLogo.url
+                  }
+                  alt={navbar.imageLogo.alt || "Logo"}
+                  style={{ height: `${navbar.imageLogo.height || 28}px`, maxWidth: `${navbar.imageLogo.maxWidth || 180}px` }}
+                  className="object-contain"
+                />
+              </Link>
+            ) : (
+              <GravityLogo
+                showLink={true}
+                isDark={!isDarkBg}
+                textSize="text-xl sm:text-2xl"
+                branding={{
+                  ...branding,
+                  logoType: navbar.logoType,
+                  textLogo: navbar.textLogo,
+                  imageLogo: navbar.imageLogo,
+                }}
+              />
+            )}
           </div>
 
-          {/* Center 2-Column Links Layout (Slides up & fades out on scroll, color adapts to background) */}
+          {/* Center Dynamic Columns Layout (Driven by Active Navbar Theme in MongoDB CMS) */}
           <motion.div
             style={{ y: linksY, opacity: linksOpacity }}
             className={`hidden md:flex items-start gap-14 lg:gap-16 text-sm sm:text-[15px] font-mg12-regular font-light transition-colors duration-300 pointer-events-auto ${
               isDarkBg ? "text-neutral-300" : "text-neutral-700"
             }`}
           >
-            {/* Column 1 */}
-            <div className="flex flex-col space-y-2">
-              {[
-                { name: "Projects", href: "/projects" },
-                { name: "Studio", href: "/studio" },
-                { name: "Services", href: "/services" },
-              ].map((link) => (
-                <Link
-                  key={link.name}
-                  href={link.href}
-                  className={`inline-block transition-colors duration-200 ${
-                    isDarkBg
-                      ? "text-neutral-300 hover:text-white"
-                      : "text-neutral-700 hover:text-black"
-                  }`}
-                >
-                  {link.name}
-                </Link>
+            {(navbar.columns || [])
+              .filter((col) => col.visible !== false)
+              .map((col) => (
+                <div key={col.id} className="flex flex-col space-y-2">
+                  {col.links.map((link, idx) => (
+                    <Link
+                      key={`${col.id}-${idx}`}
+                      href={link.href}
+                      className={`inline-block transition-colors duration-200 ${
+                        isDarkBg
+                          ? "text-neutral-300 hover:text-white"
+                          : "text-neutral-700 hover:text-black"
+                      }`}
+                    >
+                      {navbar.showScrambleEffect !== false ? (
+                        <ScrambleText text={link.name} hoverColor="#ED3327" interactive={true} />
+                      ) : (
+                        link.name
+                      )}
+                    </Link>
+                  ))}
+                </div>
               ))}
-            </div>
-
-            {/* Column 2 */}
-            <div className="flex flex-col space-y-2">
-              {[
-                { name: "Blogs", href: "/blogs" },
-                { name: "Industries", href: "/industries" },
-                { name: "Contact", href: "/contact" },
-              ].map((link) => (
-                <Link
-                  key={link.name}
-                  href={link.href}
-                  className={`inline-block transition-colors duration-200 ${
-                    isDarkBg
-                      ? "text-neutral-300 hover:text-white"
-                      : "text-neutral-700 hover:text-black"
-                  }`}
-                >
-                  {link.name}
-                </Link>
-              ))}
-            </div>
           </motion.div>
 
           {/* Top Right Hamburger Icon Button (Adapts to black on light bg, white on dark bg) */}
@@ -244,28 +263,33 @@ export default function Navbar() {
               {/* Popup Top Header */}
               <div className="flex items-center justify-between pb-3 sm:pb-4">
                 <span className="text-xs sm:text-[13px] font-mg12-regular font-light tracking-[0.2em] text-neutral-500 uppercase select-none">
-                  NAVIGATION
+                  {navbar.menuBoxLabel || "NAVIGATION"}
                 </span>
 
                 {/* Reusable Close Button */}
                 <CloseButton onClick={() => setMenuOpen(false)} ariaLabel="Close Menu" />
               </div>
 
-              {/* Main Nav Links Stack */}
+              {/* Main Nav Links Stack (Driven by Active Navbar Menu Boxes in CMS) */}
               <div className="py-2 sm:py-3 space-y-1 sm:space-y-1.5 md:space-y-2">
-                {[
-                  { name: "Home", href: "/" },
-                  { name: "Projects", href: "/projects" },
-                  { name: "Services", href: "/services" },
-                  { name: "Industries", href: "/industries" },
-                  { name: "Studio", href: "/studio" },
-                  { name: "Blogs", href: "/blogs" },
-                  { name: "News", href: "/news" },
-                  { name: "Contact", href: "/contact" },
-                ].map((item) => {
+                {(navbar.menuBoxes && navbar.menuBoxes.length > 0
+                  ? navbar.menuBoxes
+                      .filter((box) => box.visible !== false)
+                      .flatMap((box) => box.links)
+                  : [
+                      { name: "Home", href: "/" },
+                      { name: "Projects", href: "/projects" },
+                      { name: "Services", href: "/services" },
+                      { name: "Industries", href: "/industries" },
+                      { name: "Studio", href: "/studio" },
+                      { name: "Blogs", href: "/blogs" },
+                      { name: "News", href: "/news" },
+                      { name: "Contact", href: "/contact" },
+                    ]
+                ).map((item, idx) => {
                   const isActive = activeItem === item.name;
                   return (
-                    <div key={item.name} className="relative">
+                    <div key={`${item.name}-${idx}`} className="relative">
                       <Link
                         href={item.href}
                         onClick={() => {
@@ -291,57 +315,82 @@ export default function Navbar() {
                 })}
               </div>
 
-              {/* Popup Footer Grid & Copyright Bar */}
-              <div className="space-y-4 pt-4 border-t border-neutral-300/80">
-                <div className="grid grid-cols-2 gap-6">
-                  <div className="space-y-2">
-                    <span className="block text-[13px] sm:text-sm font-mg12-regular font-light text-neutral-500 tracking-wider uppercase select-none">
-                      Most Recent Projects
-                    </span>
-                    <div className="space-y-1.5 text-neutral-900 font-mg12-regular text-sm sm:text-[15px] flex flex-col items-start">
-                      {[
-                        { name: "Sutra CRM", href: "/projects" },
-                        { name: "Indus Luxe", href: "/projects" },
-                        { name: "Sarva CMS", href: "/projects" },
-                        { name: "Kala Studio", href: "/projects" },
-                      ].map((proj) => (
-                        <Link
-                          key={proj.name}
-                          href={proj.href}
-                          onClick={() => setMenuOpen(false)}
-                          className="block cursor-pointer"
-                        >
-                          <ScrambleText text={proj.name} hoverColor="#ED3327" />
-                        </Link>
-                      ))}
-                    </div>
+              {/* Popup Footer Grid & Optional CTA */}
+              {(navbar.showMenuBoxProjects !== false ||
+                navbar.showMenuBoxSocials !== false ||
+                navbar.showMenuBoxCta) && (
+                <div className="space-y-4 pt-4 border-t border-neutral-300/80">
+                  <div className="grid grid-cols-2 gap-6">
+                    {navbar.showMenuBoxProjects !== false && (
+                      <div className="space-y-2">
+                        <span className="block text-[13px] sm:text-sm font-mg12-regular font-light text-neutral-500 tracking-wider uppercase select-none">
+                          {navbar.menuBoxProjectsTitle || "Most Recent Projects"}
+                        </span>
+                        <div className="space-y-1.5 text-neutral-900 font-mg12-regular text-sm sm:text-[15px] flex flex-col items-start">
+                          {(navbar.menuBoxProjects && navbar.menuBoxProjects.length > 0
+                            ? navbar.menuBoxProjects
+                            : [
+                                { name: "Sutra CRM", href: "/projects" },
+                                { name: "Indus Luxe", href: "/projects" },
+                                { name: "Sarva CMS", href: "/projects" },
+                                { name: "Kala Studio", href: "/projects" },
+                              ]
+                          ).map((proj, i) => (
+                            <Link
+                              key={`${proj.name}-${i}`}
+                              href={proj.href}
+                              onClick={() => setMenuOpen(false)}
+                              className="block cursor-pointer"
+                            >
+                              <ScrambleText text={proj.name} hoverColor="#ED3327" />
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {navbar.showMenuBoxSocials !== false && (
+                      <div className="space-y-2">
+                        <span className="block text-[13px] sm:text-sm font-mg12-regular font-light text-neutral-500 tracking-wider uppercase select-none">
+                          {navbar.menuBoxSocialsTitle || "Socials"}
+                        </span>
+                        <div className="space-y-1.5 text-neutral-900 font-mg12-regular text-sm sm:text-[15px] flex flex-col items-start">
+                          {(navbar.menuBoxSocials && navbar.menuBoxSocials.length > 0
+                            ? navbar.menuBoxSocials
+                            : [
+                                { name: "LinkedIn", href: "https://linkedin.com/in/isourabh99" },
+                                { name: "Instagram", href: "https://instagram.com/isaurabh_99" },
+                              ]
+                          ).map((soc, i) => (
+                            <a
+                              key={`${soc.name}-${i}`}
+                              href={soc.href}
+                              target={soc.href.startsWith("http") ? "_blank" : undefined}
+                              rel={soc.href.startsWith("http") ? "noreferrer" : undefined}
+                              className="block cursor-pointer"
+                            >
+                              <ScrambleText text={soc.name} hoverColor="#ED3327" />
+                            </a>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
 
-                  <div className="space-y-2">
-                    <span className="block text-[13px] sm:text-sm font-mg12-regular font-light text-neutral-500 tracking-wider uppercase select-none">
-                      Socials
-                    </span>
-                    <div className="space-y-1.5 text-neutral-900 font-mg12-regular text-sm sm:text-[15px] flex flex-col items-start">
-                      <a
-                        href="https://linkedin.com/in/isourabh99"
-                        target="_blank"
-                        rel="noreferrer"
-                        className="block cursor-pointer"
+                  {navbar.showMenuBoxCta && navbar.menuBoxCtaText && (
+                    <div className="pt-2">
+                      <Link
+                        href={navbar.menuBoxCtaHref || "/contact"}
+                        onClick={() => setMenuOpen(false)}
+                        className="inline-flex items-center gap-2 px-4 py-2.5 bg-black text-white font-mono text-xs uppercase tracking-wider hover:bg-[#ED3327] transition-colors"
                       >
-                        <ScrambleText text="LinkedIn" hoverColor="#ED3327" />
-                      </a>
-                      <a
-                        href="https://instagram.com/isaurabh_99"
-                        target="_blank"
-                        rel="noreferrer"
-                        className="block cursor-pointer"
-                      >
-                        <ScrambleText text="Instagram" hoverColor="#ED3327" />
-                      </a>
+                        <span>{navbar.menuBoxCtaText}</span>
+                        <span>↗</span>
+                      </Link>
                     </div>
-                  </div>
+                  )}
                 </div>
-              </div>
+              )}
             </motion.aside>
           </>
         )}

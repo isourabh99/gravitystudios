@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Navbar from "@/components/navbar/Navbar";
 import Footer from "@/components/footer/Footer";
@@ -8,8 +8,10 @@ import CtaButton from "@/components/ui/CtaButton";
 import CustomSelect from "@/components/ui/CustomSelect";
 import CustomInputField from "@/components/ui/CustomInputField";
 import ScrambleText from "@/components/ui/ScrambleText";
+import { useSmoothScroll } from "@/components/providers/SmoothScrollProvider";
 
 export default function ContactPage() {
+  const lenis = useSmoothScroll();
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
@@ -23,6 +25,19 @@ export default function ContactPage() {
   });
 
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (isSubmitted) {
+      if (lenis) {
+        lenis.scrollTo(0, { immediate: false });
+      }
+      if (typeof window !== "undefined") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+  }, [isSubmitted, lenis]);
 
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -36,9 +51,29 @@ export default function ContactPage() {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitted(true);
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+    setSubmitError(null);
+
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
+      const data = await res.json();
+      if (!res.ok || !data?.success) {
+        setSubmitError(data?.error || "Failed to send message. Please try again.");
+      } else {
+        setIsSubmitted(true);
+      }
+    } catch {
+      setSubmitError("Network error. Please check your connection and try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -130,7 +165,20 @@ export default function ContactPage() {
                   <CtaButton
                     variant="brand"
                     shape="square"
-                    onClick={() => setIsSubmitted(false)}
+                    onClick={() => {
+                      setIsSubmitted(false);
+                      setFormData({
+                        firstName: "",
+                        lastName: "",
+                        workEmail: "",
+                        company: "",
+                        phone: "",
+                        projectType: "Website redesign",
+                        howDidYouHear: "",
+                        message: "",
+                        updatesConsent: false,
+                      });
+                    }}
                   >
                     SEND ANOTHER MESSAGE
                   </CtaButton>
@@ -235,15 +283,22 @@ export default function ContactPage() {
                   </span>
                 </label>
 
+                {submitError && (
+                  <div className="p-3.5 border border-[#ED3327]/40 bg-[#ED3327]/10 text-[#ED3327] text-xs font-mono">
+                    {submitError}
+                  </div>
+                )}
+
                 {/* Row 9: CTA Button (Square, text up come from down, bg changes to #ED3327) */}
                 <div className="pt-2">
                   <CtaButton
                     type="submit"
                     variant="brand"
                     shape="square"
+                    disabled={isSubmitting}
                     className="w-auto"
                   >
-                    SEND MESSAGE
+                    {isSubmitting ? "SENDING..." : "SEND MESSAGE"}
                   </CtaButton>
                 </div>
 

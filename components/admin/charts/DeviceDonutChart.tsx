@@ -101,25 +101,25 @@ export default function DeviceDonutChart({
 
       {/* Legend list */}
       <div className="flex-1 space-y-2.5 w-full text-xs font-mono">
-        <div className="flex items-center justify-between p-2 rounded-lg bg-neutral-900/60 border border-neutral-800/80">
+        <div className="flex items-center justify-between p-2 rounded-none bg-neutral-900/60 border border-neutral-800/80">
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-sm" style={{ backgroundColor: accentColor }} />
+            <span className="w-2.5 h-2.5 rounded-none" style={{ backgroundColor: accentColor }} />
             <span className="text-neutral-300">Desktop</span>
           </div>
           <span className="font-semibold text-white">{data.desktop}%</span>
         </div>
 
-        <div className="flex items-center justify-between p-2 rounded-lg bg-neutral-900/60 border border-neutral-800/80">
+        <div className="flex items-center justify-between p-2 rounded-none bg-neutral-900/60 border border-neutral-800/80">
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-sm bg-neutral-200" />
+            <span className="w-2.5 h-2.5 rounded-none bg-neutral-200" />
             <span className="text-neutral-300">Mobile</span>
           </div>
           <span className="font-semibold text-white">{data.mobile}%</span>
         </div>
 
-        <div className="flex items-center justify-between p-2 rounded-lg bg-neutral-900/60 border border-neutral-800/80">
+        <div className="flex items-center justify-between p-2 rounded-none bg-neutral-900/60 border border-neutral-800/80">
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-sm bg-neutral-600" />
+            <span className="w-2.5 h-2.5 rounded-none bg-neutral-600" />
             <span className="text-neutral-300">Tablet</span>
           </div>
           <span className="font-semibold text-white">{data.tablet}%</span>

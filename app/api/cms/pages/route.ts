@@ -1,17 +1,12 @@
 import { NextResponse } from "next/server";
-import { getBrandingSettings, getThemeSettings } from "@/lib/cms/store";
+import { getCMSStore } from "@/lib/cms/store";
 
 export async function GET() {
   try {
-    const [branding, theme] = await Promise.all([
-      getBrandingSettings(),
-      getThemeSettings(),
-    ]);
-
+    const store = await getCMSStore();
     return NextResponse.json({
       success: true,
-      branding,
-      theme,
+      pages: store.pages || {},
     });
   } catch (err) {
     return NextResponse.json(
@@ -20,4 +15,3 @@ export async function GET() {
     );
   }
 }
-

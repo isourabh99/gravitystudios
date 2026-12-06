@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Project, PROJECTS } from "@/data/projectsData";
+import type { Project } from "@/data/projectsData";
 import ProjectMediaSlider from "@/components/projects/ProjectMediaSlider";
 import CtaButton from "@/components/ui/CtaButton";
 
@@ -223,7 +223,7 @@ export default function ProjectDetailDrawer({
                 <div className="space-y-3">
                   <div className="flex items-center gap-3">
                     <DrawerScrambleText
-                      text={`${project.number} / ${String(PROJECTS.length).padStart(2, "0")}`}
+                      text={`${project.number}`}
                       trigger={hasScrolled}
                       delay={0}
                       duration={400}

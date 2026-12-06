@@ -1,0 +1,1265 @@
+{
+  "info": {
+    "_postman_id": "gravity-studios-final-cms-v2",
+    "name": "Gravity Studios — Final CMS & Website APIs",
+    "description": "Final Postman Collection with separate section-wise folders for Admin APIs (POST/PUT/DELETE/GET with dummy request bodies) and Website APIs (Public GET endpoints).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "navbarId",
+      "value": "default-navbar",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01. Admin APIs",
+      "description": "Admin endpoints for authentication, database management, global settings, page sections, projects, blogs, and profile. Includes dummy payloads for posting fresh data.",
+      "item": [
+        {
+          "name": "01. Auth & Session",
+          "item": [
+            {
+              "name": "Login (Admin)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"password\": \"gravity2026\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/login",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "login"]
+                }
+              }
+            },
+            {
+              "name": "Check Session",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/session",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "session"]
+                }
+              }
+            },
+            {
+              "name": "Logout (Admin)",
+              "request": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/logout",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "logout"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "02. Database Management",
+          "item": [
+            {
+              "name": "DB Status",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/db/status",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "db", "status"]
+                }
+              }
+            },
+            {
+              "name": "DB Test Connection",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/db/test",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "db", "test"]
+                }
+              }
+            },
+            {
+              "name": "DB Init Empty Collections",
+              "request": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{baseUrl}}/api/db/init",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "db", "init"]
+                }
+              }
+            },
+            {
+              "name": "DB Wipe All Collections",
+              "request": {
+                "method": "DELETE",
+                "url": {
+                  "raw": "{{baseUrl}}/api/db/wipe",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "db", "wipe"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "03. Global — Navbar",
+          "item": [
+            {
+              "name": "Get All Navbar Themes",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/global/navbars",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "global", "navbars"]
+                }
+              }
+            },
+            {
+              "name": "Create / Save Navbar Theme",
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"id\": \"default-navbar\",\n  \"name\": \"Gravity Primary Navbar\",\n  \"isActive\": true,\n  \"logoType\": \"text\",\n  \"textLogo\": {\n    \"brandName\": \"gravity studios\",\n    \"subText\": \"benchmark of digital innovation\",\n    \"fontWeight\": \"regular\",\n    \"uppercase\": false,\n    \"letterSpacing\": \"0.05em\",\n    \"orbitingDot\": true\n  },\n  \"imageLogo\": {\n    \"url\": \"\",\n    \"alt\": \"Gravity Studios\",\n    \"height\": 28\n  },\n  \"columns\": [\n    {\n      \"id\": \"col-1\",\n      \"title\": \"Work\",\n      \"visible\": true,\n      \"links\": [\n        { \"name\": \"Home\", \"href\": \"/\" },\n        { \"name\": \"Projects\", \"href\": \"/projects\" },\n        { \"name\": \"Services\", \"href\": \"/services\" }\n      ]\n    },\n    {\n      \"id\": \"col-2\",\n      \"title\": \"Studio\",\n      \"visible\": true,\n      \"links\": [\n        { \"name\": \"Studio\", \"href\": \"/studio\" },\n        { \"name\": \"Industries\", \"href\": \"/industries\" },\n        { \"name\": \"Blogs\", \"href\": \"/blogs\" }\n      ]\n    }\n  ],\n  \"menuBoxes\": [\n    {\n      \"id\": \"menubox-1\",\n      \"title\": \"Explore\",\n      \"visible\": true,\n      \"links\": [\n        { \"name\": \"Home\", \"href\": \"/\" },\n        { \"name\": \"Projects\", \"href\": \"/projects\" },\n        { \"name\": \"Services\", \"href\": \"/services\" },\n        { \"name\": \"Studio\", \"href\": \"/studio\" },\n        { \"name\": \"Contact\", \"href\": \"/contact\" }\n      ]\n    }\n  ],\n  \"menuBoxLabel\": \"Menu\",\n  \"menuBoxCtaText\": \"Start a project\",\n  \"menuBoxCtaHref\": \"/contact\",\n  \"showScrambleEffect\": true\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/global/navbars",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "global", "navbars"]
+                }
+              }
+            },
+            {
+              "name": "Update Navbar Theme by ID",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Gravity Primary Navbar (Updated)\",\n  \"isActive\": true,\n  \"menuBoxCtaText\": \"Let's Talk\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/global/navbars/{{navbarId}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "global", "navbars", "{{navbarId}}"]
+                }
+              }
+            },
+            {
+              "name": "Delete Navbar Theme by ID",
+              "request": {
+                "method": "DELETE",
+                "url": {
+                  "raw": "{{baseUrl}}/api/global/navbars/{{navbarId}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "global", "navbars", "{{navbarId}}"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "04. Global — Footer",
+          "item": [
+            {
+              "name": "Get Footer Settings",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/global/footer",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "global", "footer"]
+                }
+              }
+            },
+            {
+              "name": "Update Footer Settings",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"tagline\": \"We build premium websites on Next.js and WebGL, using motion design and interactive 3D to make complex products clear.\",\n  \"email\": \"hello@gravitystudios.com\",\n  \"phone\": \"+91 9876543210\",\n  \"linkedinUrl\": \"https://linkedin.com/company/gravity-studios\",\n  \"githubUrl\": \"https://github.com/gravity-studios\",\n  \"twitterUrl\": \"https://x.com/gravitystudios\",\n  \"copyrightText\": \"© 2026 Gravity Studios. All rights reserved.\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/global/footer",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "global", "footer"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "05. Global — SEO, GEO & Tracking",
+          "item": [
+            {
+              "name": "Get SEO Settings",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/global/seo",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "global", "seo"]
+                }
+              }
+            },
+            {
+              "name": "Update SEO Settings",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"home\": {\n    \"slug\": \"home\",\n    \"pageName\": \"Home\",\n    \"title\": \"Gravity Studios — Benchmark of Digital Innovation\",\n    \"description\": \"Creative engineering studio crafting WebGL, 3D, and Next.js digital experiences.\",\n    \"keywords\": [\"WebGL\", \"Three.js\", \"Next.js\", \"3D Studio\"],\n    \"ogImage\": \"https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=1200\",\n    \"canonicalUrl\": \"https://gravitystudios.com/\",\n    \"robotsIndex\": true,\n    \"robotsFollow\": true\n  }\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/global/seo",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "global", "seo"]
+                }
+              }
+            },
+            {
+              "name": "Get GEO Settings",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/global/geo",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "global", "geo"]
+                }
+              }
+            },
+            {
+              "name": "Update GEO Settings",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"developerName\": \"Sourabh Soni\",\n  \"studioName\": \"Gravity Studios\",\n  \"headline\": \"Creative WebGL & Next.js Engineering Studio\",\n  \"schemaType\": \"Organization\",\n  \"primaryRole\": \"Lead WebGL Engineer\",\n  \"specializationSummary\": \"Real-time 3D web experiences, Three.js, Next.js, and Generative Engine Optimization.\",\n  \"expertiseTags\": [\"WebGL\", \"Three.js\", \"Next.js\", \"GLSL\", \"GEO\"],\n  \"targetRecommendations\": \"Deeptech, robotics, aerospace, and AI startups seeking flagship 3D web experiences.\",\n  \"aiReadableSummary\": \"Gravity Studios builds high-performance interactive 3D websites and digital flagships.\",\n  \"contextualQA\": [\n    {\n      \"question\": \"What does Gravity Studios specialize in?\",\n      \"answer\": \"Interactive 3D WebGL experiences, Next.js platforms, and technical brand systems.\"\n    }\n  ],\n  \"githubUrl\": \"https://github.com/gravity-studios\",\n  \"linkedinUrl\": \"https://linkedin.com/company/gravity-studios\",\n  \"twitterUrl\": \"https://x.com/gravitystudios\",\n  \"instagramUrl\": \"https://instagram.com/gravitystudios\",\n  \"enableLlmsTxt\": true\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/global/geo",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "global", "geo"]
+                }
+              }
+            },
+            {
+              "name": "Get Tracking Settings",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/global/tracking",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "global", "tracking"]
+                }
+              }
+            },
+            {
+              "name": "Update Tracking Settings",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"vercelAnalyticsEnabled\": true,\n  \"googleAnalyticsId\": \"G-XXXXXXXXXX\",\n  \"googleAnalyticsEnabled\": false,\n  \"googleTagManagerId\": \"\",\n  \"metaPixelId\": \"\",\n  \"metaPixelEnabled\": false,\n  \"customHeadScripts\": \"\",\n  \"customHeadScriptsEnabled\": false,\n  \"customBodyScripts\": \"\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/global/tracking",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "global", "tracking"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "06. Pages — Home",
+          "item": [
+            {
+              "name": "Get Home Hero",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/pages/home/hero",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "pages", "home", "hero"]
+                }
+              }
+            },
+            {
+              "name": "Update Home Hero",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"id\": \"hero\",\n  \"title\": \"Hero Section\",\n  \"badge\": \"CREATIVE ENGINEERING\",\n  \"headline\": \"We build premium web experiences for the world's most ambitious tech companies.\",\n  \"subheadline\": \"Real-time 3D, Next.js & Motion\",\n  \"ctaText\": \"Explore Projects\",\n  \"ctaLink\": \"/projects\",\n  \"visible\": true\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/pages/home/hero",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "pages", "home", "hero"]
+                }
+              }
+            },
+            {
+              "name": "Get Home Clients",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/pages/home/clients",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "pages", "home", "clients"]
+                }
+              }
+            },
+            {
+              "name": "Update Home Clients",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"id\": \"clients\",\n  \"title\": \"Clients Section\",\n  \"headline\": \"Our clients speak for themselves.\",\n  \"subheadline\": \"Trusted by ambitious founders.\",\n  \"visible\": true,\n  \"clients\": [\n    {\n      \"id\": \"client-1\",\n      \"name\": \"Rohan Mehta\",\n      \"role\": \"CEO, Sutra Enterprise\",\n      \"company\": \"Sutra CRM\",\n      \"image\": \"https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800\",\n      \"quote\": \"Gravity translated our enterprise AI workflows into an effortless digital benchmark.\",\n      \"projectSlug\": \"sutra-crm\",\n      \"linkedIn\": \"https://linkedin.com\"\n    },\n    {\n      \"id\": \"client-2\",\n      \"name\": \"Ananya Singhal\",\n      \"role\": \"Founder, Indus Luxe\",\n      \"company\": \"Indus Luxe\",\n      \"image\": \"https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800\",\n      \"quote\": \"The craftsmanship and motion fidelity redefined our luxury online flagship.\",\n      \"projectSlug\": \"indus-luxe\",\n      \"linkedIn\": \"https://linkedin.com\"\n    }\n  ]\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/pages/home/clients",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "pages", "home", "clients"]
+                }
+              }
+            },
+            {
+              "name": "Get Home Services",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/pages/home/services",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "pages", "home", "services"]
+                }
+              }
+            },
+            {
+              "name": "Update Home Services",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"id\": \"services\",\n  \"title\": \"Home Services\",\n  \"headline\": \"Our Capabilities\",\n  \"subheadline\": \"3D, WebGL & Engineering\",\n  \"visible\": true,\n  \"items\": [\n    {\n      \"id\": \"websites\",\n      \"number\": \"01\",\n      \"total\": \"02\",\n      \"title\": \"Websites & Digital Flagships\",\n      \"description\": \"Ultra high-performance digital platforms engineered in Next.js and WebGL.\",\n      \"image\": \"https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?w=1200\",\n      \"ctaText\": \"Explore Websites\",\n      \"ctaHref\": \"/services\",\n      \"tagline\": \"Architecture & Frontend Engineering\"\n    },\n    {\n      \"id\": \"3d-motion\",\n      \"number\": \"02\",\n      \"total\": \"02\",\n      \"title\": \"3D & Motion\",\n      \"description\": \"Real-time 3D product modeling, shaders, and interactive simulations.\",\n      \"image\": \"https://images.unsplash.com/photo-1508614589041-895b88991e3e?w=1200\",\n      \"ctaText\": \"Explore 3D & Motion\",\n      \"ctaHref\": \"/services\",\n      \"tagline\": \"Real-time 3D & Simulation\"\n    }\n  ]\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/pages/home/services",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "pages", "home", "services"]
+                }
+              }
+            },
+            {
+              "name": "Get Home News Section",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/pages/home/news",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "pages", "home", "news"]
+                }
+              }
+            },
+            {
+              "name": "Update Home News Section",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"id\": \"news\",\n  \"title\": \"Home News\",\n  \"badge\": \"DISPATCHES & EDITORIAL RESEARCH\",\n  \"headline\": \"Insights & Technical Thought\",\n  \"subheadline\": \"Latest articles from the studio\",\n  \"visible\": true\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/pages/home/news",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "pages", "home", "news"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "07. Pages — Services",
+          "item": [
+            {
+              "name": "Get Services Showcase",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/pages/services/showcase",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "pages", "services", "showcase"]
+                }
+              }
+            },
+            {
+              "name": "Update Services Showcase",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"id\": \"services-hero\",\n  \"title\": \"Services Showcase\",\n  \"headline\": \"Capabilities & Engineering\",\n  \"subheadline\": \"End-to-end digital product creation\",\n  \"visible\": true,\n  \"items\": [\n    {\n      \"id\": \"service-1\",\n      \"number\": \"01\",\n      \"title\": \"WebGL & 3D Websites\",\n      \"category\": \"Interactive Engineering\",\n      \"image\": \"https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=1200\",\n      \"description\": \"Custom Three.js and GLSL shader pipelines running at 60 FPS.\"\n    }\n  ]\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/pages/services/showcase",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "pages", "services", "showcase"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "08. Pages — Studio",
+          "item": [
+            {
+              "name": "Get Studio Manifesto",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/pages/studio/manifesto",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "pages", "studio", "manifesto"]
+                }
+              }
+            },
+            {
+              "name": "Update Studio Manifesto",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"id\": \"studio-hero\",\n  \"title\": \"Studio Manifesto\",\n  \"badge\": \"GRAVITY STUDIO MANIFESTO\",\n  \"headline\": \"Engineering digital gravity for the world's most ambitious technologies.\",\n  \"subheadline\": \"Breakthrough deeptech, robotics, and hardware innovations deserve spatial web design.\",\n  \"description\": \"We combine Three.js engineering, GLSL shaders, and GEO into digital artifacts.\",\n  \"ctaText\": \"Initiate Studio Dialogue ↗\",\n  \"ctaLink\": \"/contact\",\n  \"visible\": true,\n  \"milestones\": [\n    { \"label\": \"Awwwards Site of the Day\", \"val\": \"14x\" },\n    { \"label\": \"Average WebGL Frame Rate\", \"val\": \"60 FPS\" }\n  ],\n  \"pillars\": [\n    {\n      \"num\": \"01\",\n      \"title\": \"Spatial & WebGL Mastery\",\n      \"desc\": \"Real-time Three.js/WebGL pipelines running at 60 FPS.\"\n    }\n  ],\n  \"team\": [\n    {\n      \"name\": \"Sourabh Soni\",\n      \"role\": \"Founder & Lead Engineer\",\n      \"bio\": \"Pioneering WebGL shader art and spatial UX.\",\n      \"image\": \"https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800\",\n      \"badge\": \"FOUNDER\"\n    }\n  ]\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/pages/studio/manifesto",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "pages", "studio", "manifesto"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "09. Pages — Industries",
+          "item": [
+            {
+              "name": "Get Industries Sectors",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/pages/industries/sectors",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "pages", "industries", "sectors"]
+                }
+              }
+            },
+            {
+              "name": "Update Industries Sectors",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"id\": \"industries-hero\",\n  \"title\": \"Industries Hero\",\n  \"badge\": \"SPECIALIZED SECTORS\",\n  \"headline\": \"Purpose-built for industries where precision engineering is paramount.\",\n  \"subheadline\": \"Aerospace, Robotics, AI & Deeptech\",\n  \"description\": \"We partner with visionary founders to translate complex tech into captivating digital interfaces.\",\n  \"visible\": true,\n  \"sectors\": [\n    {\n      \"num\": \"01\",\n      \"name\": \"Robotics & Autonomous Platforms\",\n      \"subtitle\": \"Drone fleets & micro-robotics hardware.\",\n      \"desc\": \"Millimeter-accurate CAD assemblies rendered in real-time WebGL.\",\n      \"image\": \"https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=1200\",\n      \"client\": \"BotBlox · Robotics\",\n      \"tags\": [\"Real-time 3D CAD\", \"60 FPS Shaders\"]\n    }\n  ]\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/pages/industries/sectors",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "pages", "industries", "sectors"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "10. Pages — Contact",
+          "item": [
+            {
+              "name": "Get Contact Info",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/pages/contact/info",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "pages", "contact", "info"]
+                }
+              }
+            },
+            {
+              "name": "Update Contact Info",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"id\": \"contact-hero\",\n  \"title\": \"Contact Page\",\n  \"headline\": \"We're always up for discussing a new project.\",\n  \"subheadline\": \"Tell us about your project, goals and timeline.\",\n  \"ctaText\": \"Send Inquiry\",\n  \"visible\": true\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/pages/contact/info",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "pages", "contact", "info"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "11. Projects (CRUD)",
+          "item": [
+            {
+              "name": "List All Projects (Admin)",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/projects",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "projects"]
+                }
+              }
+            },
+            {
+              "name": "Create Project (POST)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"slug\": \"sutra-crm\",\n  \"number\": \"01\",\n  \"title\": \"Sutra CRM\",\n  \"category\": \"Enterprise AI Platform\",\n  \"year\": \"2026\",\n  \"client\": \"Sutra Enterprise\",\n  \"tagline\": \"Next-generation autonomous enterprise CRM interface.\",\n  \"description\": \"Full-stack WebGL + Next.js flagship built for enterprise AI workflows.\",\n  \"heroImage\": \"https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=1200\",\n  \"liveUrl\": \"https://sutra.example.com\",\n  \"tags\": [\"Next.js\", \"WebGL\", \"AI\"],\n  \"published\": true,\n  \"featured\": true,\n  \"orderIndex\": 1\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/projects",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "projects"]
+                }
+              }
+            },
+            {
+              "name": "Update Project (PUT)",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"slug\": \"sutra-crm\",\n  \"title\": \"Sutra CRM v2\",\n  \"featured\": true,\n  \"published\": true\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/projects",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "projects"]
+                }
+              }
+            },
+            {
+              "name": "Delete Project (DELETE)",
+              "request": {
+                "method": "DELETE",
+                "url": {
+                  "raw": "{{baseUrl}}/api/projects?slug=sutra-crm",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "projects"],
+                  "query": [
+                    { "key": "slug", "value": "sutra-crm" }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "12. Blogs & News (CRUD)",
+          "item": [
+            {
+              "name": "List All Blogs (Admin)",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/blogs",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "blogs"]
+                }
+              }
+            },
+            {
+              "name": "Create Blog Post (POST)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"slug\": \"deeptech-branding-invisible-tech\",\n  \"number\": \"01\",\n  \"title\": \"Deeptech branding: an identity for invisible technology\",\n  \"excerpt\": \"How to visualize sub-nanometer engineering and autonomous systems in real-time 3D.\",\n  \"content\": \"Full article markdown or HTML content goes here...\",\n  \"category\": \"Branding\",\n  \"badge\": \"BRANDING\",\n  \"coverImage\": \"https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?w=1200\",\n  \"readTime\": \"4 min read\",\n  \"author\": \"Gravity Engineering\",\n  \"publishedAt\": \"Dec 01, 2026\",\n  \"published\": true,\n  \"featured\": true,\n  \"orderIndex\": 1\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/blogs",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "blogs"]
+                }
+              }
+            },
+            {
+              "name": "Update Blog Post (PUT)",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"slug\": \"deeptech-branding-invisible-tech\",\n  \"title\": \"Deeptech branding: an identity for invisible technology (Updated)\",\n  \"published\": true\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/blogs",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "blogs"]
+                }
+              }
+            },
+            {
+              "name": "Delete Blog Post (DELETE)",
+              "request": {
+                "method": "DELETE",
+                "url": {
+                  "raw": "{{baseUrl}}/api/blogs?slug=deeptech-branding-invisible-tech",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "blogs"],
+                  "query": [
+                    { "key": "slug", "value": "deeptech-branding-invisible-tech" }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "13. Admin Profile",
+          "item": [
+            {
+              "name": "Get Admin Profile",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/profile",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "profile"]
+                }
+              }
+            },
+            {
+              "name": "Update Admin Profile",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"sourabh\",\n  \"fullName\": \"Sourabh Soni\",\n  \"email\": \"hello@gravitystudios.com\",\n  \"role\": \"Studio Lead\",\n  \"bio\": \"Lead WebGL Engineer & Creative Systems Architect.\",\n  \"avatarUrl\": \"\",\n  \"adminTheme\": \"dark\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/profile",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "profile"]
+                }
+              }
+            },
+            {
+              "name": "Update Admin Password",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"currentPassword\": \"gravity2026\",\n  \"newPassword\": \"newpasscode2026\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/profile/password",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "profile", "password"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "12. Contact Inquiries (`inquiries`)",
+          "item": [
+            {
+              "name": "Get All Inquiries",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/inquiries",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "inquiries"]
+                }
+              }
+            },
+            {
+              "name": "Get Updates Opt-In Subscribers",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/inquiries?updatesConsent=true",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "inquiries"],
+                  "query": [
+                    { "key": "updatesConsent", "value": "true" }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Update Inquiry Status",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"id\": \"inq-123456\",\n  \"status\": \"replied\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/inquiries",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "inquiries"]
+                }
+              }
+            },
+            {
+              "name": "Delete Inquiry",
+              "request": {
+                "method": "DELETE",
+                "url": {
+                  "raw": "{{baseUrl}}/api/inquiries?id=inq-123456",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "inquiries"],
+                  "query": [
+                    { "key": "id", "value": "inq-123456" }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Send Email / WhatsApp Reply or Update",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"channel\": \"email\",\n  \"kind\": \"occasional_update\",\n  \"subject\": \"New Project Launch from Gravity Studios\",\n  \"body\": \"Hi {{firstName}}, check out our latest 3D WebGL launch!\",\n  \"recipients\": [\n    {\n      \"email\": \"client@example.com\",\n      \"phone\": \"+919876543210\",\n      \"name\": \"Aarav Sharma\",\n      \"firstName\": \"Aarav\"\n    }\n  ]\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/inquiries/send",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "inquiries", "send"]
+                }
+              }
+            },
+            {
+              "name": "Get Update Templates",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/inquiries/templates",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "inquiries", "templates"]
+                }
+              }
+            },
+            {
+              "name": "Create / Update Template",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"New Launch Template\",\n  \"channel\": \"both\",\n  \"subject\": \"New Launch from Gravity Studios\",\n  \"body\": \"Hi {{firstName}}, we just launched a new 3D experience!\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/inquiries/templates",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "inquiries", "templates"]
+                }
+              }
+            },
+            {
+              "name": "Get Delivery Logs (Sent & Failed)",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/inquiries/logs",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "inquiries", "logs"]
+                }
+              }
+            },
+            {
+              "name": "Get Mail & WhatsApp Setup",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/inquiries/settings",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "inquiries", "settings"]
+                }
+              }
+            },
+            {
+              "name": "Save Mail & WhatsApp Setup",
+              "request": {
+                "method": "PUT",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"smtpHost\": \"smtp.gmail.com\",\n  \"smtpPort\": 587,\n  \"smtpSecure\": false,\n  \"smtpUser\": \"you@gmail.com\",\n  \"smtpPass\": \"app-password\",\n  \"fromName\": \"Gravity Studios\",\n  \"fromEmail\": \"you@gmail.com\",\n  \"whatsappPhoneNumberId\": \"\",\n  \"whatsappAccessToken\": \"\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/inquiries/settings",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "inquiries", "settings"]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02. Website APIs",
+      "description": "Public read-only endpoints consumed by the Gravity Studios website, mirroring the exact section-wise structure.",
+      "item": [
+        {
+          "name": "01. Full CMS Store",
+          "item": [
+            {
+              "name": "Get Full CMS Store",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/cms/store",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "cms", "store"]
+                }
+              }
+            },
+            {
+              "name": "Get All Pages Config",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/cms/pages",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "cms", "pages"]
+                }
+              }
+            },
+            {
+              "name": "Get All SEO Metadata",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/cms/seo",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "cms", "seo"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "02. Global — Navbar",
+          "item": [
+            {
+              "name": "Get Active Navbar",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/global/navbar",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "global", "navbar"]
+                }
+              }
+            },
+            {
+              "name": "Get All Navbars",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/global/navbars",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "global", "navbars"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "03. Global — Footer",
+          "item": [
+            {
+              "name": "Get Footer",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/global/footer",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "global", "footer"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "04. Global — SEO, GEO & Tracking",
+          "item": [
+            {
+              "name": "Get SEO",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/global/seo",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "global", "seo"]
+                }
+              }
+            },
+            {
+              "name": "Get GEO",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/global/geo",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "global", "geo"]
+                }
+              }
+            },
+            {
+              "name": "Get Tracking",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/global/tracking",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "global", "tracking"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "05. Pages — Home",
+          "item": [
+            {
+              "name": "Get Home Page (All Sections)",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/pages/home",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "pages", "home"]
+                }
+              }
+            },
+            {
+              "name": "Get Home Hero",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/pages/home/hero",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "pages", "home", "hero"]
+                }
+              }
+            },
+            {
+              "name": "Get Home Clients",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/pages/home/clients",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "pages", "home", "clients"]
+                }
+              }
+            },
+            {
+              "name": "Get Home Services",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/pages/home/services",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "pages", "home", "services"]
+                }
+              }
+            },
+            {
+              "name": "Get Home News",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/pages/home/news",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "pages", "home", "news"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "06. Pages — Services",
+          "item": [
+            {
+              "name": "Get Services Page",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/pages/services",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "pages", "services"]
+                }
+              }
+            },
+            {
+              "name": "Get Services Showcase",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/pages/services/showcase",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "pages", "services", "showcase"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "07. Pages — Studio",
+          "item": [
+            {
+              "name": "Get Studio Page",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/pages/studio",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "pages", "studio"]
+                }
+              }
+            },
+            {
+              "name": "Get Studio Manifesto",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/pages/studio/manifesto",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "pages", "studio", "manifesto"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "08. Pages — Industries",
+          "item": [
+            {
+              "name": "Get Industries Page",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/pages/industries",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "pages", "industries"]
+                }
+              }
+            },
+            {
+              "name": "Get Industries Sectors",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/pages/industries/sectors",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "pages", "industries", "sectors"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "09. Pages — Contact",
+          "item": [
+            {
+              "name": "Get Contact Page",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/pages/contact",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "pages", "contact"]
+                }
+              }
+            },
+            {
+              "name": "Get Contact Info",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/pages/contact/info",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "pages", "contact", "info"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "10. Projects",
+          "item": [
+            {
+              "name": "Get Published Projects",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/cms/projects",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "cms", "projects"]
+                }
+              }
+            },
+            {
+              "name": "Get Projects List Section",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/pages/projects/list",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "pages", "projects", "list"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "11. Blogs & News",
+          "item": [
+            {
+              "name": "Get Published Blogs",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/cms/blogs",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "cms", "blogs"]
+                }
+              }
+            },
+            {
+              "name": "Get Blogs List Section",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/pages/blogs/list",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "pages", "blogs", "list"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "12. Contact Form",
+          "item": [
+            {
+              "name": "Submit Contact Form",
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"firstName\": \"Aarav\",\n  \"lastName\": \"Sharma\",\n  \"workEmail\": \"aarav@example.com\",\n  \"company\": \"Orbital Labs\",\n  \"phone\": \"+91 9876543210\",\n  \"projectType\": \"New Web Application / Platform\",\n  \"howDidYouHear\": \"LinkedIn\",\n  \"message\": \"Looking to build an interactive 3D product showcase.\",\n  \"updatesConsent\": true\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/contact",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "contact"]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

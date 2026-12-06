@@ -21,24 +21,22 @@ import TrafficBarChart from "@/components/admin/charts/TrafficBarChart";
 import DeviceDonutChart from "@/components/admin/charts/DeviceDonutChart";
 import LivePulseDot from "@/components/admin/charts/LivePulseDot";
 import { getMockAnalytics } from "@/lib/cms/analyticsData";
-import { ThemeSettings } from "@/lib/cms/types";
 import ScrambleText from "@/components/ui/ScrambleText";
 import { StudioSegmentedToggle } from "@/components/ui/StudioToggle";
 import { useAdminTheme } from "@/components/admin/AdminThemeContext";
 
 interface AnalyticsDashboardClientProps {
-  theme: ThemeSettings;
+  accentColor?: string;
 }
 
 export default function AnalyticsDashboardClient({
-  theme,
+  accentColor = "#ED3327",
 }: AnalyticsDashboardClientProps) {
   const [timeRange, setTimeRange] = useState<"24h" | "7d" | "30d" | "90d">("7d");
   const [chartMetric, setChartMetric] = useState<"both" | "visitors" | "pageviews">("both");
   const { isLight } = useAdminTheme();
 
   const analytics = getMockAnalytics(timeRange);
-  const accentColor = theme.accentColor || "#ED3327";
 
   const cardCls = isLight
     ? "bg-white border-neutral-200 text-neutral-900 shadow-sm hover:border-neutral-300"
@@ -86,7 +84,7 @@ export default function AnalyticsDashboardClient({
       {/* 2. Key Metric Cards (Shopify Grid Style) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Card 1: Unique Visitors */}
-        <div className={`p-5 rounded-2xl border transition-all space-y-3 relative overflow-hidden group ${cardCls}`}>
+        <div className={`p-5 rounded-none border transition-all space-y-3 relative overflow-hidden group ${cardCls}`}>
           <div className="flex items-center justify-between text-xs font-mono">
             <span className={`uppercase tracking-wider ${textSub}`}>Total Unique Visitors</span>
             <Users className={`w-4 h-4 ${isLight ? "text-neutral-400 group-hover:text-black" : "text-neutral-500 group-hover:text-white"} transition-colors`} />
@@ -111,7 +109,7 @@ export default function AnalyticsDashboardClient({
         </div>
 
         {/* Card 2: Total Page Views */}
-        <div className={`p-5 rounded-2xl border transition-all space-y-3 relative overflow-hidden group ${cardCls}`}>
+        <div className={`p-5 rounded-none border transition-all space-y-3 relative overflow-hidden group ${cardCls}`}>
           <div className="flex items-center justify-between text-xs font-mono">
             <span className={`uppercase tracking-wider ${textSub}`}>Total Page Views</span>
             <Eye className={`w-4 h-4 ${isLight ? "text-neutral-400 group-hover:text-black" : "text-neutral-500 group-hover:text-white"} transition-colors`} />
@@ -133,7 +131,7 @@ export default function AnalyticsDashboardClient({
         </div>
 
         {/* Card 3: Avg Session Duration */}
-        <div className={`p-5 rounded-2xl border transition-all space-y-3 relative overflow-hidden group ${cardCls}`}>
+        <div className={`p-5 rounded-none border transition-all space-y-3 relative overflow-hidden group ${cardCls}`}>
           <div className="flex items-center justify-between text-xs font-mono">
             <span className={`uppercase tracking-wider ${textSub}`}>Avg Session Duration</span>
             <Clock className={`w-4 h-4 ${isLight ? "text-neutral-400 group-hover:text-black" : "text-neutral-500 group-hover:text-white"} transition-colors`} />
@@ -155,7 +153,7 @@ export default function AnalyticsDashboardClient({
         </div>
 
         {/* Card 4: Bounce Rate */}
-        <div className={`p-5 rounded-2xl border transition-all space-y-3 relative overflow-hidden group ${cardCls}`}>
+        <div className={`p-5 rounded-none border transition-all space-y-3 relative overflow-hidden group ${cardCls}`}>
           <div className="flex items-center justify-between text-xs font-mono">
             <span className={`uppercase tracking-wider ${textSub}`}>Bounce Rate</span>
             <Compass className={`w-4 h-4 ${isLight ? "text-neutral-400 group-hover:text-black" : "text-neutral-500 group-hover:text-white"} transition-colors`} />
@@ -178,7 +176,7 @@ export default function AnalyticsDashboardClient({
       </div>
 
       {/* 3. Interactive Traffic Visualization Area Chart */}
-      <div className={`p-6 rounded-2xl border space-y-6 ${cardCls}`}>
+      <div className={`p-6 rounded-none border space-y-6 ${cardCls}`}>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h2 className={`text-base font-bold font-mg12-bold ${textHeading}`}>
@@ -218,7 +216,7 @@ export default function AnalyticsDashboardClient({
       {/* 4. Traffic Breakdown: Top Performing Projects vs Referral Sources */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Top Performing Portfolio Projects */}
-        <div className={`p-6 rounded-2xl border space-y-4 ${cardCls}`}>
+        <div className={`p-6 rounded-none border space-y-4 ${cardCls}`}>
           <div className={`flex items-center justify-between pb-3 border-b ${borderSep}`}>
             <div>
               <h3 className={`text-sm font-bold font-mg12-bold ${textHeading}`}>
@@ -241,7 +239,7 @@ export default function AnalyticsDashboardClient({
             {analytics.topProjects.map((proj, idx) => (
               <div
                 key={proj.slug}
-                className={`p-3 rounded-xl border transition-all flex items-center justify-between gap-4 group ${subCardCls}`}
+                className={`p-3 rounded-none border transition-all flex items-center justify-between gap-4 group ${subCardCls}`}
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <span className={`font-mono text-xs ${textSub} w-5 shrink-0`}>
@@ -278,7 +276,7 @@ export default function AnalyticsDashboardClient({
         </div>
 
         {/* Referral Channels & Inbound Sources */}
-        <div className={`p-6 rounded-2xl border space-y-4 ${cardCls}`}>
+        <div className={`p-6 rounded-none border space-y-4 ${cardCls}`}>
           <div className={`flex items-center justify-between pb-3 border-b ${borderSep}`}>
             <div>
               <h3 className={`text-sm font-bold font-mg12-bold ${textHeading}`}>
@@ -300,7 +298,7 @@ export default function AnalyticsDashboardClient({
       {/* 5. Device, Browser & Geographic Distribution */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Device Breakdown (Donut Chart) */}
-        <div className={`p-6 rounded-2xl border space-y-4 ${cardCls}`}>
+        <div className={`p-6 rounded-none border space-y-4 ${cardCls}`}>
           <div>
             <h3 className={`text-sm font-bold font-mg12-bold ${textHeading}`}>
               Device Classification
@@ -319,7 +317,7 @@ export default function AnalyticsDashboardClient({
         </div>
 
         {/* Browser Stats */}
-        <div className={`p-6 rounded-2xl border space-y-4 ${cardCls}`}>
+        <div className={`p-6 rounded-none border space-y-4 ${cardCls}`}>
           <div>
             <h3 className={`text-sm font-bold font-mg12-bold ${textHeading}`}>
               Browser Engine
@@ -342,9 +340,9 @@ export default function AnalyticsDashboardClient({
                   <span className={isLight ? "text-neutral-700" : "text-neutral-300"}>{b.name}</span>
                   <span className={`font-semibold ${textHeading}`}>{b.pct}%</span>
                 </div>
-                <div className={`w-full h-1.5 rounded-full overflow-hidden ${isLight ? "bg-neutral-200" : "bg-neutral-900"}`}>
+                <div className={`w-full h-1.5 rounded-none overflow-hidden ${isLight ? "bg-neutral-200" : "bg-neutral-900"}`}>
                   <div
-                    className="h-full rounded-full"
+                    className="h-full rounded-none"
                     style={{ width: `${b.pct}%`, backgroundColor: b.color }}
                   />
                 </div>
@@ -354,7 +352,7 @@ export default function AnalyticsDashboardClient({
         </div>
 
         {/* Geographic Distribution */}
-        <div className={`p-6 rounded-2xl border space-y-4 ${cardCls}`}>
+        <div className={`p-6 rounded-none border space-y-4 ${cardCls}`}>
           <div className="flex items-center justify-between">
             <div>
               <h3 className={`text-sm font-bold font-mg12-bold ${textHeading}`}>
@@ -371,7 +369,7 @@ export default function AnalyticsDashboardClient({
             {analytics.geographicBreakdown.map((geo) => (
               <div
                 key={geo.code}
-                className={`flex items-center justify-between p-2 rounded-xl border ${subCardCls}`}
+                className={`flex items-center justify-between p-2 rounded-none border ${subCardCls}`}
               >
                 <div className="flex items-center gap-2">
                   <span className={`w-6 text-[10px] font-bold ${textSub}`}>
@@ -392,7 +390,7 @@ export default function AnalyticsDashboardClient({
       </div>
 
       {/* 6. Quick Operational Shortcuts */}
-      <div className={`p-6 rounded-2xl border flex flex-col md:flex-row items-center justify-between gap-6 ${cardCls}`}>
+      <div className={`p-6 rounded-none border flex flex-col md:flex-row items-center justify-between gap-6 ${cardCls}`}>
         <div>
           <h3 className={`text-sm font-bold font-mg12-bold ${textHeading}`}>
             Studio CMS Quick Controls
@@ -405,7 +403,7 @@ export default function AnalyticsDashboardClient({
         <div className="flex flex-wrap items-center gap-3 font-mono text-xs">
           <Link
             href="/admin/projects"
-            className={`flex items-center gap-2 px-3.5 py-2 rounded-xl border transition-colors ${
+            className={`flex items-center gap-2 px-3.5 py-2 rounded-none border transition-colors ${
               isLight
                 ? "bg-neutral-100 hover:bg-neutral-200 text-neutral-900 border-neutral-300 shadow-xs"
                 : "bg-neutral-900 hover:bg-neutral-800 text-white border-neutral-800"
@@ -416,20 +414,20 @@ export default function AnalyticsDashboardClient({
           </Link>
 
           <Link
-            href="/admin/theme"
-            className={`flex items-center gap-2 px-3.5 py-2 rounded-xl border transition-colors ${
+            href="/admin/global/navbar"
+            className={`flex items-center gap-2 px-3.5 py-2 rounded-none border transition-colors ${
               isLight
                 ? "bg-neutral-100 hover:bg-neutral-200 text-neutral-900 border-neutral-300 shadow-xs"
                 : "bg-neutral-900 hover:bg-neutral-800 text-white border-neutral-800"
             }`}
           >
             <Palette className="w-3.5 h-3.5 text-blue-500" />
-            <span>Theme & Logo Engine</span>
+            <span>Navbar Themes</span>
           </Link>
 
           <Link
             href="/admin/seo"
-            className={`flex items-center gap-2 px-3.5 py-2 rounded-xl border transition-colors ${
+            className={`flex items-center gap-2 px-3.5 py-2 rounded-none border transition-colors ${
               isLight
                 ? "bg-neutral-100 hover:bg-neutral-200 text-neutral-900 border-neutral-300 shadow-xs"
                 : "bg-neutral-900 hover:bg-neutral-800 text-white border-neutral-800"
@@ -441,7 +439,7 @@ export default function AnalyticsDashboardClient({
 
           <Link
             href="/admin/integrations"
-            className={`flex items-center gap-2 px-3.5 py-2 rounded-xl border transition-colors ${
+            className={`flex items-center gap-2 px-3.5 py-2 rounded-none border transition-colors ${
               isLight
                 ? "bg-neutral-100 hover:bg-neutral-200 text-neutral-900 border-neutral-300 shadow-xs"
                 : "bg-neutral-900 hover:bg-neutral-800 text-white border-neutral-800"

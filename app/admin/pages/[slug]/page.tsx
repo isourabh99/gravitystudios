@@ -1,5 +1,5 @@
 import React from "react";
-import { getPagesConfig, getThemeSettings } from "@/lib/cms/store";
+import { getPagesConfig } from "@/lib/cms/store";
 import SinglePageEditorClient from "@/components/admin/SinglePageEditorClient";
 
 interface PageProps {
@@ -8,16 +8,13 @@ interface PageProps {
 
 export default async function AdminSinglePageEditor({ params }: PageProps) {
   const { slug } = await params;
-  const [pages, theme] = await Promise.all([
-    getPagesConfig(),
-    getThemeSettings(),
-  ]);
+  const pages = await getPagesConfig();
 
   return (
     <SinglePageEditorClient
       slug={slug}
       initialPages={pages}
-      accentColor={theme.accentColor}
+      accentColor="#ED3327"
     />
   );
 }

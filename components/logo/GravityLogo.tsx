@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React from "react";
 import Link from "next/link";
-import { BrandingSettings } from "@/lib/cms/types";
+import { TextLogoConfig, ImageLogoConfig, LogoType } from "@/lib/cms/types";
 
 export interface GravityLogoProps {
   className?: string;
@@ -10,7 +10,11 @@ export interface GravityLogoProps {
   isDark?: boolean;
   mode?: string;
   textSize?: string;
-  branding?: BrandingSettings;
+  branding?: {
+    logoType?: LogoType;
+    textLogo?: Partial<TextLogoConfig>;
+    imageLogo?: Partial<ImageLogoConfig>;
+  };
 }
 
 export default function GravityLogo({
@@ -18,24 +22,8 @@ export default function GravityLogo({
   showLink = true,
   isDark = false,
   textSize = "text-2xl",
-  branding: initialBranding,
+  branding,
 }: GravityLogoProps) {
-  const [branding, setBranding] = useState<BrandingSettings | null>(initialBranding || null);
-
-  useEffect(() => {
-    if (!initialBranding) {
-      // Fetch dynamic branding preferences from CMS store
-      fetch("/api/cms/branding")
-        .then((res) => res.json())
-        .then((data) => {
-          if (data?.success && data?.branding) {
-            setBranding(data.branding);
-          }
-        })
-        .catch(() => {});
-    }
-  }, [initialBranding]);
-
   const isImageLogo = branding?.logoType === "image" && branding.imageLogo?.url;
   const brandName = branding?.textLogo?.brandName || "gravity studios";
   const fontWeight = branding?.textLogo?.fontWeight || "bold";
@@ -54,9 +42,9 @@ export default function GravityLogo({
     <div className={`relative inline-flex items-center justify-center select-none group ${className}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={branding!.imageLogo.url}
-        alt={branding!.imageLogo.alt || brandName}
-        style={{ height: `${branding!.imageLogo.height || 28}px` }}
+        src={branding!.imageLogo!.url}
+        alt={branding!.imageLogo!.alt || brandName}
+        style={{ height: `${branding!.imageLogo!.height || 28}px` }}
         className={`object-contain transition-all ${isDark ? "brightness-0" : ""}`}
       />
     </div>

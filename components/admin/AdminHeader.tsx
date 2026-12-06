@@ -3,9 +3,11 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Clock, ExternalLink, Menu, X, Terminal } from "lucide-react";
+import { Clock, ExternalLink } from "lucide-react";
 import ScrambleText from "@/components/ui/ScrambleText";
 import ThemeToggleSwitch from "@/components/ui/StudioToggle";
+import Button from "@/components/ui/Button";
+import StudioActionButton from "@/components/ui/StudioActionButton";
 
 interface AdminHeaderProps {
   accentColor?: string;
@@ -56,11 +58,16 @@ export default function AdminHeader({
 
   const getPageTitle = () => {
     if (pathname === "/admin") return "Overview & Analytics";
-    if (pathname.startsWith("/admin/theme")) return "Theme & Logo Engine";
+    if (pathname.startsWith("/admin/inquiries")) return "Contact Inquiries & Leads";
+    if (pathname.startsWith("/admin/profile")) return "Studio Profile & Security";
+    if (pathname.startsWith("/admin/global/navbar")) return "Global: Navbar Themes";
+    if (pathname.startsWith("/admin/global/footer")) return "Global: Footer Settings";
     if (pathname.startsWith("/admin/projects")) return "Project Case Studies CMS";
+    if (pathname.startsWith("/admin/blogs")) return "Blogs & News CMS";
     if (pathname.startsWith("/admin/pages/home")) return "Page Editor: Home";
     if (pathname.startsWith("/admin/pages/projects")) return "Page Editor: Projects";
     if (pathname.startsWith("/admin/pages/services")) return "Page Editor: Services";
+    if (pathname.startsWith("/admin/pages/industries")) return "Page Editor: Industries";
     if (pathname.startsWith("/admin/pages/contact")) return "Page Editor: Contact";
     if (pathname.startsWith("/admin/pages/studio")) return "Page Editor: Studio";
     if (pathname.startsWith("/admin/pages/news")) return "Page Editor: News";
@@ -73,7 +80,7 @@ export default function AdminHeader({
 
   return (
     <header
-      className={`h-16 border-b sticky top-0 z-30 px-6 sm:px-12 flex items-center justify-between select-none transition-colors duration-200 ${
+      className={`h-14 border-b sticky top-0 z-30 px-4 sm:px-6 flex items-center justify-between select-none transition-colors duration-200 ${
         isLight
           ? "bg-[#FFFFFF]/90 border-neutral-200 text-neutral-900 backdrop-blur-md"
           : "bg-[#000000]/80 border-neutral-900 text-neutral-100 backdrop-blur-md"
@@ -82,21 +89,18 @@ export default function AdminHeader({
       {/* Left: Mobile Menu Trigger + Breadcrumb */}
       <div className="flex items-center gap-3 sm:gap-4">
         {onToggleMobileMenu && (
-          <button
+          <StudioActionButton
+            action={isMobileMenuOpen ? "close" : "menu"}
+            isDark={!isLight}
+            size="sm"
             onClick={onToggleMobileMenu}
-            className={`md:hidden p-2 rounded-lg border ${
-              isLight
-                ? "bg-neutral-100 border-neutral-300 text-black"
-                : "bg-neutral-900/60 border-neutral-800 text-neutral-400 hover:text-white"
-            }`}
-            aria-label="Toggle Navigation Menu"
-          >
-            {isMobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
-          </button>
+            className="md:hidden"
+            title="Toggle Navigation Menu"
+            ariaLabel="Toggle Navigation Menu"
+          />
         )}
 
         <div className="flex items-center gap-2 text-xs font-mono">
-          <span className="text-neutral-500 hidden sm:inline">GRAVITY_STUDIO /</span>
           <span className={`font-semibold tracking-wide uppercase ${isLight ? "text-black" : "text-white"}`}>
             <ScrambleText text={getPageTitle()} hoverColor={accentColor} interactive={true} />
           </span>
@@ -107,7 +111,7 @@ export default function AdminHeader({
       <div className="flex items-center gap-3 sm:gap-5 font-mono text-xs">
         {/* Studio Real-time Clock */}
         <div
-          className={`hidden lg:flex items-center gap-3 px-3 py-1.5 rounded-lg border ${
+          className={`hidden lg:flex items-center gap-3 px-3 py-1.5 rounded-none border ${
             isLight
               ? "bg-neutral-100 border-neutral-200 text-neutral-600"
               : "bg-neutral-950 border-neutral-900 text-neutral-400"
@@ -127,8 +131,8 @@ export default function AdminHeader({
           </div>
         </div>
 
-        {/* Reusable Dark / Light Studio Toggle */}
-        {onToggleTheme && (
+        {/* Reusable Dark / Light Studio Toggle (Shown on Main Overview Page) */}
+        {onToggleTheme && pathname === "/admin" && (
           <ThemeToggleSwitch
             isDark={!isLight}
             onToggle={onToggleTheme}
@@ -136,33 +140,18 @@ export default function AdminHeader({
           />
         )}
 
-        {/* MongoDB Pulse */}
-        <div
-          className={`hidden sm:flex items-center gap-2 px-2.5 py-1.5 rounded-lg border text-[11px] ${
-            isLight
-              ? "bg-neutral-100 border-neutral-200 text-neutral-700"
-              : "bg-neutral-900/80 border-neutral-800 text-neutral-300"
-          }`}
-        >
-          <Terminal className="w-3.5 h-3.5 text-emerald-400" />
-          <span>MONGODB</span>
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-        </div>
-
-        {/* View Live */}
-        <Link
+        {/* View Live using Global Studio Button */}
+        <Button
           href="/"
           target="_blank"
           rel="noopener noreferrer"
-          className={`flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg border transition-colors ${
-            isLight
-              ? "bg-neutral-900 text-white hover:bg-black border-neutral-900"
-              : "bg-neutral-900 text-neutral-300 hover:text-white border-neutral-800 hover:bg-neutral-800"
-          }`}
+          size="sm"
+          variant={isLight ? "outline" : "white"}
+          className="!px-4 !py-2 text-[11px]"
         >
           <span>Live Site</span>
           <ExternalLink className="w-3 h-3" />
-        </Link>
+        </Button>
       </div>
     </header>
   );

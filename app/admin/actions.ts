@@ -2,14 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import {
   createAdminSession,
   destroyAdminSession,
-  checkAdminCredentials,
+  verifyAdminPassword,
 } from "@/lib/auth/adminAuth";
 import {
-  saveThemeSettings,
-  saveBrandingSettings,
   saveSEOSettings,
   saveGEOSettings,
   saveTrackingSettings,
@@ -22,10 +21,20 @@ import {
   saveDatabaseConfig,
   saveCMSStore,
   resetCMSStore,
+  saveNavbarSettings,
+  saveFooterSettings,
+  saveNavbarTheme,
+  activateNavbarTheme,
+  toggleNavbarActive,
+  setDefaultNavbarTheme,
+  deleteNavbarTheme,
+  getNavbarThemeById,
+  saveAdminProfile,
+  updateAdminPasscode,
+  updateContactInquiryStatus,
+  deleteContactInquiry,
 } from "@/lib/cms/store";
 import {
-  ThemeSettings,
-  BrandingSettings,
   PageMetaConfig,
   PageContentConfig,
   GEOSettings,
@@ -33,6 +42,12 @@ import {
   ProjectItem,
   BlogPostItem,
   DatabaseConfig,
+  NavbarSettings,
+  NavbarThemeItem,
+  FooterSettings,
+  AdminProfile,
+  ContactInquiry,
+  InquiryStatus,
 } from "@/lib/cms/types";
 
 export interface ActionResponse<T = unknown> {
@@ -56,7 +71,7 @@ export async function loginAction(
     return { success: false, error: "Please enter the studio master passcode." };
   }
 
-  if (!checkAdminCredentials(password)) {
+  if (!(await verifyAdminPassword(password))) {
     return { success: false, error: "Invalid master passcode. Access denied." };
   }
 
@@ -73,32 +88,22 @@ export async function logoutAction(): Promise<void> {
 }
 
 /**
- * Save Theme Settings
+ * Persist Admin UI Dark/Light Preference on Admin Profile
  */
-export async function updateThemeAction(
-  themeData: Partial<ThemeSettings>
-): Promise<ActionResponse<ThemeSettings>> {
+export async function updateAdminThemeAction(
+  adminTheme: "dark" | "light"
+): Promise<ActionResponse<AdminProfile>> {
   try {
-    const updated = await saveThemeSettings(themeData);
-    revalidatePath("/", "layout");
-    revalidatePath("/admin/theme");
-    return { success: true, message: "Studio theme configuration saved successfully.", data: updated };
-  } catch (err) {
-    return { success: false, error: (err as Error).message };
-  }
-}
-
-/**
- * Save Branding Settings & Flexible Logo Engine
- */
-export async function updateBrandingAction(
-  brandingData: Partial<BrandingSettings>
-): Promise<ActionResponse<BrandingSettings>> {
-  try {
-    const updated = await saveBrandingSettings(brandingData);
-    revalidatePath("/", "layout");
-    revalidatePath("/admin/theme");
-    return { success: true, message: "Branding & Logo Engine updated successfully.", data: updated };
+    const cookieStore = await cookies();
+    cookieStore.set("gravity_admin_theme", adminTheme, {
+      httpOnly: false,
+      sameSite: "lax",
+      path: "/admin",
+      maxAge: 60 * 60 * 24 * 365,
+    });
+    const updated = await saveAdminProfile({ adminTheme });
+    revalidatePath("/admin", "layout");
+    return { success: true, data: updated };
   } catch (err) {
     return { success: false, error: (err as Error).message };
   }
@@ -283,6 +288,198 @@ export async function reorderBlogPostsAction(orderedSlugs: string[]): Promise<Ac
     return { success: true, message: "Blog posts order updated in MongoDB.", data: reordered };
   } catch (err: any) {
     return { success: false, error: err?.message || "Failed to reorder blog posts" };
+  }
+}
+
+/**
+ * Save / Update Navbar Theme in MongoDB
+ */
+export async function saveNavbarThemeAction(
+  themeData: Partial<NavbarThemeItem> & { id: string }
+): Promise<ActionResponse<NavbarThemeItem>> {
+  try {
+    const updated = await saveNavbarTheme(themeData);
+    revalidatePath("/", "layout");
+    revalidatePath("/admin/global/navbar");
+    revalidatePath(`/admin/global/navbar/${updated.id}`);
+    return { success: true, message: "Navbar theme saved to MongoDB.", data: updated };
+  } catch (err) {
+    return { success: false, error: (err as Error).message };
+  }
+}
+
+export async function activateNavbarThemeAction(
+  id: string
+): Promise<ActionResponse<NavbarThemeItem | null>> {
+  try {
+    const updated = await activateNavbarTheme(id);
+    revalidatePath("/", "layout");
+    revalidatePath("/admin/global/navbar");
+    return { success: true, message: "Navbar theme activated across live site.", data: updated };
+  } catch (err) {
+    return { success: false, error: (err as Error).message };
+  }
+}
+
+export async function toggleNavbarActiveAction(
+  id: string,
+  isActive: boolean
+): Promise<ActionResponse<NavbarThemeItem | null>> {
+  try {
+    const updated = await toggleNavbarActive(id, isActive);
+    revalidatePath("/", "layout");
+    revalidatePath("/admin/global/navbar");
+    revalidatePath(`/admin/global/navbar/${id}`);
+    return {
+      success: true,
+      message: isActive
+        ? "Navbar activated on live website."
+        : "Navbar deactivated (hidden from live website).",
+      data: updated,
+    };
+  } catch (err) {
+    return { success: false, error: (err as Error).message };
+  }
+}
+
+export async function setDefaultNavbarThemeAction(
+  id: string
+): Promise<ActionResponse<NavbarThemeItem | null>> {
+  try {
+    const updated = await setDefaultNavbarTheme(id);
+    revalidatePath("/", "layout");
+    revalidatePath("/admin/global/navbar");
+    revalidatePath(`/admin/global/navbar/${id}`);
+    return {
+      success: true,
+      message: "Default navbar theme updated.",
+      data: updated,
+    };
+  } catch (err) {
+    return { success: false, error: (err as Error).message };
+  }
+}
+
+export async function deleteNavbarThemeAction(
+  id: string
+): Promise<ActionResponse<boolean>> {
+  try {
+    const target = await getNavbarThemeById(id);
+    if (target?.isDefault) {
+      return {
+        success: false,
+        error: "Default navbar theme cannot be deleted. Set another theme as default first.",
+      };
+    }
+    const ok = await deleteNavbarTheme(id);
+    if (!ok) {
+      return {
+        success: false,
+        error: "Default navbar theme cannot be deleted.",
+      };
+    }
+    revalidatePath("/", "layout");
+    revalidatePath("/admin/global/navbar");
+    return { success: true, message: "Navbar theme deleted.", data: true };
+  } catch (err) {
+    return { success: false, error: (err as Error).message };
+  }
+}
+
+/**
+ * Save Global Navbar Settings
+ */
+export async function updateNavbarAction(
+  navbarData: Partial<NavbarSettings>
+): Promise<ActionResponse<NavbarSettings>> {
+  try {
+    const updated = await saveNavbarSettings(navbarData);
+    revalidatePath("/", "layout");
+    revalidatePath("/admin/global/navbar");
+    return { success: true, message: "Navbar settings saved to MongoDB.", data: updated };
+  } catch (err) {
+    return { success: false, error: (err as Error).message };
+  }
+}
+
+/**
+ * Save Global Footer Settings
+ */
+export async function updateFooterAction(
+  footerData: Partial<FooterSettings>
+): Promise<ActionResponse<FooterSettings>> {
+  try {
+    const updated = await saveFooterSettings(footerData);
+    revalidatePath("/", "layout");
+    revalidatePath("/admin/global/footer");
+    return { success: true, message: "Footer settings saved to MongoDB.", data: updated };
+  } catch (err) {
+    return { success: false, error: (err as Error).message };
+  }
+}
+
+/**
+ * Update Admin Profile in MongoDB `profiles` collection
+ */
+export async function updateProfileAction(
+  profileData: Partial<AdminProfile>
+): Promise<ActionResponse<AdminProfile>> {
+  try {
+    const updated = await saveAdminProfile(profileData);
+    revalidatePath("/admin", "layout");
+    revalidatePath("/admin/profile");
+    return { success: true, message: "Profile updated in MongoDB.", data: updated };
+  } catch (err) {
+    return { success: false, error: (err as Error).message };
+  }
+}
+
+/**
+ * Change Admin Security Passcode
+ */
+export async function changePasswordAction(
+  currentPassword: string,
+  newPassword: string
+): Promise<ActionResponse<void>> {
+  try {
+    const res = await updateAdminPasscode(currentPassword, newPassword);
+    if (!res.success) {
+      return { success: false, error: res.error };
+    }
+    return { success: true, message: "Master passcode updated successfully." };
+  } catch (err) {
+    return { success: false, error: (err as Error).message };
+  }
+}
+
+/**
+ * Update Contact Inquiry Status
+ */
+export async function updateInquiryStatusAction(
+  id: string,
+  status: InquiryStatus
+): Promise<ActionResponse<ContactInquiry | null>> {
+  try {
+    const updated = await updateContactInquiryStatus(id, status);
+    revalidatePath("/admin/inquiries");
+    return { success: true, data: updated };
+  } catch (err) {
+    return { success: false, error: (err as Error).message };
+  }
+}
+
+/**
+ * Delete Contact Inquiry
+ */
+export async function deleteInquiryAction(
+  id: string
+): Promise<ActionResponse<void>> {
+  try {
+    await deleteContactInquiry(id);
+    revalidatePath("/admin/inquiries");
+    return { success: true, message: "Inquiry deleted." };
+  } catch (err) {
+    return { success: false, error: (err as Error).message };
   }
 }
 

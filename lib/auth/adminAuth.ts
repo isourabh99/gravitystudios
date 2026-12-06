@@ -92,3 +92,30 @@ export function checkAdminCredentials(password: string): boolean {
   return password === DEFAULT_PASSWORD || password === "admin123";
 }
 
+/**
+ * Hash passcode using SHA-256
+ */
+export function hashPasscode(password: string): string {
+  return crypto.createHash("sha256").update(password).digest("hex");
+}
+
+/**
+ * Verify credentials against MongoDB stored passcode (if changed via Profile) or env fallback
+ */
+export async function verifyAdminPassword(password: string): Promise<boolean> {
+  if (!password) return false;
+  try {
+    const { connectToDatabase } = await import("@/lib/db/mongodb");
+    const { db, isConnected } = await connectToDatabase();
+    if (isConnected && db) {
+      const doc = await db.collection("profiles").findOne({ id: "active" });
+      if (doc && typeof (doc as any).passwordHash === "string") {
+        return hashPasscode(password) === (doc as any).passwordHash;
+      }
+    }
+  } catch {
+    // Fallback to env password
+  }
+  return checkAdminCredentials(password);
+}
+

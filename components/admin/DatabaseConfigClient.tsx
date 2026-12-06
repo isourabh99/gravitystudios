@@ -109,7 +109,7 @@ export default function DatabaseConfigClient({
             <h1 className={`text-xl sm:text-2xl font-bold font-mg12-bold tracking-tight ${textHeading}`}>
               <ScrambleText text="MongoDB Atlas Database Engine" hoverColor={accentColor} />
             </h1>
-            <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 font-mono text-xs font-bold">
+            <span className="px-2.5 py-1 rounded-none bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 font-mono text-xs font-bold">
               EXCLUSIVE DATABASE
             </span>
           </div>
@@ -121,7 +121,7 @@ export default function DatabaseConfigClient({
         <div className="flex items-center gap-3">
           <button
             onClick={handleExportJson}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-mono text-xs border transition-colors cursor-pointer ${
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-none font-mono text-xs border transition-colors cursor-pointer ${
               isLight
                 ? "bg-neutral-100 hover:bg-neutral-200 text-neutral-800 border-neutral-300 shadow-xs"
                 : "bg-neutral-900 hover:bg-neutral-800 text-white border-neutral-800"
@@ -138,7 +138,7 @@ export default function DatabaseConfigClient({
       </div>
 
       {toastMessage && (
-        <div className="p-4 rounded-xl bg-emerald-950/40 border border-emerald-500/30 text-emerald-300 text-xs font-mono flex items-center justify-between animate-fadeIn">
+        <div className="p-4 rounded-none bg-emerald-950/40 border border-emerald-500/30 text-emerald-300 text-xs font-mono flex items-center justify-between animate-fadeIn">
           <div className="flex items-center gap-2">
             <Check className="w-4 h-4 text-emerald-400" />
             <span>{toastMessage}</span>
@@ -150,11 +150,11 @@ export default function DatabaseConfigClient({
       )}
 
       {/* MongoDB Cluster Active Card */}
-      <div className={`p-6 rounded-2xl border space-y-6 ${cardCls}`}>
+      <div className={`p-6 rounded-none border space-y-6 ${cardCls}`}>
         <div className={`flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b ${borderSep} gap-4`}>
           <div className="flex items-center gap-3">
             <div
-              className="w-10 h-10 rounded-xl flex items-center justify-center text-black font-bold text-sm shadow-[0_0_20px_rgba(237,51,39,0.3)] shrink-0"
+              className="w-10 h-10 rounded-none flex items-center justify-center text-black font-bold text-sm shadow-[0_0_20px_rgba(237,51,39,0.3)] shrink-0"
               style={{ backgroundColor: accentColor }}
             >
               <Database className="w-5 h-5" />
@@ -173,7 +173,7 @@ export default function DatabaseConfigClient({
             type="button"
             onClick={handleTestConnection}
             disabled={isPending}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl border text-xs font-mono transition-colors cursor-pointer self-start sm:self-auto ${
+            className={`flex items-center gap-2 px-4 py-2 rounded-none border text-xs font-mono transition-colors cursor-pointer self-start sm:self-auto ${
               isLight
                 ? "bg-neutral-100 hover:bg-neutral-200 text-neutral-900 border-neutral-300 shadow-xs"
                 : "bg-neutral-900 hover:bg-neutral-800 text-neutral-200 border-neutral-800"
@@ -185,7 +185,7 @@ export default function DatabaseConfigClient({
         </div>
 
         {pingStatus && (
-          <div className={`p-3.5 rounded-xl border font-mono text-xs flex items-center gap-2 ${
+          <div className={`p-3.5 rounded-none border font-mono text-xs flex items-center gap-2 ${
             pingStatus.includes("Connected")
               ? "bg-emerald-950/30 border-emerald-500/40 text-emerald-300"
               : "bg-amber-950/30 border-amber-500/40 text-amber-300"
@@ -235,7 +235,7 @@ export default function DatabaseConfigClient({
       </div>
 
       {/* Step-by-Step Setup Guide Box for User */}
-      <div className={`p-6 rounded-2xl border space-y-4 ${cardCls}`}>
+      <div className={`p-6 rounded-none border space-y-4 ${cardCls}`}>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <ShieldCheck className="w-5 h-5 text-emerald-500" />
@@ -255,7 +255,7 @@ export default function DatabaseConfigClient({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 font-mono text-xs">
-          <div className={`p-3.5 rounded-xl border space-y-1.5 ${subCardCls}`}>
+          <div className={`p-3.5 rounded-none border space-y-1.5 ${subCardCls}`}>
             <div className="flex items-center gap-2 font-bold text-emerald-500">
               <CheckCircle2 className="w-4 h-4" />
               <span>Step 1: Create Free Cluster</span>
@@ -265,7 +265,7 @@ export default function DatabaseConfigClient({
             </p>
           </div>
 
-          <div className={`p-3.5 rounded-xl border space-y-1.5 ${subCardCls}`}>
+          <div className={`p-3.5 rounded-none border space-y-1.5 ${subCardCls}`}>
             <div className="flex items-center gap-2 font-bold text-emerald-500">
               <CheckCircle2 className="w-4 h-4" />
               <span>Step 2: Add Database User</span>
@@ -275,7 +275,7 @@ export default function DatabaseConfigClient({
             </p>
           </div>
 
-          <div className={`p-3.5 rounded-xl border space-y-1.5 ${subCardCls}`}>
+          <div className={`p-3.5 rounded-none border space-y-1.5 ${subCardCls}`}>
             <div className="flex items-center gap-2 font-bold text-emerald-500">
               <CheckCircle2 className="w-4 h-4" />
               <span>Step 3: Network Access (0.0.0.0/0)</span>
@@ -285,7 +285,7 @@ export default function DatabaseConfigClient({
             </p>
           </div>
 
-          <div className={`p-3.5 rounded-xl border space-y-1.5 ${subCardCls}`}>
+          <div className={`p-3.5 rounded-none border space-y-1.5 ${subCardCls}`}>
             <div className="flex items-center gap-2 font-bold text-emerald-500">
               <CheckCircle2 className="w-4 h-4" />
               <span>Step 4: Copy URI to .env.local</span>

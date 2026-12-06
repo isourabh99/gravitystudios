@@ -10,10 +10,9 @@ const Robot3DCanvas = dynamic(() => import("@/components/hero/Robot3DCanvas"), {
   ssr: false,
 });
 
-const HERO_TEXT = "We build premium web experiences for the world's most ambitious tech companies.";
 const HERO_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789#@$%&*+=/<>[]";
 
-export default function Hero() {
+export default function Hero({ headline = "" }: { headline?: string }) {
   const { scrollY } = useScroll();
   const [scrambleTrigger, setScrambleTrigger] = useState(false);
   const triggeredRef = useRef(false);
@@ -62,7 +61,7 @@ export default function Hero() {
             className="font-mg12-regular text-xl sm:text-3xl lg:text-4xl xl:text-5xl font-normal tracking-tight text-white leading-[1.25]"
           >
             <ScrambleText
-              text={HERO_TEXT}
+              text={headline}
               trigger={scrambleTrigger}
               interactive={false}
               speed={1.25}
