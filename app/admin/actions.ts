@@ -6,8 +6,13 @@ import { cookies } from "next/headers";
 import {
   createAdminSession,
   destroyAdminSession,
-  verifyAdminPassword,
+  getSessionPayload,
 } from "@/lib/auth/adminAuth";
+import {
+  verifyUserCredentials,
+  getFirstAllowedRoute,
+  updateAdminUserRecord,
+} from "@/lib/auth/rbac";
 import {
   saveSEOSettings,
   saveGEOSettings,
@@ -64,19 +69,37 @@ export async function loginAction(
   prevState: unknown,
   formData: FormData
 ): Promise<{ success: boolean; error?: string }> {
-  const password = formData.get("password") as string;
-  const returnUrl = (formData.get("returnUrl") as string) || "/admin";
+  const username = String(formData.get("username") || "").trim();
+  const password = String(formData.get("password") || "");
+  const returnUrl = String(formData.get("returnUrl") || "/admin");
 
-  if (!password) {
-    return { success: false, error: "Please enter the studio master passcode." };
+  if (!username || !password) {
+    return {
+      success: false,
+      error: "Please enter both username and master passcode.",
+    };
   }
 
-  if (!(await verifyAdminPassword(password))) {
-    return { success: false, error: "Invalid master passcode. Access denied." };
+  const check = await verifyUserCredentials(username, password);
+  if (!check.ok || !check.user || !check.role) {
+    return {
+      success: false,
+      error: check.error || "Invalid credentials. Access denied.",
+    };
   }
 
-  await createAdminSession();
-  redirect(returnUrl);
+  await createAdminSession({
+    userId: check.user.id,
+    username: check.user.username,
+    roleId: check.role.id,
+  });
+
+  const target =
+    returnUrl === "/admin" && !check.role.permissions.includes("analytics")
+      ? getFirstAllowedRoute(check.role.permissions)
+      : returnUrl;
+
+  redirect(target);
 }
 
 /**
@@ -98,11 +121,10 @@ export async function updateAdminThemeAction(
     cookieStore.set("gravity_admin_theme", adminTheme, {
       httpOnly: false,
       sameSite: "lax",
-      path: "/admin",
+      path: "/",
       maxAge: 60 * 60 * 24 * 365,
     });
     const updated = await saveAdminProfile({ adminTheme });
-    revalidatePath("/admin", "layout");
     return { success: true, data: updated };
   } catch (err) {
     return { success: false, error: (err as Error).message };
@@ -419,15 +441,51 @@ export async function updateFooterAction(
 }
 
 /**
- * Update Admin Profile in MongoDB `profiles` collection
+ * Update Admin Profile in MongoDB `profiles` collection & sync to `admin_users`
  */
 export async function updateProfileAction(
   profileData: Partial<AdminProfile>
 ): Promise<ActionResponse<AdminProfile>> {
   try {
-    const updated = await saveAdminProfile(profileData);
+    const session = await getSessionPayload();
+    const targetUserId = session?.userId || "user-super-admin";
+
+    const userSyncRes = await updateAdminUserRecord(targetUserId, {
+      username: profileData.username,
+      fullName: profileData.fullName,
+      email: profileData.email,
+      avatarUrl: profileData.avatarUrl,
+      bio: profileData.bio,
+      adminTheme: profileData.adminTheme,
+    });
+    if (!userSyncRes.success && userSyncRes.error && userSyncRes.error !== "User not found.") {
+      return { success: false, error: userSyncRes.error };
+    }
+
+    const updated =
+      targetUserId === "user-super-admin"
+        ? await saveAdminProfile(profileData)
+        : ({
+            username: userSyncRes.data?.username || profileData.username || "",
+            fullName: userSyncRes.data?.fullName || profileData.fullName || "",
+            email: userSyncRes.data?.email || profileData.email || "",
+            role: userSyncRes.data?.roleName || profileData.role || "",
+            bio: userSyncRes.data?.bio || profileData.bio || "",
+            avatarUrl: userSyncRes.data?.avatarUrl ?? profileData.avatarUrl ?? "",
+            adminTheme: userSyncRes.data?.adminTheme || profileData.adminTheme || "dark",
+            updatedAt: new Date().toISOString(),
+          } as AdminProfile);
+    if (userSyncRes.success && userSyncRes.data && session) {
+      await createAdminSession({
+        userId: userSyncRes.data.id,
+        username: userSyncRes.data.username,
+        roleId: userSyncRes.data.roleId,
+      });
+    }
+
     revalidatePath("/admin", "layout");
     revalidatePath("/admin/profile");
+    revalidatePath("/admin/roles");
     return { success: true, message: "Profile updated in MongoDB.", data: updated };
   } catch (err) {
     return { success: false, error: (err as Error).message };
@@ -435,17 +493,33 @@ export async function updateProfileAction(
 }
 
 /**
- * Change Admin Security Passcode
+ * Change Admin Security Passcode (syncs both `admin_users` and `profiles`)
  */
 export async function changePasswordAction(
   currentPassword: string,
   newPassword: string
 ): Promise<ActionResponse<void>> {
   try {
-    const res = await updateAdminPasscode(currentPassword, newPassword);
-    if (!res.success) {
-      return { success: false, error: res.error };
+    if (!newPassword || newPassword.length < 6) {
+      return { success: false, error: "New passcode must be at least 6 characters." };
     }
+
+    const session = await getSessionPayload();
+    const targetUserId = session?.userId || "user-super-admin";
+    const targetUsername = session?.username || "admin";
+
+    const verify = await verifyUserCredentials(targetUsername, currentPassword);
+    if (!verify.ok) {
+      return { success: false, error: "Current passcode is incorrect." };
+    }
+
+    await updateAdminUserRecord(targetUserId, { password: newPassword });
+
+    if (targetUserId === "user-super-admin") {
+      await updateAdminPasscode(currentPassword, newPassword);
+    }
+
+    revalidatePath("/admin/profile");
     return { success: true, message: "Master passcode updated successfully." };
   } catch (err) {
     return { success: false, error: (err as Error).message };

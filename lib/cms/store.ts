@@ -20,6 +20,7 @@ import {
   UpdateDeliveryLog,
 } from "./types";
 import { hashPasscode, verifyAdminPassword } from "@/lib/auth/adminAuth";
+import { DEFAULT_CMS_STORE } from "./seedData";
 
 const EMPTY_NAVBAR_THEME: NavbarThemeItem = {
   id: "default-navbar",
@@ -987,7 +988,7 @@ export async function getAdminProfile(): Promise<AdminProfile> {
     if (isConnected && db) {
       const doc = await db.collection("profiles").findOne({ id: SINGLETON_ID });
       if (doc) {
-        const { _id, id, passwordHash, ...rest } = doc as any;
+        const { _id, id, passwordHash, passcodePlain, ...rest } = doc as any;
         memoryAdminProfile = { ...EMPTY_ADMIN_PROFILE, ...rest } as AdminProfile;
         return memoryAdminProfile;
       }
@@ -996,6 +997,24 @@ export async function getAdminProfile(): Promise<AdminProfile> {
     // Silent fallback
   }
   return memoryAdminProfile;
+}
+
+export async function getCurrentAdminPasscode(): Promise<string> {
+  try {
+    const { db, isConnected } = await connectToDatabase();
+    if (isConnected && db) {
+      const doc = await db.collection("profiles").findOne({ id: SINGLETON_ID });
+      if (doc && typeof (doc as any).passcodePlain === "string") {
+        return (doc as any).passcodePlain;
+      }
+      if (doc && typeof (doc as any).passwordHash === "string") {
+        return "(Custom passcode set — change below to view)";
+      }
+    }
+  } catch {
+    // Silent fallback
+  }
+  return process.env.ADMIN_PASSWORD || "gravity2026!";
 }
 
 export async function saveAdminProfile(
@@ -1052,6 +1071,7 @@ export async function updateAdminPasscode(
         $set: {
           id: SINGLETON_ID,
           passwordHash: hashPasscode(newPassword),
+          passcodePlain: newPassword,
           updatedAt: new Date().toISOString(),
         },
       },
@@ -1503,7 +1523,16 @@ export async function getCommunicationSettings(): Promise<CommunicationSettings>
         .findOne({ id: SINGLETON_ID });
       if (doc) {
         const { _id, id, ...rest } = doc as any;
-        memoryCommSettings = { ...DEFAULT_COMM_SETTINGS, ...rest };
+        memoryCommSettings = {
+          ...DEFAULT_COMM_SETTINGS,
+          ...rest,
+          smtpHost: rest.smtpHost || DEFAULT_COMM_SETTINGS.smtpHost,
+          smtpPort: rest.smtpPort || DEFAULT_COMM_SETTINGS.smtpPort,
+          smtpUser: rest.smtpUser || DEFAULT_COMM_SETTINGS.smtpUser,
+          smtpPass: rest.smtpPass || DEFAULT_COMM_SETTINGS.smtpPass,
+          fromName: rest.fromName || DEFAULT_COMM_SETTINGS.fromName,
+          fromEmail: rest.fromEmail || DEFAULT_COMM_SETTINGS.fromEmail,
+        };
         return memoryCommSettings;
       }
     }
@@ -1636,4 +1665,161 @@ export async function resetCMSStore(): Promise<CMSFullStore> {
 
   memoryStoreCache = { ...EMPTY_CMS_STORE };
   return memoryStoreCache;
+}
+
+/**
+ * Seed MongoDB collections with default Navbar, Footer (Socials + Legal Notice, Privacy Policy,
+ * Terms & Conditions), all 7 Pages (Home, Industries, Services, Studio, Projects, Contact, News),
+ * 1-1 sample entries for Project & Blog, plus SEO/GEO/Tracking defaults.
+ */
+export async function seedCMSDatabase(options?: {
+  overwrite?: boolean;
+}): Promise<{ success: boolean; seededCollections: string[]; message: string }> {
+  const overwrite = Boolean(options?.overwrite);
+  const seededCollections: string[] = [];
+
+  try {
+    const { db, isConnected } = await connectToDatabase();
+    if (!isConnected || !db) {
+      return {
+        success: false,
+        seededCollections,
+        message: "MongoDB is not connected.",
+      };
+    }
+
+    const seedSingletonIfMissing = async (col: string, data: any) => {
+      const existing = await db.collection(col).findOne({ id: SINGLETON_ID });
+      if (!existing || overwrite) {
+        await db
+          .collection(col)
+          .updateOne(
+            { id: SINGLETON_ID },
+            { $set: { ...data, id: SINGLETON_ID, updatedAt: new Date().toISOString() } },
+            { upsert: true }
+          );
+        seededCollections.push(col);
+      }
+    };
+
+    await seedSingletonIfMissing("navbar", DEFAULT_CMS_STORE.navbar);
+    // For footer, merge missing legalLinks/headline even if footer already existed
+    const existingFooter = (await db.collection("footer").findOne({ id: SINGLETON_ID })) as any;
+    if (!existingFooter || overwrite) {
+      await db
+        .collection("footer")
+        .updateOne(
+          { id: SINGLETON_ID },
+          { $set: { ...DEFAULT_CMS_STORE.footer, id: SINGLETON_ID, updatedAt: new Date().toISOString() } },
+          { upsert: true }
+        );
+      seededCollections.push("footer");
+    } else if (!existingFooter.legalLinks || existingFooter.legalLinks.length === 0 || !existingFooter.headline) {
+      await db
+        .collection("footer")
+        .updateOne(
+          { id: SINGLETON_ID },
+          {
+            $set: {
+              ...DEFAULT_CMS_STORE.footer,
+              ...existingFooter,
+              headline: existingFooter.headline || DEFAULT_CMS_STORE.footer?.headline,
+              navTitle: existingFooter.navTitle || DEFAULT_CMS_STORE.footer?.navTitle,
+              projectsTitle: existingFooter.projectsTitle || DEFAULT_CMS_STORE.footer?.projectsTitle,
+              contactTitle: existingFooter.contactTitle || DEFAULT_CMS_STORE.footer?.contactTitle,
+              legalTitle: existingFooter.legalTitle || DEFAULT_CMS_STORE.footer?.legalTitle,
+              legalLinks:
+                existingFooter.legalLinks && existingFooter.legalLinks.length > 0
+                  ? existingFooter.legalLinks
+                  : DEFAULT_CMS_STORE.footer?.legalLinks,
+              updatedAt: new Date().toISOString(),
+            },
+          }
+        );
+      seededCollections.push("footer");
+    }
+    await seedSingletonIfMissing("geo", DEFAULT_CMS_STORE.geo);
+    await seedSingletonIfMissing("tracking", DEFAULT_CMS_STORE.tracking);
+
+    // Navbars collection
+    const navCount = await db.collection("navbars").countDocuments();
+    if (navCount === 0 || overwrite) {
+      for (const nav of DEFAULT_CMS_STORE.navbars || []) {
+        await db
+          .collection("navbars")
+          .updateOne({ id: nav.id }, { $set: nav }, { upsert: true });
+      }
+      seededCollections.push("navbars");
+    }
+
+    // Pages collection (home, industries, projects, services, contact, studio, news)
+    for (const [slug, pageData] of Object.entries(DEFAULT_CMS_STORE.pages)) {
+      const existing = await db.collection("pages").findOne({ slug });
+      if (!existing || overwrite) {
+        await db
+          .collection("pages")
+          .updateOne(
+            { slug },
+            { $set: { ...(pageData as Record<string, any>), slug, updatedAt: new Date().toISOString() } },
+            { upsert: true }
+          );
+        if (!seededCollections.includes("pages")) seededCollections.push("pages");
+      }
+    }
+
+    // SEO collection
+    for (const [slug, seoData] of Object.entries(DEFAULT_CMS_STORE.seo)) {
+      const existing = await db.collection("seo").findOne({ slug });
+      if (!existing || overwrite) {
+        await db
+          .collection("seo")
+          .updateOne(
+            { slug },
+            { $set: { ...(seoData as Record<string, any>), slug, updatedAt: new Date().toISOString() } },
+            { upsert: true }
+          );
+        if (!seededCollections.includes("seo")) seededCollections.push("seo");
+      }
+    }
+
+    // Projects (at least 1 sample entry)
+    const projCount = await db.collection("projects").countDocuments();
+    if (projCount === 0 || overwrite) {
+      for (const proj of DEFAULT_CMS_STORE.projects) {
+        await db
+          .collection("projects")
+          .updateOne({ slug: proj.slug }, { $set: proj }, { upsert: true });
+      }
+      seededCollections.push("projects");
+    }
+
+    // Blogs (at least 1 sample entry)
+    const blogCount = await db.collection("blogs").countDocuments();
+    if (blogCount === 0 || overwrite) {
+      for (const blog of DEFAULT_CMS_STORE.blogs) {
+        await db
+          .collection("blogs")
+          .updateOne({ slug: blog.slug }, { $set: blog }, { upsert: true });
+      }
+      seededCollections.push("blogs");
+    }
+
+    // Also ensure update templates & RBAC roles/users are initialized
+    await getUpdateTemplates();
+
+    return {
+      success: true,
+      seededCollections,
+      message:
+        seededCollections.length > 0
+          ? `Seeded: ${seededCollections.join(", ")}`
+          : "All CMS collections already contain data.",
+    };
+  } catch (err) {
+    return {
+      success: false,
+      seededCollections,
+      message: (err as Error).message,
+    };
+  }
 }

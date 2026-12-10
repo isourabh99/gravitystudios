@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState } from "react";
+import React, { createContext, useContext, useState, useEffect } from "react";
 import { updateAdminThemeAction } from "@/app/admin/actions";
 
 interface AdminThemeContextType {
@@ -25,6 +25,8 @@ export function useAdminTheme() {
   return useContext(AdminThemeContext);
 }
 
+const THEME_STORAGE_KEY = "gravity_admin_theme";
+
 export function AdminThemeProvider({
   children,
   initialTheme = "dark",
@@ -37,13 +39,34 @@ export function AdminThemeProvider({
   const [adminTheme, setAdminTheme] = useState<"dark" | "light">(initialTheme);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(false);
 
-  const toggleTheme = () => {
-    const next = adminTheme === "dark" ? "light" : "dark";
-    setAdminTheme(next);
-    if (typeof document !== "undefined") {
-      document.cookie = `gravity_admin_theme=${next}; path=/admin; max-age=31536000; samesite=lax`;
+  // Ensure client localStorage & cookie stay synchronized across refreshes
+  useEffect(() => {
+    try {
+      const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
+      if (stored === "light" || stored === "dark") {
+        if (stored !== adminTheme) {
+          setAdminTheme(stored);
+        }
+        document.cookie = `${THEME_STORAGE_KEY}=${stored}; path=/; max-age=31536000; samesite=lax`;
+      } else {
+        window.localStorage.setItem(THEME_STORAGE_KEY, initialTheme);
+        document.cookie = `${THEME_STORAGE_KEY}=${initialTheme}; path=/; max-age=31536000; samesite=lax`;
+      }
+    } catch {
+      // Ignore storage access errors
     }
-    // Persist directly to cookie + MongoDB `profiles` collection
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const toggleTheme = () => {
+    const next: "dark" | "light" = adminTheme === "dark" ? "light" : "dark";
+    setAdminTheme(next);
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, next);
+      document.cookie = `${THEME_STORAGE_KEY}=${next}; path=/; max-age=31536000; samesite=lax`;
+    } catch {
+      // Ignore storage errors
+    }
     updateAdminThemeAction(next).catch(() => {});
   };
 

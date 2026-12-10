@@ -7,11 +7,13 @@ import { useSound } from "@/hooks/useSound";
 export interface CopyrightBarProps extends HTMLMotionProps<"div"> {
   className?: string;
   variant?: "hero" | "footer" | "menu" | "default";
+  copyrightText?: string;
 }
 
 export default function CopyrightBar({
   className = "",
   variant = "default",
+  copyrightText,
   ...motionProps
 }: CopyrightBarProps) {
   const [timeString, setTimeString] = useState<string>("");
@@ -60,7 +62,7 @@ export default function CopyrightBar({
         {...motionProps}
       >
         <span className="whitespace-nowrap text-neutral-700 tracking-wide text-center">
-          © 2026 GRAVITY STUDIOS. ALL RIGHTS RESERVED.
+          {copyrightText || "© 2026 GRAVITY STUDIOS. ALL RIGHTS RESERVED."}
         </span>
       </motion.div>
     );

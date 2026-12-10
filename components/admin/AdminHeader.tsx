@@ -1,13 +1,14 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Clock, ExternalLink } from "lucide-react";
+import { Clock, ExternalLink, User, LogOut, ChevronDown } from "lucide-react";
 import ScrambleText from "@/components/ui/ScrambleText";
 import ThemeToggleSwitch from "@/components/ui/StudioToggle";
 import Button from "@/components/ui/Button";
 import StudioActionButton from "@/components/ui/StudioActionButton";
+import { logoutAction } from "@/app/admin/actions";
 
 interface AdminHeaderProps {
   accentColor?: string;
@@ -15,6 +16,12 @@ interface AdminHeaderProps {
   onToggleTheme?: () => void;
   onToggleMobileMenu?: () => void;
   isMobileMenuOpen?: boolean;
+  currentUser?: {
+    username: string;
+    fullName: string;
+    roleName: string;
+    avatarUrl?: string;
+  };
 }
 
 export default function AdminHeader({
@@ -23,10 +30,23 @@ export default function AdminHeader({
   onToggleTheme,
   onToggleMobileMenu,
   isMobileMenuOpen = false,
+  currentUser,
 }: AdminHeaderProps) {
   const pathname = usePathname();
   const [timeStr, setTimeStr] = useState<string>("");
   const [utcStr, setUtcStr] = useState<string>("");
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const userMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleOutside = (e: MouseEvent) => {
+      if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node)) {
+        setUserMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, []);
 
   const isLight = adminTheme === "light";
 
@@ -59,9 +79,11 @@ export default function AdminHeader({
   const getPageTitle = () => {
     if (pathname === "/admin") return "Overview & Analytics";
     if (pathname.startsWith("/admin/inquiries")) return "Contact Inquiries & Leads";
+    if (pathname.startsWith("/admin/roles")) return "Roles & User Access";
     if (pathname.startsWith("/admin/profile")) return "Studio Profile & Security";
     if (pathname.startsWith("/admin/global/navbar")) return "Global: Navbar Themes";
     if (pathname.startsWith("/admin/global/footer")) return "Global: Footer Settings";
+    if (pathname.startsWith("/admin/global/communications")) return "Global: Mail & WhatsApp Setup";
     if (pathname.startsWith("/admin/projects")) return "Project Case Studies CMS";
     if (pathname.startsWith("/admin/blogs")) return "Blogs & News CMS";
     if (pathname.startsWith("/admin/pages/home")) return "Page Editor: Home";
@@ -152,6 +174,87 @@ export default function AdminHeader({
           <span>Live Site</span>
           <ExternalLink className="w-3 h-3" />
         </Button>
+
+        {/* Top Header Right Profile Avatar + User Identity Dropdown */}
+        {currentUser && (
+          <div ref={userMenuRef} className="relative">
+            <button
+              type="button"
+              onClick={() => setUserMenuOpen((prev) => !prev)}
+              className={`flex items-center gap-2 pl-1.5 pr-2.5 py-1 border rounded-none transition-colors cursor-pointer ${
+                isLight
+                  ? "bg-white border-neutral-300 hover:border-neutral-900 text-neutral-900"
+                  : "bg-[#09090C] border-neutral-800 hover:border-white text-white"
+              }`}
+              title={`${currentUser.fullName} (@${currentUser.username})`}
+            >
+              <span
+                className={`w-6 h-6 flex items-center justify-center overflow-hidden shrink-0 ${
+                  isLight ? "bg-neutral-100 text-black" : "bg-neutral-900 text-white"
+                }`}
+              >
+                {currentUser.avatarUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={currentUser.avatarUrl}
+                    alt={currentUser.username}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <User className="w-3.5 h-3.5" />
+                )}
+              </span>
+              <ChevronDown
+                className={`w-3 h-3 text-neutral-500 transition-transform ${
+                  userMenuOpen ? "rotate-180" : ""
+                }`}
+              />
+            </button>
+
+            {userMenuOpen && (
+              <div
+                className={`absolute right-0 top-full mt-2 w-60 border rounded-none shadow-2xl z-50 divide-y ${
+                  isLight
+                    ? "bg-white border-neutral-300 divide-neutral-200 text-neutral-900"
+                    : "bg-[#09090C] border-neutral-800 divide-neutral-800 text-white"
+                }`}
+              >
+                <div className="p-3.5 space-y-1">
+                  <div className="text-xs font-bold truncate">{currentUser.fullName}</div>
+                  <div className="text-[11px] font-mono text-neutral-500 truncate">
+                    @{currentUser.username}
+                  </div>
+                  <span className="inline-block mt-1 text-[10px] font-mono uppercase px-1.5 py-0.5 border border-[#ED3327]/40 text-[#ED3327]">
+                    {currentUser.roleName}
+                  </span>
+                </div>
+
+                <Link
+                  href="/admin/profile"
+                  onClick={() => setUserMenuOpen(false)}
+                  className={`flex items-center gap-2.5 px-3.5 py-2.5 text-xs font-mono transition-colors ${
+                    isLight ? "hover:bg-neutral-100" : "hover:bg-neutral-900"
+                  }`}
+                >
+                  <User className="w-3.5 h-3.5 text-[#ED3327]" />
+                  <span>Profile & Security</span>
+                </Link>
+
+                <form action={logoutAction}>
+                  <button
+                    type="submit"
+                    className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 text-xs font-mono text-left text-rose-500 transition-colors cursor-pointer ${
+                      isLight ? "hover:bg-rose-50" : "hover:bg-rose-950/30"
+                    }`}
+                  >
+                    <LogOut className="w-3.5 h-3.5" />
+                    <span>Sign Out</span>
+                  </button>
+                </form>
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </header>
   );

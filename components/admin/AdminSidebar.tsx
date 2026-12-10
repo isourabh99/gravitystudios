@@ -23,13 +23,15 @@ import {
   Sun,
   Moon,
   Inbox,
+  ShieldCheck,
+  Mail,
 } from "lucide-react";
 import GravityLogo from "@/components/logo/GravityLogo";
 import ScrambleText from "@/components/ui/ScrambleText";
 import StudioActionButton from "@/components/ui/StudioActionButton";
 import { logoutAction } from "@/app/admin/actions";
 import { useAdminTheme } from "@/components/admin/AdminThemeContext";
-import { AdminProfile } from "@/lib/cms/types";
+import { AdminPermissionKey, AdminProfile } from "@/lib/cms/types";
 
 interface AdminSidebarProps {
   accentColor?: string;
@@ -37,6 +39,8 @@ interface AdminSidebarProps {
   isCollapsed?: boolean;
   onToggleCollapse?: () => void;
   profile?: AdminProfile;
+  permissions?: AdminPermissionKey[];
+  currentUser?: { username: string; fullName: string; roleName: string; avatarUrl?: string };
 }
 
 export default function AdminSidebar({
@@ -45,6 +49,8 @@ export default function AdminSidebar({
   isCollapsed = false,
   onToggleCollapse,
   profile,
+  permissions,
+  currentUser,
 }: AdminSidebarProps) {
   const pathname = usePathname();
   const { toggleTheme } = useAdminTheme();
@@ -74,23 +80,27 @@ export default function AdminSidebar({
 
   const isLight = adminTheme === "light";
 
+  const canAccess = (perm: AdminPermissionKey) =>
+    !permissions || permissions.includes(perm);
+
   const globalItems = [
-    { name: "Navbar", href: "/admin/global/navbar", badge: "GLOBAL", icon: Navigation },
-    { name: "Footer", href: "/admin/global/footer", badge: "GLOBAL", icon: PanelBottom },
-    { name: "SEO & GEO", href: "/admin/seo", badge: "AI", icon: Sparkles },
-    { name: "Tracking & Pixels", href: "/admin/integrations", badge: null, icon: Radio },
-    { name: "MongoDB Atlas", href: "/admin/database", badge: "DB", icon: Database },
-  ];
+    { name: "Navbar", href: "/admin/global/navbar", badge: "GLOBAL", icon: Navigation, perm: "navbar" as AdminPermissionKey },
+    { name: "Footer", href: "/admin/global/footer", badge: "GLOBAL", icon: PanelBottom, perm: "footer" as AdminPermissionKey },
+    { name: "SEO & GEO", href: "/admin/seo", badge: "AI", icon: Sparkles, perm: "seo" as AdminPermissionKey },
+    { name: "Tracking & Pixels", href: "/admin/integrations", badge: null, icon: Radio, perm: "integrations" as AdminPermissionKey },
+    { name: "Mail & WhatsApp", href: "/admin/global/communications", badge: "SMTP/WA", icon: Mail, perm: "communications" as AdminPermissionKey },
+    { name: "MongoDB Atlas", href: "/admin/database", badge: "DB", icon: Database, perm: "database" as AdminPermissionKey },
+  ].filter((item) => canAccess(item.perm));
 
   const corePages = [
-    { name: "Home Page", slug: "home", href: "/admin/pages/home", badge: "4 SEC" },
-    { name: "Projects Page", slug: "projects", href: "/admin/projects", badge: "CRUD" },
-    { name: "Services Page", slug: "services", href: "/admin/pages/services", badge: "SEC" },
-    { name: "Studio Page", slug: "studio", href: "/admin/pages/studio", badge: "SEC" },
-    { name: "Industries Page", slug: "industries", href: "/admin/pages/industries", badge: "SEC" },
-    { name: "Blogs & News", slug: "blogs", href: "/admin/blogs", badge: "CRUD" },
-    { name: "Contact Page", slug: "contact", href: "/admin/pages/contact", badge: "SEC" },
-  ];
+    { name: "Home Page", slug: "home", href: "/admin/pages/home", badge: "4 SEC", perm: "pages" as AdminPermissionKey },
+    { name: "Projects Page", slug: "projects", href: "/admin/projects", badge: "CRUD", perm: "projects" as AdminPermissionKey },
+    { name: "Services Page", slug: "services", href: "/admin/pages/services", badge: "SEC", perm: "pages" as AdminPermissionKey },
+    { name: "Studio Page", slug: "studio", href: "/admin/pages/studio", badge: "SEC", perm: "pages" as AdminPermissionKey },
+    { name: "Industries Page", slug: "industries", href: "/admin/pages/industries", badge: "SEC", perm: "pages" as AdminPermissionKey },
+    { name: "Blogs & News", slug: "blogs", href: "/admin/blogs", badge: "CRUD", perm: "blogs" as AdminPermissionKey },
+    { name: "Contact Page", slug: "contact", href: "/admin/pages/contact", badge: "SEC", perm: "pages" as AdminPermissionKey },
+  ].filter((item) => canAccess(item.perm));
 
   const mainNavItems = [
     {
@@ -98,16 +108,26 @@ export default function AdminSidebar({
       href: "/admin",
       icon: LayoutDashboard,
       badge: "LIVE",
+      perm: "analytics" as AdminPermissionKey,
     },
     {
       name: "Contact Inquiries",
       href: "/admin/inquiries",
       icon: Inbox,
       badge: "LEADS",
+      perm: "inquiries" as AdminPermissionKey,
     },
-  ];
+  ].filter((item) => canAccess(item.perm));
 
-  const secondaryNavItems: typeof mainNavItems = [];
+  const secondaryNavItems = [
+    {
+      name: "Roles & Users",
+      href: "/admin/roles",
+      icon: ShieldCheck,
+      badge: "RBAC",
+      perm: "roles" as AdminPermissionKey,
+    },
+  ].filter((item) => canAccess(item.perm));
 
   return (
     <aside
@@ -222,6 +242,7 @@ export default function AdminSidebar({
           })}
 
           {/* 2. GLOBAL COMPONENTS DROPDOWN */}
+          {globalItems.length > 0 && (
           <div className="pt-1">
             {!isCollapsed ? (
               <>
@@ -305,8 +326,10 @@ export default function AdminSidebar({
               </Link>
             )}
           </div>
+          )}
 
           {/* 3. PAGES DROPDOWN (Matches Exact Website Navigation Structure) */}
+          {corePages.length > 0 && (
           <div className="pt-1">
             {!isCollapsed ? (
               <>
@@ -399,6 +422,7 @@ export default function AdminSidebar({
               </Link>
             )}
           </div>
+          )}
 
           {/* 3. Secondary Navigation */}
           {secondaryNavItems.map((item) => {
@@ -538,15 +562,16 @@ export default function AdminSidebar({
           {!isCollapsed && (
             <div className="flex items-center gap-2 min-w-0">
               <div className="text-left leading-tight min-w-0">
-                <div className="font-bold text-[11px] uppercase tracking-wider truncate">
-                  {profile?.username || "Studio Lead"}
+                <div className="font-bold text-[11px] tracking-wide truncate">
+                  {currentUser?.fullName || profile?.fullName || "Studio Lead"}
                 </div>
                 <div
                   className={`text-[10px] truncate ${
                     isLight ? "text-neutral-400" : "text-neutral-600"
                   }`}
                 >
-                  {profile?.role || "Admin Account"}
+                  @{currentUser?.username || profile?.username || "admin"} ·{" "}
+                  {currentUser?.roleName || profile?.role || "Admin"}
                 </div>
               </div>
               <ChevronUp
@@ -562,11 +587,11 @@ export default function AdminSidebar({
               isLight ? "bg-white text-black" : "bg-black text-white"
             }`}
           >
-            {profile?.avatarUrl ? (
+            {(currentUser ? currentUser.avatarUrl : profile?.avatarUrl) ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
-                src={profile.avatarUrl}
-                alt={profile.username || "Profile"}
+                src={currentUser ? currentUser.avatarUrl : profile?.avatarUrl}
+                alt={currentUser?.username || profile?.username || "Profile"}
                 className="w-full h-full object-cover"
               />
             ) : (

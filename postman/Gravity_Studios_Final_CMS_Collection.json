@@ -34,7 +34,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"password\": \"gravity2026\"\n}"
+                  "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"gravity2026\"\n}"
                 },
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/login",
@@ -62,6 +62,142 @@
                   "raw": "{{baseUrl}}/api/auth/logout",
                   "host": ["{{baseUrl}}"],
                   "path": ["api", "auth", "logout"]
+                }
+              }
+            },
+            {
+              "name": "Forgot Password (Send OTP)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"identifier\": \"admin\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/forgot-password",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "forgot-password"]
+                }
+              }
+            },
+            {
+              "name": "Reset Password (Verify OTP)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"identifier\": \"admin\",\n  \"otp\": \"123456\",\n  \"newPassword\": \"gravity2026\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/reset-password",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "reset-password"]
+                }
+              }
+            },
+            {
+              "name": "Get Roles",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/roles",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "roles"]
+                }
+              }
+            },
+            {
+              "name": "Create / Update Role",
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Sales\",\n  \"description\": \"Handles leads and inquiries\",\n  \"permissions\": [\"inquiries\", \"profile\"]\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/roles",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "roles"]
+                }
+              }
+            },
+            {
+              "name": "Delete Role",
+              "request": {
+                "method": "DELETE",
+                "url": {
+                  "raw": "{{baseUrl}}/api/roles?id=role-custom-id",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "roles"],
+                  "query": [{ "key": "id", "value": "role-custom-id" }]
+                }
+              }
+            },
+            {
+              "name": "Get Users",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/users",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "users"]
+                }
+              }
+            },
+            {
+              "name": "Create User",
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"rahul.sales\",\n  \"fullName\": \"Rahul Verma\",\n  \"email\": \"rahul@gravitystudios.in\",\n  \"password\": \"sales123\",\n  \"roleId\": \"role-sales\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/users",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "users"]
+                }
+              }
+            },
+            {
+              "name": "Update / Block User",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"id\": \"user-id\",\n  \"isBlocked\": true,\n  \"roleId\": \"role-sales\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/users",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "users"]
+                }
+              }
+            },
+            {
+              "name": "Delete User",
+              "request": {
+                "method": "DELETE",
+                "url": {
+                  "raw": "{{baseUrl}}/api/users?id=user-id",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "users"],
+                  "query": [{ "key": "id", "value": "user-id" }]
                 }
               }
             }

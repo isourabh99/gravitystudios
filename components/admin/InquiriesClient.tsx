@@ -28,7 +28,6 @@ import { useAdminTheme } from "@/components/admin/AdminThemeContext";
 import {
   ContactThread,
   TemplatesBroadcastPanel,
-  CommunicationSetupPanel,
 } from "@/components/admin/InquiriesWorkspacePanels";
 
 interface InquiriesClientProps {
@@ -39,7 +38,7 @@ interface InquiriesClientProps {
   accentColor?: string;
 }
 
-type WorkspaceTab = "inbox" | "updates" | "setup";
+type WorkspaceTab = "inbox" | "updates";
 type FilterTab = "all" | "new" | "read" | "replied" | "subscribed";
 type DatePreset = "all" | "today" | "7d" | "30d" | "custom";
 type SortOption = "newest" | "oldest" | "name_asc" | "name_desc";
@@ -594,15 +593,6 @@ export default function InquiriesClient({
             onClick={() => setWorkspaceTab("updates")}
           >
             Occasional Updates & Templates ({logs.length})
-          </Button>
-          <Button
-            type="button"
-            size="sm"
-            shape="square"
-            variant={workspaceTab === "setup" ? (isDark ? "white" : "brand") : "outline"}
-            onClick={() => setWorkspaceTab("setup")}
-          >
-            Mail & WhatsApp Setup
           </Button>
         </div>
 
@@ -1425,15 +1415,6 @@ export default function InquiriesClient({
           onSelectAll={setCheckedEmails}
           onTemplatesChange={setTemplates}
           onLogsAdded={(newLogs) => setLogs((prev) => [...newLogs, ...prev])}
-          isDark={isDark}
-        />
-      )}
-
-      {/* TAB 3: MAIL & WHATSAPP API SETUP */}
-      {workspaceTab === "setup" && (
-        <CommunicationSetupPanel
-          initialSettings={settings}
-          onSaved={setSettings}
           isDark={isDark}
         />
       )}

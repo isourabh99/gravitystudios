@@ -1,7 +1,9 @@
 import React from "react";
 import { cookies } from "next/headers";
-import { verifyAdminSession } from "@/lib/auth/adminAuth";
+import { getSessionPayload, verifyAdminSession } from "@/lib/auth/adminAuth";
 import { getAdminProfile } from "@/lib/cms/store";
+import { getAdminUserWithRole, ALL_PERMISSIONS } from "@/lib/auth/rbac";
+import { AdminPermissionKey } from "@/lib/cms/types";
 import AdminShellClient from "@/components/admin/AdminShellClient";
 
 export const dynamic = "force-dynamic";
@@ -20,11 +22,44 @@ export default async function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [isAuthenticated, profile, cookieStore] = await Promise.all([
+  const [hasValidCookie, session, profile, cookieStore] = await Promise.all([
     verifyAdminSession(),
+    getSessionPayload(),
     getAdminProfile(),
     cookies(),
   ]);
+
+  let isAuthenticated = hasValidCookie;
+  let permissions: AdminPermissionKey[] = ALL_PERMISSIONS.map((p) => p.key);
+  let currentUser: {
+    username: string;
+    fullName: string;
+    roleName: string;
+    avatarUrl?: string;
+  } = {
+    username: profile.username || "admin",
+    fullName: profile.fullName || "Studio Lead",
+    roleName: profile.role || "Super Admin",
+    avatarUrl: profile.avatarUrl || "",
+  };
+
+  if (hasValidCookie && session) {
+    const lookupKey = session.userId || session.username || "admin";
+    const resolved = await getAdminUserWithRole(lookupKey);
+    if (resolved) {
+      if (resolved.user.isBlocked) {
+        isAuthenticated = false;
+      } else {
+        permissions = resolved.role.permissions;
+        currentUser = {
+          username: resolved.user.username,
+          fullName: resolved.user.fullName,
+          roleName: resolved.role.name,
+          avatarUrl: resolved.user.avatarUrl || "",
+        };
+      }
+    }
+  }
 
   const cookieTheme = cookieStore.get("gravity_admin_theme")?.value;
   const resolvedTheme: "dark" | "light" =
@@ -39,6 +74,8 @@ export default async function AdminLayout({
       initialAdminTheme={resolvedTheme}
       brandName="gravity studios"
       profile={profile}
+      permissions={permissions}
+      currentUser={currentUser}
     >
       {children}
     </AdminShellClient>

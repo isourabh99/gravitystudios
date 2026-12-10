@@ -37,7 +37,17 @@ export default function Footer() {
     footer.linkedinUrl ? { name: "LinkedIn", href: footer.linkedinUrl } : null,
     footer.githubUrl ? { name: "GitHub", href: footer.githubUrl } : null,
     footer.twitterUrl ? { name: "Twitter", href: footer.twitterUrl } : null,
+    footer.instagramUrl ? { name: "Instagram", href: footer.instagramUrl } : null,
   ].filter(Boolean) as { name: string; href: string }[];
+
+  const legalLinks =
+    footer.legalLinks && footer.legalLinks.length > 0
+      ? footer.legalLinks
+      : [
+          { slug: "legal-notice", label: "Legal notice" },
+          { slug: "privacy-policy", label: "Privacy policy" },
+          { slug: "terms-and-conditions", label: "Terms & conditions" },
+        ];
 
   const scrollToTop = () => {
     if (lenis) {
@@ -55,7 +65,7 @@ export default function Footer() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start pb-6 border-b border-neutral-300">
           <div className="lg:col-span-8">
             <h2 className="font-mg12-regular text-4xl sm:text-6xl lg:text-[6.5rem] xl:text-[7.2rem] leading-none text-neutral-900 tracking-tight">
-              GET IN TOUCH.
+              {footer.headline || "GET IN TOUCH."}
             </h2>
           </div>
 
@@ -93,7 +103,7 @@ export default function Footer() {
           <div className="lg:col-span-3 space-y-6">
             <div className="space-y-2">
               <span className="block text-[13px] sm:text-sm font-mg12-regular font-light tracking-[0.2em] text-neutral-600 uppercase select-none">
-                NAVIGATION
+                {footer.navTitle || "NAVIGATION"}
               </span>
               <div className="space-y-1.5 flex flex-col items-start">
                 {navLinks.map((item) => (
@@ -107,7 +117,7 @@ export default function Footer() {
             {latestProjects.length > 0 && (
               <div className="space-y-2">
                 <span className="block text-[13px] sm:text-sm font-mg12-regular font-light tracking-[0.2em] text-neutral-600 uppercase select-none">
-                  LATEST PROJECTS
+                  {footer.projectsTitle || "LATEST PROJECTS"}
                 </span>
                 <div className="space-y-1.5 flex flex-col items-start">
                   {latestProjects.map((proj) => (
@@ -123,7 +133,7 @@ export default function Footer() {
           {/* Column 3: Contact */}
           <div className="lg:col-span-3 space-y-2">
             <span className="block text-[13px] sm:text-sm font-mg12-regular font-light tracking-[0.2em] text-neutral-600 uppercase select-none">
-              CONTACT
+              {footer.contactTitle || "CONTACT"}
             </span>
             <div className="space-y-2 text-neutral-800">
               {footer.email && (
@@ -145,13 +155,13 @@ export default function Footer() {
           {/* Column 4: Legal with ScrambleText hover */}
           <div className="lg:col-span-3 space-y-2">
             <span className="block text-[13px] sm:text-sm font-mg12-regular font-light tracking-[0.2em] text-neutral-600 uppercase select-none">
-              LEGAL
+              {footer.legalTitle || "LEGAL"}
             </span>
             <div className="space-y-1.5 flex flex-col items-start">
-              {["Legal notice", "Privacy policy"].map((legal) => (
-                <span key={legal} className="block cursor-pointer">
-                  <ScrambleText text={legal} hoverColor="#ED3327" />
-                </span>
+              {legalLinks.map((legal) => (
+                <Link key={legal.slug} href={`/legal/${legal.slug}`} className="block cursor-pointer">
+                  <ScrambleText text={legal.label} hoverColor="#ED3327" />
+                </Link>
               ))}
             </div>
           </div>
@@ -188,7 +198,7 @@ export default function Footer() {
           </div>
 
           <div className="pt-2">
-            <CopyrightBar variant="footer" />
+            <CopyrightBar variant="footer" copyrightText={footer.copyrightText} />
           </div>
         </div>
 

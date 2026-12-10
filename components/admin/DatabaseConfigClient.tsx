@@ -18,6 +18,7 @@ import CtaButton from "@/components/ui/CtaButton";
 import CustomInputField from "@/components/ui/CustomInputField";
 import ScrambleText from "@/components/ui/ScrambleText";
 import { useAdminTheme } from "@/components/admin/AdminThemeContext";
+import { useStudioToast, useConfirm } from "@/components/ui/StudioToast";
 
 interface DatabaseConfigClientProps {
   initialConfig: DatabaseConfig;
@@ -32,6 +33,8 @@ export default function DatabaseConfigClient({
   accentColor = "#ED3327",
 }: DatabaseConfigClientProps) {
   const { isLight } = useAdminTheme();
+  const { showToast } = useStudioToast();
+  const confirm = useConfirm();
   const [mongoUri, setMongoUri] = useState<string>(initialConfig.mongodbUri || "");
   const [mongoDbName, setMongoDbName] = useState<string>(initialConfig.mongodbDatabase || "gravity_portfolio");
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -118,7 +121,73 @@ export default function DatabaseConfigClient({
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={async () => {
+              try {
+                const res = await fetch("/api/db/init", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ overwrite: false }),
+                });
+                const data = await res.json();
+                showToast({
+                  type: data.success ? "success" : "error",
+                  title: data.success ? "CMS SEEDED" : "SEED FAILED",
+                  message: data.message || "CMS default seed completed.",
+                });
+              } catch (err: any) {
+                showToast({ type: "error", title: "SEED ERROR", message: err.message });
+              }
+            }}
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-none font-mono text-xs border transition-colors cursor-pointer ${
+              isLight
+                ? "bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-emerald-300"
+                : "bg-emerald-950/30 hover:bg-emerald-950/60 text-emerald-400 border-emerald-700/50"
+            }`}
+          >
+            <Database className="w-3.5 h-3.5" />
+            <span>SEED MISSING DEFAULTS</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={async () => {
+              const ok = await confirm({
+                title: "Reset & Re-Seed All CMS Data?",
+                message:
+                  "This will overwrite Navbar, Footer, Pages, SEO, Projects, and Blogs with fresh 1-1 default seed entries.",
+                confirmLabel: "Re-Seed All",
+                cancelLabel: "Cancel",
+              });
+              if (!ok) return;
+              try {
+                const res = await fetch("/api/db/init", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ overwrite: true }),
+                });
+                const data = await res.json();
+                showToast({
+                  type: data.success ? "success" : "error",
+                  title: data.success ? "FULL RE-SEED COMPLETE" : "RE-SEED FAILED",
+                  message: data.message || "All default CMS entries seeded.",
+                });
+              } catch (err: any) {
+                showToast({ type: "error", title: "SEED ERROR", message: err.message });
+              }
+            }}
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-none font-mono text-xs border transition-colors cursor-pointer ${
+              isLight
+                ? "bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-300"
+                : "bg-rose-950/30 hover:bg-rose-950/60 text-rose-400 border-rose-700/50"
+            }`}
+          >
+            <Database className="w-3.5 h-3.5" />
+            <span>RESET & RE-SEED ALL</span>
+          </button>
+
           <button
             onClick={handleExportJson}
             className={`flex items-center gap-2 px-4 py-2.5 rounded-none font-mono text-xs border transition-colors cursor-pointer ${

@@ -118,13 +118,45 @@ export const DEFAULT_CMS_STORE: CMSFullStore = {
     },
   ],
   footer: {
+    headline: "GET IN TOUCH.",
     tagline: "The Benchmark of Digital Innovation.",
+    navTitle: "NAVIGATION",
+    projectsTitle: "LATEST PROJECTS",
+    contactTitle: "CONTACT",
+    legalTitle: "LEGAL",
     email: "isourabhsoni99@gmail.com",
     phone: "+91 9109270472",
     linkedinUrl: "https://linkedin.com/in/isourabh99",
-    githubUrl: "https://github.com",
-    twitterUrl: "https://twitter.com",
+    githubUrl: "https://github.com/isourabh99",
+    twitterUrl: "https://twitter.com/isourabh99",
+    instagramUrl: "https://instagram.com/isaurabh_99",
     copyrightText: "© 2026 GRAVITY STUDIOS. ALL RIGHTS RESERVED.",
+    legalLinks: [
+      {
+        slug: "legal-notice",
+        label: "Legal notice",
+        title: "Legal Notice & Studio Imprint",
+        content:
+          "Gravity Studios is a creative engineering and interactive 3D web studio.\n\nRegistered Studio Contact: isourabhsoni99@gmail.com\nPhone: +91 9109270472\n\nAll trademarks, 3D WebGL assets, source code architectures, and case study visuals published on this website remain the intellectual property of Gravity Studios and its respective partners.",
+        updatedAt: "2026-01-01T00:00:00.000Z",
+      },
+      {
+        slug: "privacy-policy",
+        label: "Privacy policy",
+        title: "Privacy Policy & Data Protection",
+        content:
+          "Gravity Studios respects your privacy. Information submitted through our project inquiry forms (name, work email, phone number, company, and project brief) is used strictly to respond to your consultation request and, when explicitly opted in, to share occasional studio updates.\n\nWe never sell or rent your personal data to third parties. You may request deletion of your contact records at any time by emailing isourabhsoni99@gmail.com.",
+        updatedAt: "2026-01-01T00:00:00.000Z",
+      },
+      {
+        slug: "terms-and-conditions",
+        label: "Terms & conditions",
+        title: "Terms & Conditions of Service",
+        content:
+          "By accessing and using the Gravity Studios website, you agree to use its content strictly for lawful informational and business inquiry purposes.\n\nProject engagements, timelines, deliverables, and intellectual property transfers are governed by separate Master Services Agreements (MSA) executed between Gravity Studios and the client.",
+        updatedAt: "2026-01-01T00:00:00.000Z",
+      },
+    ],
   },
   seo: {
     home: {
@@ -260,10 +292,86 @@ export const DEFAULT_CMS_STORE: CMSFullStore = {
     customHeadScripts: "",
     customBodyScripts: "",
   },
-  // No default seeded projects — managed via CMS & MongoDB
-  projects: [],
-  // No default seeded blogs — managed via CMS & MongoDB
-  blogs: [],
+  projects: [
+    {
+      id: "proj-aether-webgl",
+      number: "01",
+      slug: "aether-spatial-flagship",
+      title: "Aether Spatial Flagship",
+      client: "Aether Robotics",
+      category: "WebGL & 3D",
+      tagline: "Real-Time WebGL 3D Product Configurator & Enterprise Platform",
+      description:
+        "An interactive 60fps Three.js & Next.js flagship enabling aerospace and robotics buyers to inspect hardware assemblies in real time directly in the browser.",
+      year: "2026",
+      location: "Bengaluru, India",
+      projectType: "WebGL Flagship",
+      metaString: "2026 · WEBGL & 3D · NEXT.JS",
+      liveUrl: "https://gravitystudios.com",
+      video: {
+        id: "vid-aether",
+        type: "video",
+        src: "/favicon.svg",
+        poster: "/favicon.svg",
+        alt: "Aether Spatial Flagship Showcase",
+        caption: "Real-time WebGL viewport demonstration",
+      },
+      images: [
+        {
+          id: "img-aether-1",
+          type: "image",
+          src: "/favicon.svg",
+          alt: "Aether Desktop Flagship",
+          caption: "Desktop 3D Hardware Inspector",
+        },
+        {
+          id: "img-aether-2",
+          type: "image",
+          src: "/favicon.svg",
+          alt: "Aether Responsive View",
+          caption: "Mobile Telemetry & Inquiry Drawer",
+        },
+      ],
+      overview:
+        "We engineered a real-time 3D showcase and conversion platform for Aether Robotics.",
+      challenge:
+        "Aether Robotics needed to demonstrate complex multi-axis robotic actuators to enterprise buyers without requiring heavy CAD downloads or native desktop apps.",
+      solution:
+        "We engineered a compressed GLTF + custom GLSL shader pipeline with progressive LOD streaming, paired with a Next.js App Router inquiry workflow.",
+      deliverables: ["3D Hardware Inspector", "Custom GLSL Shaders", "Next.js CMS"],
+      technologies: ["Next.js", "Three.js", "WebGL", "TypeScript", "MongoDB"],
+      results: [
+        { value: "+240%", label: "Qualified enterprise demo bookings" },
+        { value: "60 FPS", label: "Real-time rendering across devices" },
+        { value: "1.1s", label: "First Contentful Paint globally" },
+      ],
+      published: true,
+      featured: true,
+      orderIndex: 1,
+    },
+  ],
+  blogs: [
+    {
+      id: "blog-webgl-shaders",
+      slug: "engineering-60fps-webgl-flagships",
+      number: "01",
+      title: "Engineering 60FPS Interactive WebGL Flagships in Next.js",
+      excerpt:
+        "How we combine Three.js instanced meshes, custom GLSL shaders, and Next.js App Router server components for zero-compromise web performance.",
+      content:
+        "Building cinema-grade 3D experiences on the web requires balancing visual fidelity with strict frame budgets. At Gravity Studios, we separate heavy GPU geometry initialization from React state reconciliation, stream compressed textures, and pair every interactive canvas with semantic SEO and GEO metadata.",
+      author: "Sourabh Soni",
+      category: "ENGINEERING",
+      coverImage: "/favicon.svg",
+      badge: "3D & MOTION",
+      readTime: "4 min read",
+      publishedAt: "Feb 01, 2026",
+      tags: ["WebGL", "Three.js", "Next.js", "Performance"],
+      published: true,
+      featured: true,
+      orderIndex: 1,
+    },
+  ],
   pages: {
     home: {
       slug: "home",
@@ -322,6 +430,19 @@ export const DEFAULT_CMS_STORE: CMSFullStore = {
           ctaText: "Schedule Briefing",
           ctaLink: "/contact",
           visible: true,
+          sectors: [
+            {
+              id: "ind-robotics",
+              name: "Robotics & Autonomous Systems",
+              code: "SEC-01",
+              headline: "Spatial 3D product narratives for next-gen hardware",
+              description:
+                "Interactive WebGL hardware twins, kinematic simulations, and technical investor flagships built for robotics pioneers.",
+              deliverables: ["3D Hardware Twins", "WebGL Configurators", "Investor Flagships"],
+              ctaText: "Explore Sector",
+              ctaLink: "/contact",
+            },
+          ],
         },
       ],
     },
@@ -350,6 +471,18 @@ export const DEFAULT_CMS_STORE: CMSFullStore = {
           headline: "End-to-End Creative Engineering",
           subheadline: "From mathematical WebGL shaders to scalable enterprise Next.js software suites.",
           visible: true,
+          items: [
+            {
+              id: "svc-webgl-3d",
+              title: "Interactive 3D & WebGL",
+              subtitle: "REAL-TIME SHADERS & SPATIAL WEB",
+              description:
+                "Bespoke Three.js and WebGL experiences engineered to run at 60fps across desktop and mobile without sacrificing SEO.",
+              category: "3D ENGINEERING",
+              deliverables: ["Custom GLSL Shaders", "GLTF Optimization", "Interactive Configurators"],
+              timeline: "4–8 Weeks",
+            },
+          ],
         },
       ],
     },
@@ -377,7 +510,32 @@ export const DEFAULT_CMS_STORE: CMSFullStore = {
           badge: "OUR PHILOSOPHY",
           headline: "Crafting Digital Immersion",
           subheadline: "Where mathematical rigor meets haute-couture editorial web design.",
+          description:
+            "Founded to bridge the gap between high-craft brand storytelling and hardcore systems engineering.",
           visible: true,
+          pillars: [
+            {
+              id: "pil-01",
+              number: "01",
+              title: "Spatial Precision",
+              description: "Every pixel, shader, and transition is engineered with measurable frame-budget discipline.",
+            },
+          ],
+          team: [
+            {
+              id: "team-01",
+              name: "Sourabh Soni",
+              role: "Founder & Principal Creative Engineer",
+              bio: "Architecting real-time 3D web platforms, Next.js CMS engines, and interactive brand flagships.",
+            },
+          ],
+          milestones: [
+            {
+              year: "2026",
+              title: "Gravity Studios v2.0",
+              description: "Launched full-stack WebGL + MongoDB CMS & Omnichannel Lead Engine.",
+            },
+          ],
         },
       ],
     },

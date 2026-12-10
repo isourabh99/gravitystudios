@@ -17,6 +17,9 @@ export const CMS_COLLECTIONS = [
   "inquiry_templates",
   "update_logs",
   "communication_settings",
+  "admin_roles",
+  "admin_users",
+  "password_reset_otps",
 ] as const;
 
 interface MongoGlobalCache {

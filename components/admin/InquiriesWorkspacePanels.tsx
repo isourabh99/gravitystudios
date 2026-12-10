@@ -22,7 +22,7 @@ import CustomSelect from "@/components/ui/CustomSelect";
 import Button from "@/components/ui/Button";
 import StudioActionButton from "@/components/ui/StudioActionButton";
 import { StudioBooleanSwitch } from "@/components/ui/StudioToggle";
-import { useStudioToast } from "@/components/ui/StudioToast";
+import { useStudioToast, useConfirm } from "@/components/ui/StudioToast";
 
 export interface ContactThread {
   email: string;
@@ -80,6 +80,7 @@ export function TemplatesBroadcastPanel({
   const [sendBody, setSendBody] = useState("");
   const [isSending, setIsSending] = useState(false);
   const [logFilter, setLogFilter] = useState<"all" | "sent" | "failed">("all");
+  const confirm = useConfirm();
 
   const cardCls = isDark
     ? "bg-[#09090C] border-[#1C1C20] text-white"
@@ -134,6 +135,13 @@ export function TemplatesBroadcastPanel({
   };
 
   const handleDeleteTemplate = async (id: string) => {
+    const ok = await confirm({
+      title: "Delete Message Template?",
+      message: "Are you sure you want to permanently delete this template?",
+      confirmLabel: "Delete Template",
+      cancelLabel: "Cancel",
+    });
+    if (!ok) return;
     try {
       const res = await fetch(
         `/api/inquiries/templates?id=${encodeURIComponent(id)}`,

@@ -78,6 +78,12 @@ export interface PageContentSection {
   ctaText?: string;
   ctaLink?: string;
   visible: boolean;
+  sectors?: any[];
+  items?: any[];
+  services?: any[];
+  pillars?: any[];
+  team?: any[];
+  milestones?: any[];
 }
 
 export interface PageContentConfig {
@@ -179,6 +185,7 @@ export interface BlogPostItem {
   readTime: string;      // e.g. "4 min read"
   author?: string;       // e.g. "Gravity Engineering"
   publishedAt: string;   // e.g. "Oct 15, 2026"
+  tags?: string[];
   published: boolean;
   featured: boolean;
   orderIndex: number;
@@ -246,14 +253,29 @@ export interface NavbarThemeItem {
   updatedAt: string;
 }
 
+export interface LegalDocumentItem {
+  slug: string;
+  label: string;
+  title: string;
+  content: string;
+  updatedAt?: string;
+}
+
 export interface FooterSettings {
+  headline?: string;
   tagline: string;
+  navTitle?: string;
+  projectsTitle?: string;
+  contactTitle?: string;
+  legalTitle?: string;
   email: string;
   phone: string;
   linkedinUrl: string;
   githubUrl: string;
   twitterUrl: string;
+  instagramUrl?: string;
   copyrightText: string;
+  legalLinks?: LegalDocumentItem[];
 }
 
 export interface AdminProfile {
@@ -264,6 +286,46 @@ export interface AdminProfile {
   bio: string;
   avatarUrl: string;
   adminTheme?: "dark" | "light";
+  updatedAt?: string;
+}
+
+export type AdminPermissionKey =
+  | "analytics"
+  | "inquiries"
+  | "navbar"
+  | "footer"
+  | "seo"
+  | "integrations"
+  | "communications"
+  | "database"
+  | "pages"
+  | "projects"
+  | "blogs"
+  | "roles"
+  | "profile";
+
+export interface AdminRole {
+  id: string;
+  name: string;
+  description: string;
+  permissions: AdminPermissionKey[];
+  isSystem?: boolean;
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export interface AdminUser {
+  id: string;
+  username: string;
+  fullName: string;
+  email: string;
+  roleId: string;
+  roleName?: string;
+  bio: string;
+  avatarUrl: string;
+  isBlocked: boolean;
+  adminTheme?: "dark" | "light";
+  createdAt: string;
   updatedAt?: string;
 }
 

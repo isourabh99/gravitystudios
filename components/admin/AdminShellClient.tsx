@@ -13,7 +13,11 @@ import CopyrightBar from "@/components/ui/CopyrightBar";
 import ThemeToggleSwitch from "@/components/ui/StudioToggle";
 import ScrambleText from "@/components/ui/ScrambleText";
 import { ShieldAlert, ArrowLeft, Database, ShieldCheck, Sparkles } from "lucide-react";
-import { AdminProfile } from "@/lib/cms/types";
+import { AdminPermissionKey, AdminProfile } from "@/lib/cms/types";
+import {
+  getFirstAllowedRoute,
+  getRequiredPermissionForPath,
+} from "@/lib/auth/rbac-constants";
 
 interface AdminShellClientProps {
   children: React.ReactNode;
@@ -22,16 +26,22 @@ interface AdminShellClientProps {
   initialAdminTheme?: "dark" | "light";
   brandName?: string;
   profile?: AdminProfile;
+  permissions?: AdminPermissionKey[];
+  currentUser?: { username: string; fullName: string; roleName: string; avatarUrl?: string };
 }
 
 function AdminShellInner({
   children,
   isAuthenticated,
   profile,
+  permissions,
+  currentUser,
 }: {
   children: React.ReactNode;
   isAuthenticated: boolean;
   profile?: AdminProfile;
+  permissions?: AdminPermissionKey[];
+  currentUser?: { username: string; fullName: string; roleName: string; avatarUrl?: string };
 }) {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -176,7 +186,7 @@ function AdminShellInner({
                     isLight ? "text-neutral-600" : "text-neutral-400"
                   }`}
                 >
-                  Access to Gravity Studios Admin & CMS requires master verification credentials.
+                  Access to Gravity Studios Admin & CMS requires your assigned username and passcode.
                 </p>
 
                 <Button
@@ -185,7 +195,7 @@ function AdminShellInner({
                   shape="square"
                   className="w-full !py-4 text-xs font-mono font-bold"
                 >
-                  ENTER PASSCODE →
+                  LOGIN WITH CREDENTIALS →
                 </Button>
               </div>
             </div>
@@ -226,6 +236,8 @@ function AdminShellInner({
           isCollapsed={isSidebarCollapsed}
           onToggleCollapse={toggleSidebar}
           profile={profile}
+          permissions={permissions}
+          currentUser={currentUser}
         />
       </div>
 
@@ -242,6 +254,8 @@ function AdminShellInner({
               adminTheme={adminTheme}
               isCollapsed={false}
               profile={profile}
+              permissions={permissions}
+              currentUser={currentUser}
             />
           </div>
         </div>
@@ -255,9 +269,40 @@ function AdminShellInner({
           onToggleTheme={toggleTheme}
           onToggleMobileMenu={() => setMobileMenuOpen(!mobileMenuOpen)}
           isMobileMenuOpen={mobileMenuOpen}
+          currentUser={currentUser}
         />
         <main className="flex-1 p-3 sm:p-4 overflow-y-auto">
-          <div className="w-full">{children}</div>
+          {(() => {
+            const reqPerm = getRequiredPermissionForPath(pathname);
+            const hasAccess = !reqPerm || !permissions || permissions.includes(reqPerm);
+            if (!hasAccess && permissions) {
+              const fallbackHref = getFirstAllowedRoute(permissions);
+              return (
+                <div className="max-w-xl mx-auto my-12 border p-8 space-y-5 border-[#ED3327]/50 bg-[#0B0C0E] text-white">
+                  <div className="flex items-center gap-3 text-[#ED3327]">
+                    <ShieldAlert className="w-6 h-6" />
+                    <span className="font-mono text-xs uppercase tracking-widest font-bold">
+                      ACCESS RESTRICTED BY ROLE
+                    </span>
+                  </div>
+                  <h2 className="text-xl font-bold">
+                    You do not have permission to view this section.
+                  </h2>
+                  <p className="text-xs font-mono text-neutral-400 leading-relaxed">
+                    Signed in as <span className="text-white">@{currentUser?.username}</span> (Role:{" "}
+                    <span className="text-[#ED3327]">{currentUser?.roleName}</span>). Contact your
+                    Super Admin if you need access to this route.
+                  </p>
+                  <Link href={fallbackHref} className="inline-block">
+                    <Button variant="brand" shape="square" className="text-xs font-mono uppercase">
+                      GO TO AUTHORIZED WORKSPACE →
+                    </Button>
+                  </Link>
+                </div>
+              );
+            }
+            return <div className="w-full">{children}</div>;
+          })()}
         </main>
       </div>
     </div>
@@ -270,11 +315,18 @@ export default function AdminShellClient({
   accentColor = "#ED3327",
   initialAdminTheme = "dark",
   profile,
+  permissions,
+  currentUser,
 }: AdminShellClientProps) {
   return (
     <AdminThemeProvider initialTheme={initialAdminTheme} accentColor={accentColor}>
       <AdminToastWrapper>
-        <AdminShellInner isAuthenticated={isAuthenticated} profile={profile}>
+        <AdminShellInner
+          isAuthenticated={isAuthenticated}
+          profile={profile}
+          permissions={permissions}
+          currentUser={currentUser}
+        >
           {children}
         </AdminShellInner>
       </AdminToastWrapper>

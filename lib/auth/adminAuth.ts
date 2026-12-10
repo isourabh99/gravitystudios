@@ -20,44 +20,59 @@ function verifySignature(payload: string, signature: string): boolean {
   return crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expected));
 }
 
+export interface AdminSessionPayload {
+  role: string;
+  sub: string;
+  userId?: string;
+  username?: string;
+  roleId?: string;
+  iat: number;
+  exp: number;
+}
+
+export async function getSessionPayload(): Promise<AdminSessionPayload | null> {
+  const cookieStore = await cookies();
+  const sessionCookie = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+  if (!sessionCookie) return null;
+
+  try {
+    const [payloadBase64, signature] = sessionCookie.split(".");
+    if (!payloadBase64 || !signature) return null;
+    if (!verifySignature(payloadBase64, signature)) return null;
+
+    const payloadJson = Buffer.from(payloadBase64, "base64").toString("utf-8");
+    const payload = JSON.parse(payloadJson) as AdminSessionPayload;
+
+    if (payload.exp && Date.now() > payload.exp) return null;
+    if (payload.role !== "admin") return null;
+    return payload;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Check if the current request has a valid admin session
  */
 export async function verifyAdminSession(): Promise<boolean> {
-  const cookieStore = await cookies();
-  const sessionCookie = cookieStore.get(SESSION_COOKIE_NAME)?.value;
-
-  if (!sessionCookie) return false;
-
-  try {
-    const [payloadBase64, signature] = sessionCookie.split(".");
-    if (!payloadBase64 || !signature) return false;
-
-    if (!verifySignature(payloadBase64, signature)) {
-      return false;
-    }
-
-    const payloadJson = Buffer.from(payloadBase64, "base64").toString("utf-8");
-    const payload = JSON.parse(payloadJson);
-
-    // Validate expiration (7 days)
-    if (payload.exp && Date.now() > payload.exp) {
-      return false;
-    }
-
-    return payload.role === "admin";
-  } catch (err) {
-    return false;
-  }
+  const payload = await getSessionPayload();
+  return Boolean(payload);
 }
 
 /**
  * Create and set secure admin session cookie
  */
-export async function createAdminSession(): Promise<void> {
-  const payload = {
+export async function createAdminSession(meta?: {
+  userId?: string;
+  username?: string;
+  roleId?: string;
+}): Promise<void> {
+  const payload: AdminSessionPayload = {
     role: "admin",
-    sub: "studio-lead",
+    sub: meta?.username || "admin",
+    userId: meta?.userId || "user-super-admin",
+    username: meta?.username || "admin",
+    roleId: meta?.roleId || "role-super-admin",
     iat: Date.now(),
     exp: Date.now() + 7 * 24 * 60 * 60 * 1000, // 7 days
   };
