@@ -1,8 +1,9 @@
 import { MetadataRoute } from "next";
 import { PROJECTS } from "@/data/projectsData";
+import { getSiteUrl } from "@/lib/siteUrl";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://gravitystudios.com";
+  const baseUrl = getSiteUrl();
 
   const staticRoutes: MetadataRoute.Sitemap = [
     {

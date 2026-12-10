@@ -11,6 +11,8 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import { getCMSStore, getActiveNavbarTheme } from "@/lib/cms/store";
 import { CMSProvider } from "@/components/providers/CMSProvider";
 
+import { getSiteUrl } from "@/lib/siteUrl";
+
 const mg12Bold = localFont({
   src: "./fonts/mg12-bold.woff2",
   variable: "--font-mg12-bold",
@@ -23,7 +25,7 @@ const mg12Regular = localFont({
   display: "swap",
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://gravitystudios.com";
+const siteUrl = getSiteUrl();
 
 export const viewport: Viewport = {
   themeColor: "#000000",
