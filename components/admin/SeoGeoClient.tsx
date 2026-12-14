@@ -443,7 +443,7 @@ ${geo.contextualQA.map((qa) => `### Q: ${qa.question}\nA: ${qa.answer}\n`).join(
             <span className="text-xs font-mono uppercase tracking-widest text-neutral-500 block px-2">
               SELECT PAGE
             </span>
-            {["home", "projects", "services", "studio", "industries", "news", "contact"].map((pageKey) => (
+            {["home", "projects", "services", "studio", "industries", "blogs", "contact"].map((pageKey) => (
               <button
                 key={pageKey}
                 type="button"

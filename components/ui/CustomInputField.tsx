@@ -44,15 +44,15 @@ export default function CustomInputField({
   return (
     <div className={`${hasHeader ? "space-y-2 " : ""}w-full ${className}`}>
       {hasHeader && (
-        <div className="flex items-center justify-between select-none">
+        <div className="flex items-center justify-between min-h-[18px] select-none">
           <label
             htmlFor={name}
-            className={`text-[11px] sm:text-xs font-mono tracking-wider uppercase ${labelColor}`}
+            className={`text-[11px] sm:text-xs font-mono tracking-wider uppercase leading-none ${labelColor}`}
           >
             {label}
           </label>
           {optional && (
-            <span className={`text-[11px] sm:text-xs font-mono tracking-wider uppercase ${optionalColor}`}>
+            <span className={`text-[11px] sm:text-xs font-mono tracking-wider uppercase leading-none ${optionalColor}`}>
               OPTIONAL
             </span>
           )}
@@ -79,7 +79,7 @@ export default function CustomInputField({
           required={required}
           placeholder={placeholder}
           className={`w-full border ${
-            size === "sm" ? "h-9 px-3 py-1.5 text-xs" : "px-4 py-3 text-sm"
+            size === "sm" ? "h-9 px-3 text-xs" : "h-[46px] px-4 text-sm"
           } font-mg12-regular rounded-none outline-none transition-all duration-200 ${fieldBase}`}
         />
       )}

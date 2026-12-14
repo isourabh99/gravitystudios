@@ -12,6 +12,7 @@ import { useSmoothScroll } from "@/components/providers/SmoothScrollProvider";
 
 interface ClientTestimonial {
   id: string;
+  clientId?: string;
   name: string;
   role: string;
   company: string;
@@ -20,23 +21,29 @@ interface ClientTestimonial {
   quote: string;
   projectSlug: string;
   linkedIn?: string;
+  showOnHome?: boolean;
 }
 
 interface ClientCardProps {
   client: ClientTestimonial;
   onOpenCaseStudy: (slug: string) => void;
+  hasLinkedProject?: boolean;
   isMobile?: boolean;
 }
 
-function ClientCard({ client, onOpenCaseStudy, isMobile }: ClientCardProps) {
+function ClientCard({ client, onOpenCaseStudy, hasLinkedProject, isMobile }: ClientCardProps) {
   const [isHovered, setIsHovered] = useState(false);
 
   return (
     <div
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      onClick={() => onOpenCaseStudy(client.projectSlug)}
-      className={`group relative flex flex-col cursor-pointer select-none w-full max-w-[320px] xl:max-w-[350px] transition-[height] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+      onClick={() => {
+        if (hasLinkedProject && client.projectSlug) {
+          onOpenCaseStudy(client.projectSlug);
+        }
+      }}
+      className={`group relative flex flex-col ${hasLinkedProject ? "cursor-pointer" : "cursor-default"} select-none w-full max-w-[320px] xl:max-w-[350px] transition-[height] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
         isMobile
           ? "h-auto"
           : isHovered
@@ -111,18 +118,20 @@ function ClientCard({ client, onOpenCaseStudy, isMobile }: ClientCardProps) {
           </p>
 
           {/* LinkedIn Link */}
-          <div className="mt-1">
-            <a
-              href={client.linkedIn || "https://linkedin.com"}
-              target="_blank"
-              rel="noreferrer"
-              onClick={(e) => e.stopPropagation()}
-              className="inline-flex items-center gap-1 text-xs font-sans text-neutral-300 hover:text-[#ED3327] transition-colors"
-            >
-              <span>LinkedIn</span>
-              <span className="text-[10px]">↗</span>
-            </a>
-          </div>
+          {client.linkedIn && (
+            <div className="mt-1">
+              <a
+                href={client.linkedIn}
+                target="_blank"
+                rel="noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                className="inline-flex items-center gap-1 text-xs font-sans text-neutral-300 hover:text-[#ED3327] transition-colors"
+              >
+                <span>LinkedIn</span>
+                <span className="text-[10px]">↗</span>
+              </a>
+            </div>
+          )}
         </div>
 
         {/* Description / Quote & Case Study button (reveals downward on hover, aligned to bottom) */}
@@ -139,43 +148,86 @@ function ClientCard({ client, onOpenCaseStudy, isMobile }: ClientCardProps) {
             {client.quote}
           </p>
 
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onOpenCaseStudy(client.projectSlug);
-            }}
-            className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-neutral-200 hover:text-white transition-colors cursor-pointer group/btn"
-          >
-            <span className="border-b border-neutral-700 group-hover/btn:border-[#ED3327] pb-0.5">
-              Read the case study
-            </span>
-            <span className="w-4 h-4 rounded-none bg-[#ED3327] text-white flex items-center justify-center text-[9px] group-hover/btn:scale-110 transition-transform">
-              ↗
-            </span>
-          </button>
+          {hasLinkedProject && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onOpenCaseStudy(client.projectSlug);
+              }}
+              className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-neutral-200 hover:text-white transition-colors cursor-pointer group/btn"
+            >
+              <span className="border-b border-neutral-700 group-hover/btn:border-[#ED3327] pb-0.5">
+                Read the case study
+              </span>
+              <span className="w-4 h-4 rounded-none bg-[#ED3327] text-white flex items-center justify-center text-[9px] group-hover/btn:scale-110 transition-transform">
+                ↗
+              </span>
+            </button>
+          )}
         </div>
       </div>
     </div>
   );
 }
 
-export default function ClientsSection() {
+export interface ClientsSectionProps {
+  badge?: string;
+  headline?: string;
+  subheadline?: string;
+  ctaText?: string;
+  ctaLink?: string;
+  cta2Text?: string;
+  cta2Link?: string;
+  initialClients?: ClientTestimonial[];
+  initialProjects?: Project[];
+}
+
+const DEFAULT_NARRATIVE =
+  "Gravity works with tech and deeptech companies: founders who build hard things and need a website that makes them obvious.\n\nWe keep part of our year for agencies and creative studios, the projects where we push craft, motion and real-time 3D further.\n\nWe believe in clarity, character and conversion.";
+
+export default function ClientsSection({
+  badge = "",
+  headline = "Our clients speak for themselves.",
+  subheadline = DEFAULT_NARRATIVE,
+  ctaText = "Start a project",
+  ctaLink = "/contact",
+  cta2Text = "About the studio",
+  cta2Link = "/services",
+  initialClients = [],
+  initialProjects = [],
+}: ClientsSectionProps) {
+  const narrativeParagraphs = (subheadline || DEFAULT_NARRATIVE)
+    .split(/\n\s*\n|\n/)
+    .map((p) => p.trim())
+    .filter(Boolean);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-  const [clientsList, setClientsList] = useState<ClientTestimonial[]>([]);
-  const [projectsList, setProjectsList] = useState<Project[]>([]);
+  const [clientsList, setClientsList] = useState<ClientTestimonial[]>(
+    initialClients.filter((c) => c.showOnHome !== false)
+  );
+  const [projectsList, setProjectsList] = useState<Project[]>(initialProjects);
   const lenis = useSmoothScroll();
 
   useEffect(() => {
-    fetch("/api/pages/home/clients")
+    setClientsList(initialClients.filter((c) => c.showOnHome !== false));
+  }, [initialClients]);
+
+  useEffect(() => {
+    setProjectsList(initialProjects);
+  }, [initialProjects]);
+
+  useEffect(() => {
+    fetch("/api/pages/home/clients", { cache: "no-store" })
       .then((res) => res.json())
       .then((res) => {
         const items = res?.data?.clients || res?.data?.items;
-        if (Array.isArray(items)) setClientsList(items);
+        if (Array.isArray(items)) {
+          setClientsList(items.filter((c: ClientTestimonial) => c.showOnHome !== false));
+        }
       })
       .catch(() => {});
 
-    fetch("/api/cms/projects")
+    fetch("/api/cms/projects", { cache: "no-store" })
       .then((res) => res.json())
       .then((res) => {
         if (res?.success && Array.isArray(res.projects)) setProjectsList(res.projects);
@@ -259,7 +311,8 @@ export default function ClientsSection() {
   }, [lenis]);
 
   const handleOpenCaseStudy = (projectSlug: string) => {
-    const matched = projectsList.find((p) => p.slug === projectSlug) || projectsList[0] || null;
+    if (!projectSlug) return;
+    const matched = projectsList.find((p) => p.slug === projectSlug) || null;
     if (matched) setSelectedProject(matched);
   };
 
@@ -299,9 +352,14 @@ export default function ClientsSection() {
             {/* Header with Title & Slide Indicator */}
             <div className="flex items-end justify-between gap-4 mb-6 shrink-0">
               <div>
+                {badge && (
+                  <p className="text-[11px] font-mono uppercase tracking-[0.2em] text-neutral-400 mb-1.5">
+                    {badge}
+                  </p>
+                )}
                 <h2 className="font-mg12-regular text-2xl lg:text-3xl xl:text-[2.2rem] tracking-tight text-white leading-tight">
                   <ScrambleText
-                    text="Our clients speak for themselves."
+                    text={headline || "Our clients speak for themselves."}
                     trigger={scrambleTrigger}
                     interactive={false}
                     speed={1.2}
@@ -361,53 +419,43 @@ export default function ClientsSection() {
 
                 {/* Philosophy Text with Scramble Animation */}
                 <div className="space-y-4 relative z-10 max-w-lg pt-1">
-                  <p className="text-[13px] xl:text-[13.5px] font-sans text-neutral-300 leading-relaxed">
-                    <ScrambleText
-                      text="Gravity works with tech and deeptech companies: founders who build hard things and need a website that makes them obvious."
-                      trigger={scrambleTrigger}
-                      interactive={false}
-                      speed={1.8}
-                    />
-                  </p>
-                  <p className="text-[13px] xl:text-[13.5px] font-sans text-neutral-300 leading-relaxed">
-                    <ScrambleText
-                      text="We keep part of our year for agencies and creative studios, the projects where we push craft, motion and real-time 3D further."
-                      trigger={scrambleTrigger}
-                      interactive={false}
-                      speed={1.8}
-                    />
-                  </p>
-                  <p className="text-[13px] xl:text-[13.5px] font-sans text-neutral-300 leading-relaxed">
-                    <ScrambleText
-                      text="We believe in clarity, character and conversion."
-                      trigger={scrambleTrigger}
-                      interactive={false}
-                      speed={1.8}
-                    />
-                  </p>
+                  {narrativeParagraphs.map((para, pIdx) => (
+                    <p key={pIdx} className="text-[13px] xl:text-[13.5px] font-sans text-neutral-300 leading-relaxed">
+                      <ScrambleText
+                        text={para}
+                        trigger={scrambleTrigger}
+                        interactive={false}
+                        speed={1.8}
+                      />
+                    </p>
+                  ))}
                 </div>
 
                 {/* Bottom Actions */}
                 <div className="relative z-10 pt-4 mt-auto">
                   <div className="flex items-center gap-2.5 w-full">
-                    <CtaButton
-                      href="/contact"
-                      variant="outline"
-                      shape="square"
-                      className="w-full !px-3 !py-2.5 !text-[11px] !font-mono !tracking-wider border !border-neutral-700 !bg-neutral-900/90 !text-white hover:!border-[#ED3327]"
-                    >
-                      <span>Start a project</span>
-                      <span className="text-[#ED3327] font-bold">↗</span>
-                    </CtaButton>
+                    {ctaText && (
+                      <CtaButton
+                        href={ctaLink || "/contact"}
+                        variant="outline"
+                        shape="square"
+                        className="w-full !px-3 !py-2.5 !text-[11px] !font-mono !tracking-wider border !border-neutral-700 !bg-neutral-900/90 !text-white hover:!border-[#ED3327]"
+                      >
+                        <span>{ctaText}</span>
+                        <span className="text-[#ED3327] font-bold">↗</span>
+                      </CtaButton>
+                    )}
 
-                    <CtaButton
-                      href="/services"
-                      variant="white"
-                      shape="square"
-                      className="w-full !px-3 !py-2.5 !text-[11px] !font-mono !tracking-wider"
-                    >
-                      About the studio
-                    </CtaButton>
+                    {cta2Text && (
+                      <CtaButton
+                        href={cta2Link || "/services"}
+                        variant="white"
+                        shape="square"
+                        className="w-full !px-3 !py-2.5 !text-[11px] !font-mono !tracking-wider"
+                      >
+                        {cta2Text}
+                      </CtaButton>
+                    )}
                   </div>
                 </div>
               </div>
@@ -435,6 +483,7 @@ export default function ClientsSection() {
                           key={c.id}
                           client={c}
                           onOpenCaseStudy={handleOpenCaseStudy}
+                          hasLinkedProject={Boolean(c.projectSlug && projectsList.some((p) => p.slug === c.projectSlug))}
                         />
                       ))}
                     </motion.div>
@@ -467,9 +516,14 @@ export default function ClientsSection() {
               {/* Mobile Header with Slide Indicator */}
               <div className="flex items-center justify-between pb-2 border-b border-neutral-800">
                 <div>
+                  {badge && (
+                    <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-neutral-400 mb-0.5">
+                      {badge}
+                    </p>
+                  )}
                   <h2 className="font-mg12-regular text-xl tracking-tight text-white leading-tight">
                     <ScrambleText
-                      text="Our clients speak for themselves."
+                      text={headline || "Our clients speak for themselves."}
                       trigger={scrambleTrigger}
                       interactive={false}
                       speed={1.2}
@@ -513,6 +567,10 @@ export default function ClientsSection() {
                         <ClientCard
                           client={clientsList[mobileSlide]}
                           onOpenCaseStudy={handleOpenCaseStudy}
+                          hasLinkedProject={Boolean(
+                            clientsList[mobileSlide].projectSlug &&
+                              projectsList.some((p) => p.slug === clientsList[mobileSlide].projectSlug)
+                          )}
                           isMobile={true}
                         />
                       )}
@@ -566,50 +624,40 @@ export default function ClientsSection() {
               </span>
 
               <div className="space-y-3.5 text-xs font-sans text-neutral-300 leading-relaxed relative z-10">
-                <p>
-                  <ScrambleText
-                    text="Gravity works with tech and deeptech companies: founders who build hard things and need a website that makes them obvious."
-                    trigger={scrambleTrigger}
-                    interactive={false}
-                    speed={1.8}
-                  />
-                </p>
-                <p>
-                  <ScrambleText
-                    text="We keep part of our year for agencies and creative studios, the projects where we push craft, motion and real-time 3D further."
-                    trigger={scrambleTrigger}
-                    interactive={false}
-                    speed={1.8}
-                  />
-                </p>
-                <p>
-                  <ScrambleText
-                    text="We believe in clarity, character and conversion."
-                    trigger={scrambleTrigger}
-                    interactive={false}
-                    speed={1.8}
-                  />
-                </p>
+                {narrativeParagraphs.map((para, pIdx) => (
+                  <p key={pIdx}>
+                    <ScrambleText
+                      text={para}
+                      trigger={scrambleTrigger}
+                      interactive={false}
+                      speed={1.8}
+                    />
+                  </p>
+                ))}
               </div>
 
             <div className="pt-6 flex flex-col gap-2.5 w-full relative z-10">
-              <CtaButton
-                href="/contact"
-                variant="outline"
-                shape="square"
-                className="w-full !py-3 !text-xs !font-mono !tracking-wider border !border-neutral-700 !bg-neutral-900/90 !text-white hover:!border-[#ED3327]"
-              >
-                <span>Start a project</span>
-                <span className="text-[#ED3327] font-bold">↗</span>
-              </CtaButton>
-              <CtaButton
-                href="/services"
-                variant="white"
-                shape="square"
-                className="w-full !py-3 !text-xs !font-mono !tracking-wider"
-              >
-                About the studio
-              </CtaButton>
+              {ctaText && (
+                <CtaButton
+                  href={ctaLink || "/contact"}
+                  variant="outline"
+                  shape="square"
+                  className="w-full !py-3 !text-xs !font-mono !tracking-wider border !border-neutral-700 !bg-neutral-900/90 !text-white hover:!border-[#ED3327]"
+                >
+                  <span>{ctaText}</span>
+                  <span className="text-[#ED3327] font-bold">↗</span>
+                </CtaButton>
+              )}
+              {cta2Text && (
+                <CtaButton
+                  href={cta2Link || "/services"}
+                  variant="white"
+                  shape="square"
+                  className="w-full !py-3 !text-xs !font-mono !tracking-wider"
+                >
+                  {cta2Text}
+                </CtaButton>
+              )}
             </div>
           </div>
         </div>

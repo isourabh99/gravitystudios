@@ -2,7 +2,7 @@
 
 import React, { useRef, useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Upload, User, ImagePlus, Eye, Camera, Trash2, X } from "lucide-react";
+import { Upload, User, ImagePlus, Eye, Camera, Trash2, X, Film } from "lucide-react";
 import { useConfirm } from "@/components/ui/StudioToast";
 
 export interface StudioFileUploadProps {
@@ -12,6 +12,10 @@ export interface StudioFileUploadProps {
   variant?: "avatar" | "dropzone";
   label?: string;
   hint?: string;
+  recommendedDimensions?: string;
+  maxSizeLabel?: string;
+  previewAspect?: "16/10" | "16/9" | "square" | "none";
+  mediaType?: "image" | "video";
   accept?: string;
   isDark?: boolean;
   className?: string;
@@ -19,7 +23,7 @@ export interface StudioFileUploadProps {
 
 /**
  * Reusable Animated Studio File & Social-Style Avatar Upload Component
- * Supports View Photo (Lightbox), Change Photo, and Remove Photo on click.
+ * Supports View Photo (Lightbox), Change Photo, Remove Photo, and Web-Matched Dimension Previews.
  */
 export default function StudioFileUpload({
   value = "",
@@ -28,6 +32,10 @@ export default function StudioFileUpload({
   variant = "avatar",
   label = "Upload File",
   hint = "PNG, JPG, WEBP",
+  recommendedDimensions,
+  maxSizeLabel,
+  previewAspect = "none",
+  mediaType = "image",
   accept = "image/*",
   isDark = true,
   className = "",
@@ -40,6 +48,11 @@ export default function StudioFileUpload({
   const [isHovered, setIsHovered] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [actualDims, setActualDims] = useState<string | null>(null);
+
+  useEffect(() => {
+    setActualDims(null);
+  }, [value]);
 
   useEffect(() => {
     const handleOutside = (e: MouseEvent) => {
@@ -296,9 +309,26 @@ export default function StudioFileUpload({
     );
   }
 
-  // Reusable Dropzone Variant
+  // Reusable Dropzone Variant with Optional Web-Matched Dimension Preview
+  const aspectCls =
+    previewAspect === "16/10"
+      ? "aspect-[16/10]"
+      : previewAspect === "16/9"
+      ? "aspect-video"
+      : previewAspect === "square"
+      ? "aspect-square max-w-[240px]"
+      : "";
+
+  const metaLine = [
+    recommendedDimensions ? `Recommended: ${recommendedDimensions}` : null,
+    maxSizeLabel ? maxSizeLabel : null,
+    actualDims ? `Actual: ${actualDims}` : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
   return (
-    <div className={className}>
+    <div className={`space-y-2 ${className}`}>
       <input
         ref={inputRef}
         type="file"
@@ -309,6 +339,62 @@ export default function StudioFileUpload({
         }}
         className="hidden"
       />
+
+      {previewAspect !== "none" && value && (
+        <div
+          className={`relative w-full overflow-hidden border ${aspectCls} ${
+            isDark ? "border-neutral-800 bg-black" : "border-neutral-300 bg-neutral-100"
+          }`}
+        >
+          {mediaType === "video" ? (
+            <video
+              src={value}
+              controls
+              muted
+              playsInline
+              onLoadedMetadata={(e) => {
+                const v = e.currentTarget;
+                if (v.videoWidth && v.videoHeight) {
+                  setActualDims(`${v.videoWidth} × ${v.videoHeight} px`);
+                }
+              }}
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={value}
+              alt={label}
+              onLoad={(e) => {
+                const img = e.currentTarget;
+                if (img.naturalWidth && img.naturalHeight) {
+                  setActualDims(`${img.naturalWidth} × ${img.naturalHeight} px`);
+                }
+              }}
+              className="w-full h-full object-cover"
+            />
+          )}
+          {actualDims && (
+            <span className="absolute bottom-2 left-2 px-2 py-0.5 bg-black/80 text-white text-[10px] font-mono border border-neutral-700">
+              {actualDims}
+            </span>
+          )}
+          {onClear && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onClear();
+              }}
+              title="Remove media"
+              className="absolute top-2 right-2 w-7 h-7 bg-black/80 text-white border border-neutral-700 flex items-center justify-center hover:bg-[#ED3327] transition-colors cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
+      )}
+
       <motion.div
         onClick={() => inputRef.current?.click()}
         onMouseEnter={() => setIsHovered(true)}
@@ -320,23 +406,25 @@ export default function StudioFileUpload({
         onDragLeave={() => setIsDragging(false)}
         onDrop={handleDrop}
         whileTap={{ scale: 0.99 }}
-        className={`relative border border-dashed p-4 cursor-pointer flex items-center justify-between gap-3 transition-colors ${
+        className={`relative border border-dashed p-3.5 cursor-pointer flex items-center justify-between gap-3 transition-colors ${
           isDragging
             ? "border-[#ED3327] bg-[#ED3327]/10"
             : isDark
-            ? "border-neutral-800 bg-[#050507] hover:border-neutral-600"
-            : "border-neutral-300 bg-neutral-50 hover:border-neutral-500"
+            ? "border-neutral-800 bg-[#0D0D10] hover:border-neutral-600"
+            : "border-neutral-300 bg-white hover:border-neutral-500"
         }`}
       >
         <div className="flex items-center gap-3 min-w-0">
           <div
-            className={`w-10 h-10 border flex items-center justify-center shrink-0 ${
-              isDark ? "border-neutral-800 bg-black" : "border-neutral-300 bg-white"
+            className={`w-10 h-10 border flex items-center justify-center shrink-0 overflow-hidden ${
+              isDark ? "border-neutral-800 bg-black" : "border-neutral-300 bg-neutral-50"
             }`}
           >
-            {value ? (
+            {value && mediaType === "image" ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={value} alt="Preview" className="w-full h-full object-cover" />
+            ) : mediaType === "video" ? (
+              <Film className="w-4 h-4 text-[#ED3327]" />
             ) : (
               <ImagePlus className="w-4 h-4 text-[#ED3327]" />
             )}
@@ -345,7 +433,9 @@ export default function StudioFileUpload({
             <div className={`text-xs font-mono font-bold truncate ${isDark ? "text-white" : "text-neutral-900"}`}>
               {label}
             </div>
-            <div className="text-[10px] font-mono text-neutral-500 truncate">{hint}</div>
+            <div className="text-[10px] font-mono text-neutral-500 truncate">
+              {metaLine || hint}
+            </div>
           </div>
         </div>
         <span className="text-[10px] font-mono uppercase tracking-wider text-[#ED3327] shrink-0">

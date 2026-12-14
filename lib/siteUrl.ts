@@ -1,4 +1,4 @@
-/**
+/*  *//**
  * Resolves the active site URL cleanly across both local dev and live Vercel.
  * If deployed on Vercel and NEXT_PUBLIC_SITE_URL is unset or points to localhost,
  * automatically uses VERCEL_PROJECT_PRODUCTION_URL / VERCEL_URL.

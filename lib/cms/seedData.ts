@@ -108,7 +108,6 @@ export const DEFAULT_CMS_STORE: CMSFullStore = {
           links: [
             { name: "Studio", href: "/studio" },
             { name: "Blogs", href: "/blogs" },
-            { name: "News", href: "/news" },
             { name: "Contact", href: "/contact" },
           ],
         },
@@ -227,15 +226,15 @@ export const DEFAULT_CMS_STORE: CMSFullStore = {
       robotsIndex: true,
       robotsFollow: true,
     },
-    news: {
-      slug: "news",
-      pageName: "News & Insights",
-      title: "News & Publications | Gravity Studios",
+    blogs: {
+      slug: "blogs",
+      pageName: "Blogs & Insights",
+      title: "Blogs & Publications | Gravity Studios",
       description:
-        "Latest studio dispatches, technical publications, award recognitions, and creative experiments.",
-      keywords: ["Studio News", "WebGL Research", "Design Engineering Insights"],
+        "Latest studio blogs, technical publications, award recognitions, and creative experiments.",
+      keywords: ["Studio Blogs", "WebGL Research", "Design Engineering Insights"],
       ogImage: "/favicon.svg",
-      canonicalUrl: "https://gravitystudios.com/#news",
+      canonicalUrl: "https://gravitystudios.com/blogs",
       robotsIndex: true,
       robotsFollow: true,
     },
@@ -391,8 +390,13 @@ export const DEFAULT_CMS_STORE: CMSFullStore = {
           id: "clients",
           title: "Clients & Capabilities",
           badge: "CLIENT INDEX",
-          headline: "Selected Partnerships & Case Studies",
-          subheadline: "A track record of high-performance digital flagships.",
+          headline: "Our clients speak for themselves.",
+          subheadline:
+            "Gravity works with tech and deeptech companies: founders who build hard things and need a website that makes them obvious.\n\nWe keep part of our year for agencies and creative studios, the projects where we push craft, motion and real-time 3D further.\n\nWe believe in clarity, character and conversion.",
+          ctaText: "Start a project",
+          ctaLink: "/contact",
+          cta2Text: "About the studio",
+          cta2Link: "/services",
           visible: true,
         },
         {
@@ -407,12 +411,12 @@ export const DEFAULT_CMS_STORE: CMSFullStore = {
         },
         {
           id: "news",
-          title: "Editorial News & Blogs",
+          title: "Editorial Blogs",
           badge: "DISPATCHES & RESEARCH",
           headline: "Insights & Technical Thought",
           subheadline: "Technical articles, 3D WebGL architecture breakdowns, and generative AI optimization.",
-          ctaText: "View All Dispatches",
-          ctaLink: "/news",
+          ctaText: "View All Blogs",
+          ctaLink: "/blogs",
           visible: true,
         },
       ],
@@ -539,13 +543,13 @@ export const DEFAULT_CMS_STORE: CMSFullStore = {
         },
       ],
     },
-    news: {
-      slug: "news",
-      title: "News",
+    blogs: {
+      slug: "blogs",
+      title: "Blogs",
       sections: [
         {
-          id: "news-hero",
-          title: "News & Dispatches",
+          id: "blogs-hero",
+          title: "Blogs & Articles",
           badge: "STUDIO JOURNAL",
           headline: "Insights & Technical Research",
           subheadline: "Behind the scenes of our shaders, benchmarks, and award-winning launches.",

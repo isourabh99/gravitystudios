@@ -1,6 +1,8 @@
 import React from "react";
-import { getPagesConfig } from "@/lib/cms/store";
+import { getPagesConfig, getProjects } from "@/lib/cms/store";
 import SinglePageEditorClient from "@/components/admin/SinglePageEditorClient";
+
+export const dynamic = "force-dynamic";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -8,12 +10,13 @@ interface PageProps {
 
 export default async function AdminSinglePageEditor({ params }: PageProps) {
   const { slug } = await params;
-  const pages = await getPagesConfig();
+  const [pages, projects] = await Promise.all([getPagesConfig(), getProjects()]);
 
   return (
     <SinglePageEditorClient
       slug={slug}
       initialPages={pages}
+      projects={projects}
       accentColor="#ED3327"
     />
   );

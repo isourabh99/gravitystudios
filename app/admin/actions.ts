@@ -20,11 +20,15 @@ import {
   saveProject,
   deleteProject,
   reorderProjects,
+  getClients,
+  saveClient,
+  deleteClient,
   saveBlogPost,
   deleteBlogPost,
   reorderBlogPosts,
   saveDatabaseConfig,
   saveCMSStore,
+  getPagesConfig,
   resetCMSStore,
   saveNavbarSettings,
   saveFooterSettings,
@@ -45,6 +49,7 @@ import {
   GEOSettings,
   TrackingSettings,
   ProjectItem,
+  ClientRecord,
   BlogPostItem,
   DatabaseConfig,
   NavbarSettings,
@@ -183,20 +188,237 @@ export async function updateTrackingAction(
   }
 }
 
+export interface ProjectTestimonialInput {
+  enabled?: boolean;
+  name?: string;
+  role?: string;
+  linkedIn?: string;
+  quote?: string;
+  image?: string;
+  showOnHome?: boolean;
+}
+
 /**
- * Save / Create Project
+ * Save / Create Project (with optional linked homepage client testimonial)
  */
 export async function saveProjectAction(
-  projectData: Partial<ProjectItem> & { slug: string }
+  projectData: Partial<ProjectItem> & { slug: string },
+  testimonial?: ProjectTestimonialInput
 ): Promise<ActionResponse<ProjectItem>> {
   try {
     const saved = await saveProject(projectData);
+
+    if (testimonial?.enabled && (testimonial.quote?.trim() || testimonial.name?.trim())) {
+      const pages = await getPagesConfig();
+      const home = pages.home;
+      if (home && Array.isArray(home.sections)) {
+        const nextSections = home.sections.map((sec) => {
+          if (sec.id !== "clients") return sec;
+          const existingClients: any[] = Array.isArray(sec.clients) ? sec.clients : [];
+          const matchIdx = existingClients.findIndex((c) => c.projectSlug === saved.slug);
+          const prev = matchIdx >= 0 ? existingClients[matchIdx] : null;
+          const nextEntry = {
+            id: prev?.id || `client-${saved.slug}-${Date.now()}`,
+            clientId: saved.clientId || prev?.clientId || "",
+            name: testimonial.name?.trim() || saved.client || prev?.name || "Client",
+            role: testimonial.role?.trim() || prev?.role || "Founder & CEO",
+            company: saved.client || prev?.company || "",
+            linkedIn: testimonial.linkedIn?.trim() || prev?.linkedIn || "",
+            image: testimonial.image || prev?.image || saved.images?.[0]?.src || "/favicon.svg",
+            quote: testimonial.quote?.trim() || prev?.quote || "",
+            projectSlug: saved.slug,
+            showOnHome: testimonial.showOnHome !== false,
+          };
+          const updatedClients =
+            matchIdx >= 0
+              ? existingClients.map((c, idx) => (idx === matchIdx ? nextEntry : c))
+              : [...existingClients, nextEntry];
+          return { ...sec, clients: updatedClients };
+        });
+        await saveCMSStore({
+          pages: {
+            ...pages,
+            home: { ...home, sections: nextSections },
+          },
+        });
+        revalidatePath("/admin/pages/home");
+      }
+    }
+
     revalidatePath("/", "layout");
     revalidatePath("/projects");
     revalidatePath(`/projects/${projectData.slug}`);
     revalidatePath("/admin/projects");
+    revalidatePath("/admin/projects/testimonials");
     revalidatePath("/sitemap.xml");
     return { success: true, message: `Project "${saved.title}" saved successfully.`, data: saved };
+  } catch (err) {
+    return { success: false, error: (err as Error).message };
+  }
+}
+
+export interface ClientTestimonialRecord {
+  id: string;
+  clientId?: string;
+  name: string;
+  role: string;
+  company: string;
+  linkedIn?: string;
+  quote: string;
+  image: string;
+  projectSlug: string;
+  showOnHome?: boolean;
+}
+
+/**
+ * Save / Create Client Record (`clients` collection)
+ */
+export async function saveClientAction(
+  input: Partial<ClientRecord> & { name: string }
+): Promise<ActionResponse<ClientRecord>> {
+  try {
+    const saved = await saveClient(input);
+    revalidatePath("/admin/global/clients");
+    revalidatePath(`/admin/global/clients/${saved.id}`);
+    revalidatePath("/admin/projects");
+    revalidatePath("/admin/projects/new");
+    return { success: true, message: `Client "${saved.name}" saved.`, data: saved };
+  } catch (err) {
+    return { success: false, error: (err as Error).message };
+  }
+}
+
+/**
+ * Delete Client Record (`clients` collection)
+ */
+export async function deleteClientAction(id: string): Promise<ActionResponse<void>> {
+  try {
+    await deleteClient(id);
+
+    // Also remove reviews belonging to this client from Homepage
+    const pages = await getPagesConfig();
+    const home = pages.home;
+    if (home && Array.isArray(home.sections)) {
+      const nextSections = home.sections.map((sec) => {
+        if (sec.id !== "clients") return sec;
+        const existing: any[] = Array.isArray(sec.clients) ? sec.clients : [];
+        return { ...sec, clients: existing.filter((c) => c.clientId !== id) };
+      });
+      await saveCMSStore({ pages: { ...pages, home: { ...home, sections: nextSections } } });
+    }
+
+    revalidatePath("/", "layout");
+    revalidatePath("/admin/global/clients");
+    revalidatePath("/admin/projects");
+    return { success: true, message: "Client deleted." };
+  } catch (err) {
+    return { success: false, error: (err as Error).message };
+  }
+}
+
+/**
+ * Save / Create Client Testimonial (stored in home.sections[clients].clients)
+ * One client can have multiple reviews; each review can optionally link to a projectSlug.
+ */
+export async function saveClientTestimonialAction(
+  input: Partial<ClientTestimonialRecord> & { name: string; quote: string }
+): Promise<ActionResponse<ClientTestimonialRecord>> {
+  try {
+    const pages = await getPagesConfig();
+    const home = pages.home;
+    if (!home || !Array.isArray(home.sections)) {
+      return { success: false, error: "Home page configuration not found." };
+    }
+
+    const recordId = input.id?.trim() || `client-rev-${Date.now()}`;
+    const targetSlug = (input.projectSlug || "").trim();
+
+    const savedRecord: ClientTestimonialRecord = {
+      id: recordId,
+      clientId: input.clientId || "",
+      name: input.name.trim(),
+      role: (input.role || "").trim(),
+      company: (input.company || "").trim(),
+      linkedIn: (input.linkedIn || "").trim(),
+      quote: input.quote.trim(),
+      image: input.image || "/favicon.svg",
+      projectSlug: targetSlug,
+      showOnHome: input.showOnHome !== false,
+    };
+
+    const nextSections = home.sections.map((sec) => {
+      if (sec.id !== "clients") return sec;
+      const existing: any[] = Array.isArray(sec.clients) ? sec.clients : [];
+      const exists = existing.some((c) => c.id === recordId);
+
+      // Enforce 1-to-1 per projectSlug if linked to a specific project
+      const sanitized = existing.map((c) => {
+        if (c.id === recordId) return savedRecord;
+        if (targetSlug && c.projectSlug === targetSlug) {
+          return { ...c, projectSlug: "" };
+        }
+        return c;
+      });
+
+      const updatedClients = exists ? sanitized : [...sanitized, savedRecord];
+      return { ...sec, clients: updatedClients };
+    });
+
+    await saveCMSStore({
+      pages: {
+        ...pages,
+        home: { ...home, sections: nextSections },
+      },
+    });
+
+    revalidatePath("/", "layout");
+    revalidatePath("/projects");
+    revalidatePath("/admin/projects");
+    revalidatePath("/admin/global/clients");
+    if (input.clientId) revalidatePath(`/admin/global/clients/${input.clientId}`);
+    revalidatePath("/admin/pages/home");
+
+    return {
+      success: true,
+      message: `Review for "${savedRecord.name}" saved.`,
+      data: savedRecord,
+    };
+  } catch (err) {
+    return { success: false, error: (err as Error).message };
+  }
+}
+
+/**
+ * Delete Client Testimonial
+ */
+export async function deleteClientTestimonialAction(id: string): Promise<ActionResponse<void>> {
+  try {
+    const pages = await getPagesConfig();
+    const home = pages.home;
+    if (!home || !Array.isArray(home.sections)) {
+      return { success: false, error: "Home page configuration not found." };
+    }
+
+    const nextSections = home.sections.map((sec) => {
+      if (sec.id !== "clients") return sec;
+      const existing: any[] = Array.isArray(sec.clients) ? sec.clients : [];
+      return { ...sec, clients: existing.filter((c) => c.id !== id) };
+    });
+
+    await saveCMSStore({
+      pages: {
+        ...pages,
+        home: { ...home, sections: nextSections },
+      },
+    });
+
+    revalidatePath("/", "layout");
+    revalidatePath("/projects");
+    revalidatePath("/admin/projects");
+    revalidatePath("/admin/projects/testimonials");
+    revalidatePath("/admin/pages/home");
+
+    return { success: true, message: "Testimonial deleted." };
   } catch (err) {
     return { success: false, error: (err as Error).message };
   }
@@ -209,8 +431,23 @@ export async function deleteProjectAction(slug: string): Promise<ActionResponse<
   try {
     const ok = await deleteProject(slug);
     if (!ok) return { success: false, error: "Project not found or already deleted." };
+
+    // Remove any review linked to this deleted project
+    const pages = await getPagesConfig();
+    const home = pages.home;
+    if (home && Array.isArray(home.sections)) {
+      const nextSections = home.sections.map((sec) => {
+        if (sec.id !== "clients") return sec;
+        const existing: any[] = Array.isArray(sec.clients) ? sec.clients : [];
+        return { ...sec, clients: existing.filter((c) => c.projectSlug !== slug) };
+      });
+      await saveCMSStore({ pages: { ...pages, home: { ...home, sections: nextSections } } });
+    }
+
+    revalidatePath("/", "layout");
     revalidatePath("/projects");
     revalidatePath("/admin/projects");
+    revalidatePath("/admin/global/clients");
     revalidatePath("/sitemap.xml");
     return { success: true, message: "Project deleted from portfolio catalog." };
   } catch (err) {
@@ -275,7 +512,7 @@ export async function saveBlogPostAction(
   try {
     const post = await saveBlogPost(postData);
     revalidatePath("/admin/blogs");
-    revalidatePath("/news");
+    revalidatePath("/blogs");
     revalidatePath("/");
     return { success: true, message: "Blog post saved directly to MongoDB.", data: post };
   } catch (err: any) {
@@ -290,7 +527,7 @@ export async function deleteBlogPostAction(slug: string): Promise<ActionResponse
   try {
     await deleteBlogPost(slug);
     revalidatePath("/admin/blogs");
-    revalidatePath("/news");
+    revalidatePath("/blogs");
     revalidatePath("/");
     return { success: true, message: "Blog post deleted.", data: true };
   } catch (err: any) {
@@ -305,7 +542,7 @@ export async function reorderBlogPostsAction(orderedSlugs: string[]): Promise<Ac
   try {
     const reordered = await reorderBlogPosts(orderedSlugs);
     revalidatePath("/admin/blogs");
-    revalidatePath("/news");
+    revalidatePath("/blogs");
     revalidatePath("/");
     return { success: true, message: "Blog posts order updated in MongoDB.", data: reordered };
   } catch (err: any) {

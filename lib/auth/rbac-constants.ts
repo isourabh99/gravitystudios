@@ -19,18 +19,6 @@ export const ALL_PERMISSIONS: {
     route: "/admin/inquiries",
   },
   {
-    key: "navbar",
-    label: "Global: Navbar",
-    description: "Navbar themes & MenuBox (/admin/global/navbar)",
-    route: "/admin/global/navbar",
-  },
-  {
-    key: "footer",
-    label: "Global: Footer",
-    description: "Footer settings (/admin/global/footer)",
-    route: "/admin/global/footer",
-  },
-  {
     key: "seo",
     label: "Global: SEO & GEO",
     description: "Meta tags & AI schemas (/admin/seo)",
@@ -68,8 +56,8 @@ export const ALL_PERMISSIONS: {
   },
   {
     key: "blogs",
-    label: "Blogs & News CMS",
-    description: "Articles & dispatches (/admin/blogs)",
+    label: "Blogs CMS",
+    description: "Articles & blogs (/admin/blogs)",
     route: "/admin/blogs",
   },
   {
@@ -91,8 +79,6 @@ export function getRequiredPermissionForPath(
 ): AdminPermissionKey | null {
   if (pathname === "/admin") return "analytics";
   if (pathname.startsWith("/admin/inquiries")) return "inquiries";
-  if (pathname.startsWith("/admin/global/navbar")) return "navbar";
-  if (pathname.startsWith("/admin/global/footer")) return "footer";
   if (pathname.startsWith("/admin/seo")) return "seo";
   if (pathname.startsWith("/admin/integrations")) return "integrations";
   if (pathname.startsWith("/admin/global/communications")) return "communications";

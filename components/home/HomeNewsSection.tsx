@@ -9,17 +9,26 @@ import { BlogPostItem } from "@/lib/cms/types";
 
 export interface HomeNewsSectionProps {
   blogs: BlogPostItem[];
+  badge?: string;
+  headline?: string;
+  subheadline?: string;
+  ctaText?: string;
+  ctaLink?: string;
   accentColor?: string;
 }
 
 /**
- * Exact Match to Image 3:
- * Editorial Blogs / News Showcase with chromatic aberration graphics,
+ * Editorial Blogs Showcase with chromatic aberration graphics,
  * bottom-left category badge, number badges [01], [02], circular red CTA buttons,
  * and signature shutter slats.
  */
 export default function HomeNewsSection({
   blogs = [],
+  badge = "DISPATCHES & EDITORIAL RESEARCH",
+  headline = "Insights & Technical Thought",
+  subheadline,
+  ctaText = "VIEW ALL BLOGS",
+  ctaLink = "/blogs",
   accentColor = "#ED3327",
 }: HomeNewsSectionProps) {
   const publishedBlogs = blogs.filter((b) => b.published !== false).slice(0, 2);
@@ -35,18 +44,21 @@ export default function HomeNewsSection({
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 pb-6 border-b border-neutral-300">
           <div>
             <span className="text-xs font-mono uppercase tracking-[0.2em] text-neutral-500 font-semibold block mb-2">
-              DISPATCHES & EDITORIAL RESEARCH
+              {badge}
             </span>
             <h2 className="text-3xl sm:text-4xl font-bold font-mg12-bold tracking-tight text-neutral-950">
-              <ScrambleText text="Insights & Technical Thought" hoverColor={accentColor} />
+              <ScrambleText text={headline} hoverColor={accentColor} />
             </h2>
+            {subheadline && (
+              <p className="text-sm text-neutral-600 mt-1.5 max-w-2xl">{subheadline}</p>
+            )}
           </div>
 
           <Link
-            href="/news"
-            className="flex items-center gap-1.5 font-mono text-xs text-neutral-700 hover:text-black font-bold uppercase tracking-wider group"
+            href={ctaLink || "/blogs"}
+            className="flex items-center gap-1.5 font-mono text-xs text-neutral-700 hover:text-black font-bold uppercase tracking-wider group shrink-0"
           >
-            <span>VIEW ALL DISPATCHES</span>
+            <span>{ctaText}</span>
             <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
           </Link>
         </div>
@@ -56,7 +68,7 @@ export default function HomeNewsSection({
           {publishedBlogs.map((blog, idx) => (
             <Link
               key={blog.slug}
-              href={`/news/${blog.slug}`}
+              href={`/blogs/${blog.slug}`}
               className="group flex flex-col space-y-4 cursor-pointer"
             >
               {/* Media Card with Shutter Effect & Corner Badge */}

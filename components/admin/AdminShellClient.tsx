@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import AdminSidebar from "./AdminSidebar";
@@ -45,6 +45,11 @@ function AdminShellInner({
 }) {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Auto-close mobile sidebar drawer whenever route changes
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [pathname]);
   const { adminTheme, isLight, toggleTheme, isSidebarCollapsed, toggleSidebar, accentColor } =
     useAdminTheme();
 
@@ -253,6 +258,7 @@ function AdminShellInner({
               accentColor={accentColor}
               adminTheme={adminTheme}
               isCollapsed={false}
+              onCloseMobile={() => setMobileMenuOpen(false)}
               profile={profile}
               permissions={permissions}
               currentUser={currentUser}

@@ -4,7 +4,6 @@ import Link from "next/link";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
 import Navbar from "@/components/navbar/Navbar";
 import Footer from "@/components/footer/Footer";
-import { getFooterSettings } from "@/lib/cms/store";
 import { DEFAULT_CMS_STORE } from "@/lib/cms/seedData";
 
 export const dynamic = "force-dynamic";
@@ -15,11 +14,7 @@ export default async function LegalDocumentPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const footer = await getFooterSettings();
-  const docs =
-    footer.legalLinks && footer.legalLinks.length > 0
-      ? footer.legalLinks
-      : DEFAULT_CMS_STORE.footer?.legalLinks || [];
+  const docs = DEFAULT_CMS_STORE.footer?.legalLinks || [];
 
   const doc = docs.find((d) => d.slug === slug);
   if (!doc) {

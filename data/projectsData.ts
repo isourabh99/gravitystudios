@@ -14,6 +14,7 @@ export interface Project {
   title: string;
   client: string;
   category: string; // "Enterprise CRM", "D2C E-Commerce", ...
+  industry?: string; // "Robotics", "Fintech", "Healthcare", ...
   tagline: string;
   description: string;
   year: string;
@@ -22,9 +23,9 @@ export interface Project {
   metaString: string;
   liveUrl?: string;
 
-  // Media: exactly 1 Video + 2 Images (1 Desktop Website + 1 Responsive Application)
+  // Media: 1 Video + Multiple Images
   video: ProjectMediaItem;
-  images: [ProjectMediaItem, ProjectMediaItem];
+  images: ProjectMediaItem[];
 
   // Detail Case Study Content
   overview: string;

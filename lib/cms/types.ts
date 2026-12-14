@@ -77,9 +77,12 @@ export interface PageContentSection {
   description?: string;
   ctaText?: string;
   ctaLink?: string;
+  cta2Text?: string;
+  cta2Link?: string;
   visible: boolean;
   sectors?: any[];
   items?: any[];
+  clients?: any[];
   services?: any[];
   pillars?: any[];
   team?: any[];
@@ -94,10 +97,25 @@ export interface PageContentConfig {
 
 export interface ProjectItem extends Project {
   id: string;
+  clientId?: string;
   published: boolean;
   featured: boolean;
   orderIndex: number;
   githubUrl?: string;
+}
+
+export interface ClientRecord {
+  id: string;
+  name: string;
+  role?: string;
+  company: string;
+  email?: string;
+  phone?: string;
+  location?: string;
+  linkedIn?: string;
+  avatarUrl?: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface AnalyticsDataPoint {
@@ -292,8 +310,6 @@ export interface AdminProfile {
 export type AdminPermissionKey =
   | "analytics"
   | "inquiries"
-  | "navbar"
-  | "footer"
   | "seo"
   | "integrations"
   | "communications"

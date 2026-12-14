@@ -7,6 +7,7 @@ export interface CustomSelectProps {
   options: string[];
   value: string;
   onChange: (val: string) => void;
+  placeholder?: string;
   className?: string;
   isDark?: boolean;
   size?: "sm" | "md";
@@ -18,6 +19,7 @@ export default function CustomSelect({
   options,
   value,
   onChange,
+  placeholder = "Select...",
   className = "",
   isDark = false,
   size = "md",
@@ -47,20 +49,24 @@ export default function CustomSelect({
   return (
     <div className={`${label ? "space-y-2 " : ""}relative ${className}`} ref={dropdownRef}>
       {label && (
-        <label className={`block text-[11px] sm:text-xs font-mono tracking-wider uppercase select-none ${labelColor}`}>
-          {label}
-        </label>
+        <div className="flex items-center justify-between min-h-[18px] select-none">
+          <label className={`block text-[11px] sm:text-xs font-mono tracking-wider uppercase leading-none ${labelColor}`}>
+            {label}
+          </label>
+        </div>
       )}
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         className={`group w-full border ${
-          size === "sm" ? "h-9 px-3 py-1.5 text-xs" : "px-4 py-3 text-sm"
+          size === "sm" ? "h-9 px-3 text-xs" : "h-[46px] px-4 text-sm"
         } flex items-center justify-between gap-2 font-mg12-regular rounded-none focus:outline-none transition-all duration-200 select-none text-left cursor-pointer ${buttonBase}`}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
       >
-        <span className="truncate">{value}</span>
+        <span className={`truncate ${!value ? (isDark ? "text-neutral-600" : "text-neutral-400") : ""}`}>
+          {value || placeholder}
+        </span>
         {/* Animated Double Arrow Indicator */}
         <span
           className={`text-neutral-500 text-[11px] select-none transition-transform duration-200 shrink-0 ${

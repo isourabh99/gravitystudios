@@ -25,7 +25,7 @@ export default function UniversalLoaderWrapper({
   const lenis = useSmoothScroll();
   const isAdmin = pathname.startsWith("/admin");
 
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(!isAdmin);
   const prevPathname = useRef<string | null>(null);
 
   useEffect(() => {
@@ -36,10 +36,10 @@ export default function UniversalLoaderWrapper({
       return;
     }
 
-    // 2. Initial visit on website: Skeletons & direct view, no full-screen blocker
+    // 2. Initial visit or page refresh on website: Show loader
     if (prevPathname.current === null) {
       prevPathname.current = pathname;
-      setLoading(false);
+      setLoading(true);
       return;
     }
 

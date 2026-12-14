@@ -333,7 +333,7 @@ export default function BlogManagerClient({
                   <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
                     <StudioActionButton
                       action="view"
-                      href={`/news/${blog.slug}`}
+                      href={`/blogs/${blog.slug}`}
                       target="_blank"
                       isDark={!isLight}
                       size="sm"
@@ -538,7 +538,7 @@ export default function BlogManagerClient({
                     disabled={isPending}
                     className="!py-2.5 !px-6 text-xs font-mono"
                   >
-                    {isPending ? "SAVING..." : "SAVE TO MONGODB ↗"}
+                    {isPending ? "SAVING..." : "SAVE SETTINGS"}
                   </CtaButton>
                 </div>
               </div>

@@ -14,6 +14,17 @@ export interface ProjectDetailDrawerProps {
   onClose: () => void;
 }
 
+interface LinkedClientReview {
+  id: string;
+  name: string;
+  role: string;
+  company?: string;
+  image?: string;
+  quote: string;
+  projectSlug: string;
+  linkedIn?: string;
+}
+
 const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789#%*+=/<>/_";
 
 
@@ -436,35 +447,8 @@ export default function ProjectDetailDrawer({
                   ))}
                 </div>
 
-                {/* Client Quote (if available) */}
-                {project.clientQuote && (
-                  <div className="p-6 bg-[#F4F4F0] border-l-2 border-[#ED3327] space-y-2">
-                    <DrawerScrambleText
-                      as="p"
-                      text={`“${project.clientQuote.quote}”`}
-                      trigger={hasScrolled}
-                      delay={550}
-                      duration={700}
-                      className="font-mg12-regular text-sm sm:text-base italic text-neutral-800 font-light"
-                    />
-                    <div className="font-mono text-xs text-neutral-600">
-                      <DrawerScrambleText
-                        text={project.clientQuote.author}
-                        trigger={hasScrolled}
-                        delay={600}
-                        duration={500}
-                        className="font-semibold text-neutral-900"
-                      />{" "}
-                      —{" "}
-                      <DrawerScrambleText
-                        text={project.clientQuote.role}
-                        trigger={hasScrolled}
-                        delay={630}
-                        duration={500}
-                      />
-                    </div>
-                  </div>
-                )}
+                {/* Linked Client Review (ONLY shown when a testimonial is linked to this project) */}
+                <LinkedReviewBlock projectSlug={project.slug} hasScrolled={hasScrolled} />
 
 
                 {/* 6. BOTTOM GET IN TOUCH ACTION (Redirects to /contact) */}
@@ -493,6 +477,87 @@ export default function ProjectDetailDrawer({
         </>
       )}
     </AnimatePresence>
+  );
+}
+
+function LinkedReviewBlock({
+  projectSlug,
+  hasScrolled,
+}: {
+  projectSlug: string;
+  hasScrolled: boolean;
+}) {
+  const [review, setReview] = useState<LinkedClientReview | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    setReview(null);
+    fetch("/api/pages/home/clients")
+      .then((res) => res.json())
+      .then((res) => {
+        if (!active) return;
+        const items: LinkedClientReview[] = res?.data?.clients || res?.data?.items || [];
+        const matched = items.find((c) => c.projectSlug === projectSlug) || null;
+        setReview(matched);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [projectSlug]);
+
+  if (!review) return null;
+
+  return (
+    <div className="p-6 bg-[#F4F4F0] border-l-2 border-[#ED3327] space-y-4">
+      <div className="flex items-center gap-2">
+        <span className="w-1.5 h-1.5 bg-[#ED3327] rounded-none shrink-0" />
+        <span className="font-mono text-[11px] sm:text-xs text-neutral-900 font-bold uppercase tracking-wider">
+          CLIENT REVIEW
+        </span>
+      </div>
+
+      <DrawerScrambleText
+        as="p"
+        text={`“${review.quote}”`}
+        trigger={hasScrolled}
+        delay={550}
+        duration={700}
+        className="font-mg12-regular text-sm sm:text-base italic text-neutral-800 font-light leading-relaxed"
+      />
+
+      <div className="flex items-center justify-between gap-4 pt-2 border-t border-neutral-200/80">
+        <div className="flex items-center gap-3">
+          {review.image && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={review.image}
+              alt={review.name}
+              className="w-10 h-10 object-cover grayscale border border-neutral-300 shrink-0"
+            />
+          )}
+          <div>
+            <div className="font-mg12-bold text-sm text-neutral-900">{review.name}</div>
+            <div className="font-mono text-[11px] text-neutral-600">
+              {review.role}
+              {review.company ? ` · ${review.company}` : ""}
+            </div>
+          </div>
+        </div>
+
+        {review.linkedIn && (
+          <a
+            href={review.linkedIn}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-wider text-neutral-700 hover:text-[#ED3327] transition-colors shrink-0"
+          >
+            <span>LinkedIn</span>
+            <span>↗</span>
+          </a>
+        )}
+      </div>
+    </div>
   );
 }
 

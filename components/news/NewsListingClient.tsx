@@ -131,7 +131,7 @@ export default function NewsListingClient({
               {filteredBlogs.map((blog, idx) => (
                 <Link
                   key={blog.slug}
-                  href={`/news/${blog.slug}`}
+                  href={`/blogs/${blog.slug}`}
                   className="group flex flex-col space-y-5 cursor-pointer"
                 >
                   {/* Media Showcase with Shutter Effect & Corner Badge */}

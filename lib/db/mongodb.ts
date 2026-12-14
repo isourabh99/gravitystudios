@@ -4,10 +4,9 @@ const uri = process.env.MONGODB_URI || "";
 const dbName = process.env.MONGODB_DB || "gravity_studio_localDB";
 
 export const CMS_COLLECTIONS = [
-  "navbars",
-  "footers",
   "pages",
   "projects",
+  "clients",
   "blogs",
   "seo",
   "geo",

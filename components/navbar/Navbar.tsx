@@ -32,7 +32,6 @@ export default function Navbar() {
     else if (pathname === "/services" || hash === "#services") setActiveItem("Services");
     else if (pathname === "/industries" || hash === "#industries") setActiveItem("Industries");
     else if (pathname === "/studio" || hash === "#studio") setActiveItem("Studio");
-    else if (pathname === "/news" || hash === "#news") setActiveItem("News");
     else if (pathname?.startsWith("/blogs")) setActiveItem("Blogs");
     else if (pathname === "/contact") setActiveItem("Contact");
     else setActiveItem("Home");
@@ -54,7 +53,7 @@ export default function Navbar() {
       }
 
       // Contact and Services pages start with light theme
-      if (pathname?.startsWith("/contact") || pathname?.startsWith("/services") || pathname?.startsWith("/blogs") || pathname?.startsWith("/news") || pathname?.startsWith("/industries") || pathname?.startsWith("/studio")) {
+      if (pathname?.startsWith("/contact") || pathname?.startsWith("/services") || pathname?.startsWith("/blogs") || pathname?.startsWith("/industries") || pathname?.startsWith("/studio")) {
         setIsDarkBg(false);
         return;
       }
@@ -283,7 +282,6 @@ export default function Navbar() {
                       { name: "Industries", href: "/industries" },
                       { name: "Studio", href: "/studio" },
                       { name: "Blogs", href: "/blogs" },
-                      { name: "News", href: "/news" },
                       { name: "Contact", href: "/contact" },
                     ]
                 ).map((item, idx) => {

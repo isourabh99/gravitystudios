@@ -8,7 +8,8 @@ import MetaPixel from "@/components/analytics/MetaPixel";
 import ScrollRestoration from "@/components/providers/ScrollRestoration";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
-import { getCMSStore, getActiveNavbarTheme } from "@/lib/cms/store";
+import { getCMSStore } from "@/lib/cms/store";
+import { DEFAULT_CMS_STORE } from "@/lib/cms/seedData";
 import { CMSProvider } from "@/components/providers/CMSProvider";
 
 import { getSiteUrl } from "@/lib/siteUrl";
@@ -99,10 +100,7 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [store, activeNavbar] = await Promise.all([
-    getCMSStore(),
-    getActiveNavbarTheme(),
-  ]);
+  const store = await getCMSStore();
   const geo = store.geo;
   const tracking = store.tracking;
 
@@ -192,8 +190,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         )}
         <SmoothScrollProvider>
           <CMSProvider
-            navbar={activeNavbar}
-            footer={store.footer}
+            navbar={DEFAULT_CMS_STORE.navbars?.[0]}
+            footer={DEFAULT_CMS_STORE.footer}
           >
             <UniversalLoaderWrapper>
               {children}

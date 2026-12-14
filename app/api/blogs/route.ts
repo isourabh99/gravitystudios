@@ -23,7 +23,6 @@ export async function POST(req: NextRequest) {
     }
     const saved = await saveBlogPost(body);
     revalidatePath("/blogs");
-    revalidatePath("/news");
     revalidatePath("/");
     return NextResponse.json({ success: true, collection: "blogs", data: saved });
   } catch (err) {
@@ -42,7 +41,6 @@ export async function DELETE(req: NextRequest) {
   }
   await deleteBlogPost(slug);
   revalidatePath("/blogs");
-  revalidatePath("/news");
   revalidatePath("/");
   return NextResponse.json({ success: true, collection: "blogs", deletedSlug: slug });
 }

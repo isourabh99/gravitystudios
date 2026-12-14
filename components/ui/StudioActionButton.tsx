@@ -33,27 +33,29 @@ function ActionSvg({
   action,
   loading,
   isDark,
+  size = "md",
 }: {
   action: StudioActionType;
   loading?: boolean;
   isDark: boolean;
+  size?: "sm" | "md" | "lg";
 }) {
   const isDelete = action === "delete";
   const colorCls = isDelete
     ? isDark
-      ? "text-neutral-300 group-hover:text-white"
-      : "text-neutral-800 group-hover:text-white"
+      ? "text-neutral-300 group-hover:text-white group-active:text-white"
+      : "text-neutral-800 group-hover:text-white group-active:text-white"
     : isDark
-      ? "text-white group-hover:text-black"
-      : "text-neutral-900 group-hover:text-black";
+      ? "text-white group-hover:text-black group-active:text-black"
+      : "text-neutral-900 group-hover:text-black group-active:text-black";
 
   let animCls = "transition-transform duration-300 ease-out";
   if (action === "close" || action === "add") {
-    animCls = "transition-transform duration-300 ease-out group-hover:rotate-90";
+    animCls = "transition-transform duration-300 ease-out group-hover:rotate-90 group-active:rotate-90";
   } else if (action === "refresh") {
     animCls = loading
       ? "animate-spin"
-      : "transition-transform duration-500 ease-out group-hover:rotate-180";
+      : "transition-transform duration-500 ease-out group-hover:rotate-180 group-active:rotate-180";
   } else if (action === "edit") {
     animCls =
       "transition-transform duration-300 ease-out group-hover:-rotate-12 group-hover:scale-105";
@@ -61,11 +63,14 @@ function ActionSvg({
     animCls =
       "transition-transform duration-300 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5";
   } else if (action === "delete" || action === "menu") {
-    animCls = "transition-transform duration-300 ease-out group-hover:scale-110";
+    animCls = "transition-transform duration-300 ease-out group-hover:scale-110 group-active:scale-110";
   }
 
+  const iconSizeCls =
+    size === "lg" && (action === "close" || action === "menu") ? "w-6 h-6" : "w-4 h-4";
+
   const commonProps = {
-    className: `relative z-10 w-4 h-4 shrink-0 ${animCls} ${colorCls}`,
+    className: `relative z-10 ${iconSizeCls} shrink-0 ${animCls} ${colorCls}`,
     fill: "none",
     viewBox: "0 0 24 24",
     stroke: "currentColor",
@@ -189,10 +194,10 @@ export default function StudioActionButton({
   const content = (
     <>
       <span
-        className={`absolute w-2.5 h-2.5 rounded-full scale-0 group-hover:scale-[6.5] transition-transform duration-500 ease-out origin-center pointer-events-none ${circleFillCls}`}
+        className={`absolute w-2.5 h-2.5 rounded-full scale-0 group-hover:scale-[6.5] group-active:scale-[6.5] transition-transform duration-500 ease-out origin-center pointer-events-none ${circleFillCls}`}
         aria-hidden="true"
       />
-      <ActionSvg action={action} loading={loading} isDark={isDark} />
+      <ActionSvg action={action} loading={loading} isDark={isDark} size={size} />
       {label && (
         <span
           className={`relative z-10 font-mono uppercase tracking-wider font-semibold transition-colors duration-300 ${labelColorCls}`}

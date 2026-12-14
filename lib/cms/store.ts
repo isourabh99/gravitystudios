@@ -5,6 +5,7 @@ import {
   GEOSettings,
   TrackingSettings,
   ProjectItem,
+  ClientRecord,
   BlogPostItem,
   DatabaseConfig,
   PageContentConfig,
@@ -628,8 +629,10 @@ export async function saveProject(
     number: projectData.number || existing?.number || newNumber,
     slug: projectData.slug,
     title: projectData.title || existing?.title || "Untitled Project",
+    clientId: projectData.clientId ?? existing?.clientId ?? "",
     client: projectData.client || existing?.client || "Client",
     category: projectData.category || existing?.category || "WebGL & 3D",
+    industry: projectData.industry ?? existing?.industry ?? "",
     tagline: projectData.tagline || existing?.tagline || "",
     description: projectData.description || existing?.description || "",
     year: projectData.year || existing?.year || "2026",
@@ -751,6 +754,95 @@ export async function reorderProjects(orderedSlugs: string[]): Promise<ProjectIt
 
   memoryStoreCache.projects = reordered;
   return reordered;
+}
+
+/* =========================================================================
+   6B. CLIENTS COLLECTION (`clients`)
+   ========================================================================= */
+let memoryClientsCache: ClientRecord[] = [];
+
+export async function getClients(): Promise<ClientRecord[]> {
+  try {
+    const { db, isConnected } = await connectToDatabase();
+    if (isConnected && db) {
+      const docs = await db.collection("clients").find({}).sort({ createdAt: -1 }).toArray();
+      return docs.map((doc: any) => {
+        const { _id, ...rest } = doc;
+        return rest as ClientRecord;
+      });
+    }
+  } catch {
+    // Silent fallback
+  }
+  return memoryClientsCache;
+}
+
+export async function getClientById(id: string): Promise<ClientRecord | undefined> {
+  try {
+    const { db, isConnected } = await connectToDatabase();
+    if (isConnected && db) {
+      const doc = await db.collection("clients").findOne({ id });
+      if (doc) {
+        const { _id, ...rest } = doc;
+        return rest as ClientRecord;
+      }
+    }
+  } catch {
+    // Silent fallback
+  }
+  return memoryClientsCache.find((c) => c.id === id);
+}
+
+export async function saveClient(
+  clientData: Partial<ClientRecord> & { name: string }
+): Promise<ClientRecord> {
+  const existing = clientData.id ? await getClientById(clientData.id) : undefined;
+  const now = new Date().toISOString();
+  const record: ClientRecord = {
+    id: clientData.id?.trim() || existing?.id || `client-${Date.now()}`,
+    name: clientData.name.trim(),
+    role: (clientData.role ?? existing?.role ?? "").trim(),
+    company: (clientData.company ?? existing?.company ?? "").trim(),
+    email: (clientData.email ?? existing?.email ?? "").trim(),
+    phone: (clientData.phone ?? existing?.phone ?? "").trim(),
+    location: (clientData.location ?? existing?.location ?? "").trim(),
+    linkedIn: (clientData.linkedIn ?? existing?.linkedIn ?? "").trim(),
+    avatarUrl: clientData.avatarUrl ?? existing?.avatarUrl ?? "",
+    createdAt: existing?.createdAt || now,
+    updatedAt: now,
+  };
+
+  try {
+    const { db, isConnected } = await connectToDatabase();
+    if (isConnected && db) {
+      await db.collection("clients").updateOne(
+        { id: record.id },
+        { $set: record },
+        { upsert: true }
+      );
+    }
+  } catch {
+    // Silent fallback
+  }
+
+  const idx = memoryClientsCache.findIndex((c) => c.id === record.id);
+  if (idx >= 0) memoryClientsCache[idx] = record;
+  else memoryClientsCache = [record, ...memoryClientsCache];
+
+  return record;
+}
+
+export async function deleteClient(id: string): Promise<boolean> {
+  try {
+    const { db, isConnected } = await connectToDatabase();
+    if (isConnected && db) {
+      await db.collection("clients").deleteOne({ id });
+    }
+  } catch {
+    // Silent fallback
+  }
+  memoryClientsCache = memoryClientsCache.filter((c) => c.id !== id);
+  return true;
 }
 
 /* =========================================================================
@@ -1702,59 +1794,12 @@ export async function seedCMSDatabase(options?: {
       }
     };
 
-    await seedSingletonIfMissing("navbar", DEFAULT_CMS_STORE.navbar);
-    // For footer, merge missing legalLinks/headline even if footer already existed
-    const existingFooter = (await db.collection("footer").findOne({ id: SINGLETON_ID })) as any;
-    if (!existingFooter || overwrite) {
-      await db
-        .collection("footer")
-        .updateOne(
-          { id: SINGLETON_ID },
-          { $set: { ...DEFAULT_CMS_STORE.footer, id: SINGLETON_ID, updatedAt: new Date().toISOString() } },
-          { upsert: true }
-        );
-      seededCollections.push("footer");
-    } else if (!existingFooter.legalLinks || existingFooter.legalLinks.length === 0 || !existingFooter.headline) {
-      await db
-        .collection("footer")
-        .updateOne(
-          { id: SINGLETON_ID },
-          {
-            $set: {
-              ...DEFAULT_CMS_STORE.footer,
-              ...existingFooter,
-              headline: existingFooter.headline || DEFAULT_CMS_STORE.footer?.headline,
-              navTitle: existingFooter.navTitle || DEFAULT_CMS_STORE.footer?.navTitle,
-              projectsTitle: existingFooter.projectsTitle || DEFAULT_CMS_STORE.footer?.projectsTitle,
-              contactTitle: existingFooter.contactTitle || DEFAULT_CMS_STORE.footer?.contactTitle,
-              legalTitle: existingFooter.legalTitle || DEFAULT_CMS_STORE.footer?.legalTitle,
-              legalLinks:
-                existingFooter.legalLinks && existingFooter.legalLinks.length > 0
-                  ? existingFooter.legalLinks
-                  : DEFAULT_CMS_STORE.footer?.legalLinks,
-              updatedAt: new Date().toISOString(),
-            },
-          }
-        );
-      seededCollections.push("footer");
-    }
     await seedSingletonIfMissing("geo", DEFAULT_CMS_STORE.geo);
     await seedSingletonIfMissing("tracking", DEFAULT_CMS_STORE.tracking);
 
-    // Navbars collection
-    const navCount = await db.collection("navbars").countDocuments();
-    if (navCount === 0 || overwrite) {
-      for (const nav of DEFAULT_CMS_STORE.navbars || []) {
-        await db
-          .collection("navbars")
-          .updateOne({ id: nav.id }, { $set: nav }, { upsert: true });
-      }
-      seededCollections.push("navbars");
-    }
-
     // Pages collection (home, industries, projects, services, contact, studio, news)
     for (const [slug, pageData] of Object.entries(DEFAULT_CMS_STORE.pages)) {
-      const existing = await db.collection("pages").findOne({ slug });
+      const existing = (await db.collection("pages").findOne({ slug })) as any;
       if (!existing || overwrite) {
         await db
           .collection("pages")
@@ -1764,6 +1809,27 @@ export async function seedCMSDatabase(options?: {
             { upsert: true }
           );
         if (!seededCollections.includes("pages")) seededCollections.push("pages");
+      } else if (Array.isArray(existing.sections) && Array.isArray((pageData as any).sections)) {
+        // Merge missing nested arrays (sectors, items, pillars, team, milestones) into existing sections
+        let changed = false;
+        const mergedSections = existing.sections.map((sec: any) => {
+          const defSec = (pageData as any).sections.find((d: any) => d.id === sec.id);
+          if (!defSec) return sec;
+          const nextSec = { ...sec };
+          for (const key of ["sectors", "items", "pillars", "team", "milestones"]) {
+            if (Array.isArray(defSec[key]) && (!Array.isArray(sec[key]) || sec[key].length === 0)) {
+              nextSec[key] = defSec[key];
+              changed = true;
+            }
+          }
+          return nextSec;
+        });
+        if (changed) {
+          await db
+            .collection("pages")
+            .updateOne({ slug }, { $set: { sections: mergedSections, updatedAt: new Date().toISOString() } });
+          if (!seededCollections.includes("pages")) seededCollections.push("pages");
+        }
       }
     }
 

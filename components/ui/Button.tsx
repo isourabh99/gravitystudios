@@ -8,6 +8,7 @@ export interface ButtonProps {
   variant?:
     | "brand"
     | "outline"
+    | "outline-white"
     | "ghost"
     | "white"
     | "white-green"
@@ -66,6 +67,10 @@ export default function Button({
     containerColors = "bg-white text-black border border-black hover:border-black";
     shutterFillColor = "bg-black";
     hoverTextColor = "group-hover:text-white";
+  } else if (variant === "outline-white") {
+    containerColors = "bg-transparent text-white border border-white hover:border-white";
+    shutterFillColor = "bg-white";
+    hoverTextColor = "group-hover:text-black";
   } else if (variant === "white") {
     containerColors = "bg-white text-black border border-white hover:border-[#ED3327]";
     shutterFillColor = "bg-[#ED3327]";

@@ -17,14 +17,14 @@ import {
   ChevronRight,
   ChevronUp,
   Globe,
-  Navigation,
-  PanelBottom,
   User,
   Sun,
   Moon,
   Inbox,
   ShieldCheck,
   Mail,
+  Users,
+  Layers,
 } from "lucide-react";
 import GravityLogo from "@/components/logo/GravityLogo";
 import ScrambleText from "@/components/ui/ScrambleText";
@@ -38,6 +38,7 @@ interface AdminSidebarProps {
   adminTheme?: "dark" | "light";
   isCollapsed?: boolean;
   onToggleCollapse?: () => void;
+  onCloseMobile?: () => void;
   profile?: AdminProfile;
   permissions?: AdminPermissionKey[];
   currentUser?: { username: string; fullName: string; roleName: string; avatarUrl?: string };
@@ -48,6 +49,7 @@ export default function AdminSidebar({
   adminTheme = "dark",
   isCollapsed = false,
   onToggleCollapse,
+  onCloseMobile,
   profile,
   permissions,
   currentUser,
@@ -67,10 +69,13 @@ export default function AdminSidebar({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
   const [globalDropdownOpen, setGlobalDropdownOpen] = useState(
-    pathname.startsWith("/admin/global") ||
+    pathname.startsWith("/admin/global/communications") ||
     pathname.startsWith("/admin/seo") ||
     pathname.startsWith("/admin/integrations") ||
     pathname.startsWith("/admin/database")
+  );
+  const [globalContentOpen, setGlobalContentOpen] = useState(
+    pathname.startsWith("/admin/global/clients")
   );
   const [pagesDropdownOpen, setPagesDropdownOpen] = useState(
     pathname.startsWith("/admin/pages") ||
@@ -84,8 +89,6 @@ export default function AdminSidebar({
     !permissions || permissions.includes(perm);
 
   const globalItems = [
-    { name: "Navbar", href: "/admin/global/navbar", badge: "GLOBAL", icon: Navigation, perm: "navbar" as AdminPermissionKey },
-    { name: "Footer", href: "/admin/global/footer", badge: "GLOBAL", icon: PanelBottom, perm: "footer" as AdminPermissionKey },
     { name: "SEO & GEO", href: "/admin/seo", badge: "AI", icon: Sparkles, perm: "seo" as AdminPermissionKey },
     { name: "Tracking & Pixels", href: "/admin/integrations", badge: null, icon: Radio, perm: "integrations" as AdminPermissionKey },
     { name: "Mail & WhatsApp", href: "/admin/global/communications", badge: "SMTP/WA", icon: Mail, perm: "communications" as AdminPermissionKey },
@@ -98,7 +101,7 @@ export default function AdminSidebar({
     { name: "Services Page", slug: "services", href: "/admin/pages/services", badge: "SEC", perm: "pages" as AdminPermissionKey },
     { name: "Studio Page", slug: "studio", href: "/admin/pages/studio", badge: "SEC", perm: "pages" as AdminPermissionKey },
     { name: "Industries Page", slug: "industries", href: "/admin/pages/industries", badge: "SEC", perm: "pages" as AdminPermissionKey },
-    { name: "Blogs & News", slug: "blogs", href: "/admin/blogs", badge: "CRUD", perm: "blogs" as AdminPermissionKey },
+    { name: "Blogs", slug: "blogs", href: "/admin/blogs", badge: "CRUD", perm: "blogs" as AdminPermissionKey },
     { name: "Contact Page", slug: "contact", href: "/admin/pages/contact", badge: "SEC", perm: "pages" as AdminPermissionKey },
   ].filter((item) => canAccess(item.perm));
 
@@ -158,13 +161,27 @@ export default function AdminSidebar({
               <GravityLogo showLink={false} isDark={isLight} textSize="text-lg sm:text-xl" />
             </div>
 
-            {/* Custom Animated Sidebar Close/Open Toggle (Matching Website CloseButton Animation) */}
+            {/* Mobile Sidebar Close Button (Matches Website CloseButton Size & Animation) */}
+            {onCloseMobile && (
+              <StudioActionButton
+                action="close"
+                onClick={onCloseMobile}
+                isDark={!isLight}
+                size="lg"
+                bordered={false}
+                ariaLabel="Close sidebar"
+                title="Close sidebar"
+                className="md:hidden"
+              />
+            )}
+
+            {/* Desktop Sidebar Collapse Toggle */}
             {onToggleCollapse && (
               <StudioActionButton
                 action={isCollapsed ? "menu" : "close"}
                 onClick={onToggleCollapse}
                 isDark={!isLight}
-                size="sm"
+                size="lg"
                 bordered={false}
                 ariaLabel={isCollapsed ? "Open sidebar" : "Close sidebar"}
                 title={isCollapsed ? "Open sidebar" : "Close sidebar"}
@@ -326,6 +343,83 @@ export default function AdminSidebar({
               </Link>
             )}
           </div>
+          )}
+
+          {/* 2B. GLOBAL CONTENT DROPDOWN (Clients, etc.) */}
+          {(canAccess("projects") || canAccess("pages")) && (
+            <div className="pt-1">
+              {!isCollapsed ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setGlobalContentOpen(!globalContentOpen)}
+                    className={`flex items-center justify-between w-full px-3 py-2.5 rounded-none text-xs font-medium transition-all cursor-pointer ${
+                      pathname.startsWith("/admin/global/clients")
+                        ? isLight
+                          ? "bg-neutral-100 text-black font-bold shadow-xs"
+                          : "bg-[#141418] text-white font-bold shadow-xs"
+                        : isLight
+                        ? "text-neutral-600 hover:text-black hover:bg-neutral-100/70"
+                        : "text-neutral-400 hover:text-white hover:bg-neutral-900/60"
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <Layers
+                        className="w-4 h-4 shrink-0"
+                        style={pathname.startsWith("/admin/global/clients") ? { color: accentColor } : {}}
+                      />
+                      <span>
+                        <ScrambleText text="Global Content" hoverColor={accentColor} interactive={true} />
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-[9px] font-mono px-1.5 py-0.5 rounded-none bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
+                        DATA
+                      </span>
+                      {globalContentOpen ? (
+                        <ChevronDown className="w-3.5 h-3.5 text-neutral-400" />
+                      ) : (
+                        <ChevronRight className="w-3.5 h-3.5 text-neutral-400" />
+                      )}
+                    </div>
+                  </button>
+
+                  {globalContentOpen && (
+                    <div className="pl-5 pr-1 pt-1 pb-2 space-y-1">
+                      <Link
+                        href="/admin/global/clients"
+                        className={`flex items-center justify-between px-3 py-1.5 rounded-none text-[11px] font-mono transition-all ${
+                          pathname.startsWith("/admin/global/clients")
+                            ? isLight
+                              ? "bg-neutral-200 text-black font-bold"
+                              : "bg-neutral-800 text-white font-bold"
+                            : isLight
+                            ? "text-neutral-500 hover:text-black hover:bg-neutral-100"
+                            : "text-neutral-400 hover:text-neutral-200 hover:bg-neutral-900/50"
+                        }`}
+                      >
+                        <span className="flex items-center gap-2">
+                          <Users
+                            className="w-3.5 h-3.5 shrink-0"
+                            style={pathname.startsWith("/admin/global/clients") ? { color: accentColor } : {}}
+                          />
+                          Clients
+                        </span>
+                        <span className="text-[9px] text-neutral-500 font-mono">CRM</span>
+                      </Link>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <Link
+                  href="/admin/global/clients"
+                  title="Global Content — Clients"
+                  className="flex items-center justify-center px-2 py-3 rounded-none text-xs font-medium text-neutral-400 hover:text-white hover:bg-neutral-900/60"
+                >
+                  <Users className="w-4 h-4" />
+                </Link>
+              )}
+            </div>
           )}
 
           {/* 3. PAGES DROPDOWN (Matches Exact Website Navigation Structure) */}

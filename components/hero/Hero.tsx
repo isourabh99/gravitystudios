@@ -1,21 +1,31 @@
 "use client";
 
-import React, { useRef, useEffect, useState } from "react";
+import React from "react";
 import dynamic from "next/dynamic";
 import { motion, useScroll, useTransform } from "framer-motion";
 import CopyrightBar from "@/components/ui/CopyrightBar";
-import ScrambleText from "@/components/ui/ScrambleText";
+import CtaButton from "@/components/ui/CtaButton";
+import { useUniversalLoader } from "@/components/loader/UniversalLoaderWrapper";
 
 const Robot3DCanvas = dynamic(() => import("@/components/hero/Robot3DCanvas"), {
   ssr: false,
 });
 
-const HERO_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789#@$%&*+=/<>[]";
-
-export default function Hero({ headline = "" }: { headline?: string }) {
+export default function Hero({
+  badge = "",
+  headline = "",
+  subheadline = "",
+  ctaText = "",
+  ctaLink = "/projects",
+}: {
+  badge?: string;
+  headline?: string;
+  subheadline?: string;
+  ctaText?: string;
+  ctaLink?: string;
+}) {
   const { scrollY } = useScroll();
-  const [scrambleTrigger, setScrambleTrigger] = useState(false);
-  const triggeredRef = useRef(false);
+  const { isLoading } = useUniversalLoader();
 
   // Text translation & fade out on scroll
   const titleY = useTransform(scrollY, [0, 250], [0, -60]);
@@ -26,23 +36,13 @@ export default function Hero({ headline = "" }: { headline?: string }) {
   const metaY = useTransform(scrollY, [0, 80], [0, 15]);
   const pointerEvents = useTransform(scrollY, (y) => (y > 60 ? "none" : "auto"));
 
-  // Trigger scramble animation once as soon as user starts scrolling down
-  // Animation plays to 100% completion on its own without getting stuck
-  useEffect(() => {
-    const unsubscribe = scrollY.on("change", (y) => {
-      if (y > 6 && !triggeredRef.current) {
-        triggeredRef.current = true;
-        setScrambleTrigger(true);
-      }
-    });
-
-    return () => {
-      unsubscribe();
-    };
-  }, [scrollY]);
+  const ctaVisible = !isLoading;
 
   return (
-    <section data-theme="dark" className="relative w-full h-[100dvh] sm:min-h-[700px] bg-black text-neutral-100 flex flex-col justify-between px-6 sm:px-12 pt-20 sm:pt-28 pb-5 sm:pb-8 select-none overflow-hidden">
+    <section
+      data-theme="dark"
+      className="relative w-full h-[100dvh] sm:min-h-[700px] bg-black text-neutral-100 flex flex-col justify-between px-6 sm:px-12 pt-20 sm:pt-28 pb-5 sm:pb-8 select-none overflow-hidden"
+    >
       {/* Light Ambient Red Atmosphere behind Robot (GPU composited) */}
       <div className="absolute right-0 top-1/4 bottom-0 w-full sm:w-[65%] pointer-events-none z-0 overflow-hidden opacity-80 transform-gpu">
         <div className="absolute -right-20 top-10 w-[600px] h-[600px] rounded-full bg-red-700/15 blur-[120px] transform-gpu" />
@@ -54,20 +54,52 @@ export default function Hero({ headline = "" }: { headline?: string }) {
 
       {/* Main Content Overlay Container */}
       <div className="max-w-8xl mx-auto w-full flex-1 flex flex-col justify-between relative z-20 pointer-events-none">
-        {/* Hero Title Typography & CTAs */}
-        <div className="flex-1 flex flex-col items-start justify-start sm:justify-center max-w-2xl lg:max-w-3xl pt-6 sm:pt-0 sm:my-auto pointer-events-auto">
-          <motion.h1
+        {/* Hero Sequence: Bottom-aligned on mobile with breathing room above CopyrightBar, centered on desktop */}
+        <div className="flex-1 flex flex-col items-start justify-end sm:justify-center max-w-2xl lg:max-w-3xl pb-14 sm:pb-0 sm:my-auto pointer-events-auto">
+          <motion.div
             style={{ y: titleY, opacity: titleOpacity }}
-            className="font-mg12-regular text-xl sm:text-3xl lg:text-4xl xl:text-5xl font-normal tracking-tight text-white leading-[1.25]"
+            className="space-y-4"
           >
-            <ScrambleText
-              text={headline}
-              trigger={scrambleTrigger}
-              interactive={false}
-              speed={1.25}
-              chars={HERO_CHARS}
-            />
-          </motion.h1>
+            {/* 1. Primary Text */}
+            {badge && (
+              <p className="text-xs sm:text-sm font-mono uppercase tracking-[0.2em] text-neutral-400">
+                {badge}
+              </p>
+            )}
+
+            {/* 2. Secondary Text (Hero Headline) */}
+            <h1 className="font-mg12-regular text-xl sm:text-3xl lg:text-4xl xl:text-5xl font-normal tracking-tight text-white leading-[1.2]">
+              {headline}
+            </h1>
+
+            {/* 3. Narrative */}
+            {subheadline && (
+              <p className="text-xs sm:text-sm lg:text-base text-neutral-400 max-w-xl leading-relaxed">
+                {subheadline}
+              </p>
+            )}
+
+            {/* 4. Global Studio CtaButton (matches Start a project ↗ style) */}
+            {ctaText && (
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={ctaVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
+                transition={{ duration: 0.35, ease: "easeOut" }}
+                className="pt-2"
+              >
+                <CtaButton
+                  href={ctaLink || "/projects"}
+                  variant="outline"
+                  shape="square"
+                  size="sm"
+                  className="!px-5 !py-2.5 !text-[11px] !font-mono !tracking-wider border !border-neutral-700 !bg-neutral-900/90 !text-white hover:!border-[#ED3327]"
+                >
+                  <span>{ctaText}</span>
+                  <span className="text-[#ED3327] font-bold">↗</span>
+                </CtaButton>
+              </motion.div>
+            )}
+          </motion.div>
         </div>
 
         {/* Bottom Copyright & UTC Bar */}
