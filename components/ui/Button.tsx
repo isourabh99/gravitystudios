@@ -12,6 +12,7 @@ export interface ButtonProps {
     | "ghost"
     | "white"
     | "white-green"
+    | "dark"
     | "success"
     | "danger"
     | "info"
@@ -73,6 +74,10 @@ export default function Button({
     hoverTextColor = "group-hover:text-black";
   } else if (variant === "white") {
     containerColors = "bg-white text-black border border-white hover:border-[#ED3327]";
+    shutterFillColor = "bg-[#ED3327]";
+    hoverTextColor = "group-hover:text-white";
+  } else if (variant === "dark") {
+    containerColors = "bg-[#0D0D10] text-white border border-neutral-700 hover:border-[#ED3327]";
     shutterFillColor = "bg-[#ED3327]";
     hoverTextColor = "group-hover:text-white";
   } else if (variant === "white-green") {

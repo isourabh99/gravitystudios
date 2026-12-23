@@ -1,4 +1,5 @@
 import { connectToDatabase } from "@/lib/db/mongodb";
+import { cachedQuery, invalidateCachePrefix } from "@/lib/cms/ttlCache";
 import {
   AdminPermissionKey,
   AdminRole,
@@ -38,7 +39,6 @@ let memoryRolesCache: AdminRole[] = [...DEFAULT_ROLES];
 
 interface StoredAdminUser extends AdminUser {
   passwordHash?: string;
-  passcodePlain?: string;
 }
 
 const DEFAULT_PASS = process.env.ADMIN_PASSWORD || "gravity2026!";
@@ -56,13 +56,12 @@ let memoryUsersCache: StoredAdminUser[] = [
     isBlocked: false,
     adminTheme: "dark",
     passwordHash: hashPasscode(DEFAULT_PASS),
-    passcodePlain: DEFAULT_PASS,
     createdAt: "2026-01-01T00:00:00.000Z",
   },
 ];
 
 function sanitizeUser(u: StoredAdminUser): AdminUser {
-  const { passwordHash, passcodePlain, ...rest } = u;
+  const { passwordHash, ...rest } = u;
   return rest;
 }
 
@@ -70,43 +69,45 @@ function sanitizeUser(u: StoredAdminUser): AdminUser {
    ROLES CRUD (`admin_roles`)
    ========================================================================= */
 export async function getAdminRoles(): Promise<AdminRole[]> {
-  try {
-    const { db, isConnected } = await connectToDatabase();
-    if (isConnected && db) {
-      const docs = await db.collection("admin_roles").find({}).toArray();
-      if (docs.length > 0) {
-        memoryRolesCache = docs.map((d: any) => {
-          const { _id, ...rest } = d;
-          return rest as AdminRole;
-        });
-        // Ensure Super Admin role always includes any newly added permissions
-        const allKeys = ALL_PERMISSIONS.map((p) => p.key);
-        const superRoleIdx = memoryRolesCache.findIndex((r) => r.id === "role-super-admin");
-        if (superRoleIdx !== -1) {
-          const currentPerms = memoryRolesCache[superRoleIdx].permissions || [];
-          if (allKeys.some((k) => !currentPerms.includes(k))) {
-            const updatedSuper: AdminRole = {
-              ...memoryRolesCache[superRoleIdx],
-              permissions: allKeys,
-              updatedAt: new Date().toISOString(),
-            };
-            memoryRolesCache[superRoleIdx] = updatedSuper;
-            await db
-              .collection("admin_roles")
-              .updateOne({ id: "role-super-admin" }, { $set: updatedSuper });
+  return cachedQuery("rbac:roles", 30_000, async () => {
+    try {
+      const { db, isConnected } = await connectToDatabase();
+      if (isConnected && db) {
+        const docs = await db.collection("admin_roles").find({}).toArray();
+        if (docs.length > 0) {
+          memoryRolesCache = docs.map((d: any) => {
+            const { _id, ...rest } = d;
+            return rest as AdminRole;
+          });
+          // Ensure Super Admin role always includes any newly added permissions
+          const allKeys = ALL_PERMISSIONS.map((p) => p.key);
+          const superRoleIdx = memoryRolesCache.findIndex((r) => r.id === "role-super-admin");
+          if (superRoleIdx !== -1) {
+            const currentPerms = memoryRolesCache[superRoleIdx].permissions || [];
+            if (allKeys.some((k) => !currentPerms.includes(k))) {
+              const updatedSuper: AdminRole = {
+                ...memoryRolesCache[superRoleIdx],
+                permissions: allKeys,
+                updatedAt: new Date().toISOString(),
+              };
+              memoryRolesCache[superRoleIdx] = updatedSuper;
+              await db
+                .collection("admin_roles")
+                .updateOne({ id: "role-super-admin" }, { $set: updatedSuper });
+            }
           }
+        } else {
+          // Seed default roles once if collection is empty
+          await db.collection("admin_roles").insertMany(DEFAULT_ROLES.map((r) => ({ ...r })));
+          memoryRolesCache = [...DEFAULT_ROLES];
         }
-      } else {
-        // Seed default roles once if collection is empty
-        await db.collection("admin_roles").insertMany(DEFAULT_ROLES.map((r) => ({ ...r })));
-        memoryRolesCache = [...DEFAULT_ROLES];
+        return memoryRolesCache;
       }
-      return memoryRolesCache;
+    } catch {
+      // Silent fallback
     }
-  } catch {
-    // Silent fallback
-  }
-  return memoryRolesCache;
+    return memoryRolesCache;
+  });
 }
 
 export async function saveAdminRole(
@@ -149,6 +150,7 @@ export async function saveAdminRole(
     // Silent fallback
   }
 
+  invalidateCachePrefix("rbac:");
   return saved;
 }
 
@@ -171,6 +173,7 @@ export async function deleteAdminRole(
   } catch {
     // Silent fallback
   }
+  invalidateCachePrefix("rbac:");
   return { success: true };
 }
 
@@ -178,6 +181,10 @@ export async function deleteAdminRole(
    USERS CRUD (`admin_users`)
    ========================================================================= */
 async function loadStoredUsers(): Promise<StoredAdminUser[]> {
+  return cachedQuery("rbac:users", 30_000, loadStoredUsersUncached);
+}
+
+async function loadStoredUsersUncached(): Promise<StoredAdminUser[]> {
   try {
     const { db, isConnected } = await connectToDatabase();
     if (isConnected && db) {
@@ -204,7 +211,6 @@ async function loadStoredUsers(): Promise<StoredAdminUser[]> {
               bio: profileDoc.bio ?? superUser.bio,
               adminTheme: profileDoc.adminTheme || superUser.adminTheme,
               passwordHash: profileDoc.passwordHash || superUser.passwordHash,
-              passcodePlain: profileDoc.passcodePlain || superUser.passcodePlain,
               updatedAt: profileDoc.updatedAt,
             };
             memoryUsersCache[superIdx] = synced;
@@ -242,8 +248,6 @@ async function loadStoredUsers(): Promise<StoredAdminUser[]> {
           adminTheme: (profileDoc as any)?.adminTheme || "dark",
           passwordHash:
             (profileDoc as any)?.passwordHash || hashPasscode(DEFAULT_PASS),
-          passcodePlain:
-            (profileDoc as any)?.passcodePlain || DEFAULT_PASS,
         };
         await db.collection("admin_users").insertOne({ ...primary });
         memoryUsersCache = [primary];
@@ -285,7 +289,7 @@ export async function getAdminUserWithRole(
 
 export async function getAdminUserProfileData(
   usernameOrId: string
-): Promise<{ user: AdminUser; role: AdminRole; passcodePlain: string } | null> {
+): Promise<{ user: AdminUser; role: AdminRole } | null> {
   const [users, roles] = await Promise.all([loadStoredUsers(), getAdminRoles()]);
   const needle = usernameOrId.trim().toLowerCase();
   const found = users.find(
@@ -299,7 +303,6 @@ export async function getAdminUserProfileData(
   return {
     user: sanitizeUser({ ...found, roleName: role.name }),
     role,
-    passcodePlain: found.passcodePlain || "",
   };
 }
 
@@ -348,7 +351,6 @@ export async function createAdminUser(input: {
     isBlocked: false,
     adminTheme: "dark",
     passwordHash: hashPasscode(input.password),
-    passcodePlain: input.password,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   };
@@ -363,6 +365,7 @@ export async function createAdminUser(input: {
     // Silent fallback
   }
 
+  invalidateCachePrefix("rbac:");
   return { success: true, data: sanitizeUser(newUser) };
 }
 
@@ -415,9 +418,6 @@ export async function updateAdminUserRecord(
     passwordHash: updates.password
       ? hashPasscode(updates.password)
       : existing.passwordHash,
-    passcodePlain: updates.password
-      ? updates.password
-      : existing.passcodePlain,
     updatedAt: new Date().toISOString(),
   };
 
@@ -434,6 +434,7 @@ export async function updateAdminUserRecord(
     // Silent fallback
   }
 
+  invalidateCachePrefix("rbac:");
   return { success: true, data: sanitizeUser(updated) };
 }
 
@@ -454,6 +455,7 @@ export async function deleteAdminUserRecord(
   } catch {
     // Silent fallback
   }
+  invalidateCachePrefix("rbac:");
   return { success: true };
 }
 
@@ -665,7 +667,6 @@ export async function verifyOtpAndResetPassword(
           {
             $set: {
               passwordHash: hashPasscode(newPassword),
-              passcodePlain: newPassword,
               updatedAt: new Date().toISOString(),
             },
           },

@@ -36,30 +36,40 @@ const EMPTY_FOOTER: FooterSettings = {
   copyrightText: "",
 };
 
+export interface FooterProjectLink {
+  name: string;
+  href: string;
+}
+
 interface CMSContextValue {
   navbar: NavbarThemeItem;
   footer: FooterSettings;
+  footerProjects: FooterProjectLink[];
 }
 
 const CMSContext = createContext<CMSContextValue>({
   navbar: EMPTY_NAVBAR,
   footer: EMPTY_FOOTER,
+  footerProjects: [],
 });
 
 export function CMSProvider({
   children,
   navbar,
   footer,
+  footerProjects,
 }: {
   children: React.ReactNode;
   navbar?: NavbarThemeItem;
   footer?: FooterSettings;
+  footerProjects?: FooterProjectLink[];
 }) {
   return (
     <CMSContext.Provider
       value={{
         navbar: navbar || EMPTY_NAVBAR,
         footer: footer || EMPTY_FOOTER,
+        footerProjects: footerProjects || [],
       }}
     >
       {children}

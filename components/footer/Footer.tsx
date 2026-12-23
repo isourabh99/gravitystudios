@@ -10,11 +10,17 @@ import { useCMS } from "@/components/providers/CMSProvider";
 
 export default function Footer() {
   const lenis = useSmoothScroll();
-  const { footer, navbar } = useCMS();
-  const [latestProjects, setLatestProjects] = useState<{ name: string; href: string }[]>([]);
+  const { footer, navbar, footerProjects } = useCMS();
+  const [latestProjects, setLatestProjects] = useState<{ name: string; href: string }[]>(
+    footerProjects
+  );
 
   useEffect(() => {
-    fetch("/api/cms/projects")
+    if (footerProjects.length > 0) {
+      setLatestProjects(footerProjects);
+      return;
+    }
+    fetch("/api/cms/projects?summary=1")
       .then((res) => res.json())
       .then((data) => {
         if (data?.success && Array.isArray(data.projects)) {
@@ -27,7 +33,7 @@ export default function Footer() {
         }
       })
       .catch(() => {});
-  }, []);
+  }, [footerProjects]);
 
   const navLinks = (navbar?.columns || []).flatMap((col) =>
     col.visible !== false ? col.links || [] : []

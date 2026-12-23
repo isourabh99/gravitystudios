@@ -31,6 +31,7 @@ export default async function AdminLayout({
 
   let isAuthenticated = hasValidCookie;
   let permissions: AdminPermissionKey[] = ALL_PERMISSIONS.map((p) => p.key);
+  let userTheme: "dark" | "light" | undefined;
   let currentUser: {
     username: string;
     fullName: string;
@@ -51,6 +52,7 @@ export default async function AdminLayout({
         isAuthenticated = false;
       } else {
         permissions = resolved.role.permissions;
+        userTheme = resolved.user.adminTheme;
         currentUser = {
           username: resolved.user.username,
           fullName: resolved.user.fullName,
@@ -62,10 +64,11 @@ export default async function AdminLayout({
   }
 
   const cookieTheme = cookieStore.get("gravity_admin_theme")?.value;
-  const resolvedTheme: "dark" | "light" =
-    cookieTheme === "light" || cookieTheme === "dark"
-      ? cookieTheme
-      : profile.adminTheme || "dark";
+  const resolvedTheme: "dark" | "light" = userTheme
+    ? userTheme
+    : cookieTheme === "light" || cookieTheme === "dark"
+    ? cookieTheme
+    : profile.adminTheme || "dark";
 
   return (
     <AdminShellClient

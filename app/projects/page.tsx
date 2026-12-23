@@ -4,6 +4,8 @@ import ProjectsIndex from "@/components/projects/ProjectsIndex";
 import Footer from "@/components/footer/Footer";
 import { getProjects } from "@/lib/cms/store";
 
+export const revalidate = 3600;
+
 export const metadata = {
   title: "Projects | Gravity Studios — Benchmark of Digital Innovation",
   description:

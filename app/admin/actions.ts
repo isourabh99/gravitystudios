@@ -129,7 +129,15 @@ export async function updateAdminThemeAction(
       path: "/",
       maxAge: 60 * 60 * 24 * 365,
     });
-    const updated = await saveAdminProfile({ adminTheme });
+    const session = await getSessionPayload();
+    if (session?.userId) {
+      await updateAdminUserRecord(session.userId, { adminTheme });
+    }
+    const updated =
+      !session?.userId || session.userId === "user-super-admin"
+        ? await saveAdminProfile({ adminTheme })
+        : await saveAdminProfile({});
+    revalidatePath("/admin", "layout");
     return { success: true, data: updated };
   } catch (err) {
     return { success: false, error: (err as Error).message };
@@ -208,6 +216,28 @@ export async function saveProjectAction(
   try {
     const saved = await saveProject(projectData);
 
+    let linkedClient: ClientRecord | undefined;
+    if (saved.clientId) {
+      const allClients = await getClients().catch(() => []);
+      linkedClient = allClients.find((c) => c.id === saved.clientId);
+      // If testimonial photo was updated on the project form, sync it back to Client Profile so both stay identical
+      if (
+        linkedClient &&
+        testimonial?.enabled &&
+        testimonial.image &&
+        testimonial.image !== "/favicon.svg" &&
+        testimonial.image !== linkedClient.avatarUrl
+      ) {
+        linkedClient = await saveClient({
+          ...linkedClient,
+          avatarUrl: testimonial.image,
+          name: testimonial.name?.trim() || linkedClient.name,
+          role: testimonial.role?.trim() || linkedClient.role,
+          linkedIn: testimonial.linkedIn?.trim() || linkedClient.linkedIn,
+        });
+      }
+    }
+
     if (testimonial?.enabled && (testimonial.quote?.trim() || testimonial.name?.trim())) {
       const pages = await getPagesConfig();
       const home = pages.home;
@@ -220,11 +250,16 @@ export async function saveProjectAction(
           const nextEntry = {
             id: prev?.id || `client-${saved.slug}-${Date.now()}`,
             clientId: saved.clientId || prev?.clientId || "",
-            name: testimonial.name?.trim() || saved.client || prev?.name || "Client",
-            role: testimonial.role?.trim() || prev?.role || "Founder & CEO",
-            company: saved.client || prev?.company || "",
-            linkedIn: testimonial.linkedIn?.trim() || prev?.linkedIn || "",
-            image: testimonial.image || prev?.image || saved.images?.[0]?.src || "/favicon.svg",
+            name: testimonial.name?.trim() || linkedClient?.name || saved.client || prev?.name || "Client",
+            role: testimonial.role?.trim() || linkedClient?.role || prev?.role || "Founder & CEO",
+            company: linkedClient?.company || saved.client || prev?.company || "",
+            linkedIn: testimonial.linkedIn?.trim() || linkedClient?.linkedIn || prev?.linkedIn || "",
+            image:
+              testimonial.image ||
+              linkedClient?.avatarUrl ||
+              prev?.image ||
+              saved.images?.[0]?.src ||
+              "/favicon.svg",
             quote: testimonial.quote?.trim() || prev?.quote || "",
             projectSlug: saved.slug,
             showOnHome: testimonial.showOnHome !== false,
@@ -243,6 +278,10 @@ export async function saveProjectAction(
         });
         revalidatePath("/admin/pages/home");
       }
+    }
+
+    if (saved.clientId) {
+      revalidatePath(`/admin/global/clients/${saved.clientId}`);
     }
 
     revalidatePath("/", "layout");
@@ -278,6 +317,51 @@ export async function saveClientAction(
 ): Promise<ActionResponse<ClientRecord>> {
   try {
     const saved = await saveClient(input);
+
+    // Sync client profile (avatarUrl, name, role, company, linkedIn) to all linked testimonials
+    try {
+      const pages = await getPagesConfig();
+      const home = pages.home;
+      if (home && Array.isArray(home.sections)) {
+        let changed = false;
+        const nextSections = home.sections.map((sec) => {
+          if (sec.id !== "clients" || !Array.isArray(sec.clients)) return sec;
+          const updatedClients = sec.clients.map((c: any) => {
+            const matchesById = c.clientId && c.clientId === saved.id;
+            const matchesByName =
+              !c.clientId &&
+              c.name &&
+              c.name.trim().toLowerCase() === saved.name.trim().toLowerCase();
+            if (!matchesById && !matchesByName) return c;
+            changed = true;
+            return {
+              ...c,
+              clientId: saved.id,
+              name: saved.name || c.name,
+              role: saved.role || c.role,
+              company: saved.company || c.company,
+              linkedIn: saved.linkedIn ?? c.linkedIn,
+              image: saved.avatarUrl || c.image,
+            };
+          });
+          return { ...sec, clients: updatedClients };
+        });
+        if (changed) {
+          await saveCMSStore({
+            pages: {
+              ...pages,
+              home: { ...home, sections: nextSections },
+            },
+          });
+        }
+      }
+    } catch {
+      // Non-fatal sync
+    }
+
+    revalidatePath("/", "layout");
+    revalidatePath("/projects");
+    revalidatePath("/admin/pages/home");
     revalidatePath("/admin/global/clients");
     revalidatePath(`/admin/global/clients/${saved.id}`);
     revalidatePath("/admin/projects");

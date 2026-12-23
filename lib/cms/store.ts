@@ -1,4 +1,5 @@
 import { connectToDatabase, CMS_COLLECTIONS } from "@/lib/db/mongodb";
+import { cachedQuery, invalidateCachePrefix, invalidateAllCache } from "./ttlCache";
 import {
   CMSFullStore,
   PageMetaConfig,
@@ -490,20 +491,22 @@ export async function saveFooterSettings(footer: Partial<FooterSettings>): Promi
    5. PAGES COLLECTION (`pages`)
    ========================================================================= */
 export async function getPagesConfig(): Promise<Record<string, PageContentConfig>> {
-  const pagesMap: Record<string, PageContentConfig> = {};
-  try {
-    const { db, isConnected } = await connectToDatabase();
-    if (isConnected && db) {
-      const docs = await db.collection("pages").find({}).toArray();
-      for (const doc of docs as any[]) {
-        const { _id, ...rest } = doc;
-        if (rest.slug) pagesMap[rest.slug] = rest as PageContentConfig;
+  return cachedQuery("cms:pages:all", 30_000, async () => {
+    const pagesMap: Record<string, PageContentConfig> = {};
+    try {
+      const { db, isConnected } = await connectToDatabase();
+      if (isConnected && db) {
+        const docs = await db.collection("pages").find({}).toArray();
+        for (const doc of docs as any[]) {
+          const { _id, ...rest } = doc;
+          if (rest.slug) pagesMap[rest.slug] = rest as PageContentConfig;
+        }
       }
+    } catch {
+      // Silent fallback
     }
-  } catch {
-    // Silent fallback
-  }
-  return pagesMap;
+    return pagesMap;
+  });
 }
 
 export async function savePagesConfig(
@@ -527,15 +530,33 @@ export async function savePagesConfig(
     // Silent fallback
   }
   memoryStoreCache.pages = { ...memoryStoreCache.pages, ...pages };
+  invalidateCachePrefix("cms:pages:");
   return getPagesConfig();
+}
+
+export async function getPageBySlug(slug: string): Promise<PageContentConfig | null> {
+  return cachedQuery(`cms:pages:slug:${slug}`, 30_000, async () => {
+    try {
+      const { db, isConnected } = await connectToDatabase();
+      if (isConnected && db) {
+        const doc = await db.collection("pages").findOne({ slug });
+        if (doc) {
+          const { _id, ...rest } = doc as any;
+          return rest as PageContentConfig;
+        }
+      }
+    } catch {
+      // Silent fallback
+    }
+    return memoryStoreCache.pages?.[slug] || null;
+  });
 }
 
 export async function getPageSection(
   pageSlug: string,
   sectionId: string
 ): Promise<PageContentSection | null> {
-  const pages = await getPagesConfig();
-  const page = pages[pageSlug];
+  const page = await getPageBySlug(pageSlug);
   if (!page) return null;
   return page.sections.find((s) => s.id === sectionId) || null;
 }
@@ -580,24 +601,104 @@ export async function savePageSection(
 /* =========================================================================
    6. PROJECTS COLLECTION (`projects`)
    ========================================================================= */
-export async function getProjects(): Promise<ProjectItem[]> {
-  try {
-    const { db, isConnected } = await connectToDatabase();
-    if (isConnected && db) {
-      const docs = await db.collection("projects").find({}).sort({ orderIndex: 1 }).toArray();
-      const seen = new Map<string, ProjectItem>();
-      for (const doc of docs as any[]) {
-        const { _id, ...rest } = doc;
-        if (rest.slug && !seen.has(rest.slug)) {
-          seen.set(rest.slug, rest as ProjectItem);
+export async function getProjectsSummary(): Promise<
+  Array<
+    Pick<
+      ProjectItem,
+      | "id"
+      | "number"
+      | "slug"
+      | "title"
+      | "client"
+      | "clientId"
+      | "category"
+      | "industry"
+      | "location"
+      | "year"
+      | "liveUrl"
+      | "published"
+      | "orderIndex"
+    >
+  >
+> {
+  return cachedQuery("cms:projects:summary", 30_000, async () => {
+    try {
+      const { db, isConnected } = await connectToDatabase();
+      if (isConnected && db) {
+        const docs = await db
+          .collection("projects")
+          .find(
+            {},
+            {
+              projection: {
+                _id: 0,
+                id: 1,
+                number: 1,
+                slug: 1,
+                title: 1,
+                client: 1,
+                clientId: 1,
+                category: 1,
+                industry: 1,
+                location: 1,
+                year: 1,
+                liveUrl: 1,
+                published: 1,
+                orderIndex: 1,
+              },
+            }
+          )
+          .sort({ orderIndex: 1 })
+          .toArray();
+        const seen = new Map<string, any>();
+        for (const doc of docs as any[]) {
+          if (doc.slug && !seen.has(doc.slug)) {
+            seen.set(doc.slug, doc);
+          }
         }
+        return Array.from(seen.values());
       }
-      return Array.from(seen.values());
+    } catch {
+      // Silent fallback
     }
-  } catch {
-    // Silent fallback
-  }
-  return memoryStoreCache.projects || [];
+    return (memoryStoreCache.projects || []).map((p) => ({
+      id: p.id,
+      number: p.number,
+      slug: p.slug,
+      title: p.title,
+      client: p.client,
+      clientId: p.clientId,
+      category: p.category,
+      industry: p.industry,
+      location: p.location,
+      year: p.year,
+      liveUrl: p.liveUrl,
+      published: p.published,
+      orderIndex: p.orderIndex,
+    }));
+  });
+}
+
+export async function getProjects(): Promise<ProjectItem[]> {
+  return cachedQuery("cms:projects:all", 30_000, async () => {
+    try {
+      const { db, isConnected } = await connectToDatabase();
+      if (isConnected && db) {
+        const docs = await db.collection("projects").find({}).sort({ orderIndex: 1 }).toArray();
+        const seen = new Map<string, ProjectItem>();
+        for (const doc of docs as any[]) {
+          const { _id, ...rest } = doc;
+          if (rest.slug && !seen.has(rest.slug)) {
+            seen.set(rest.slug, rest as ProjectItem);
+          }
+        }
+        return Array.from(seen.values());
+      }
+    } catch {
+      // Silent fallback
+    }
+    return memoryStoreCache.projects || [];
+  });
 }
 
 export async function getProjectBySlug(slug: string): Promise<ProjectItem | undefined> {
@@ -701,6 +802,7 @@ export async function saveProject(
   } else {
     memoryStoreCache.projects.push(projectToSave);
   }
+  invalidateCachePrefix("cms:projects:");
   return projectToSave;
 }
 
@@ -714,6 +816,7 @@ export async function deleteProject(slug: string): Promise<boolean> {
     // Silent fallback
   }
   memoryStoreCache.projects = memoryStoreCache.projects.filter((p) => p.slug !== slug);
+  invalidateCachePrefix("cms:projects:");
   return true;
 }
 
@@ -753,6 +856,7 @@ export async function reorderProjects(orderedSlugs: string[]): Promise<ProjectIt
   }
 
   memoryStoreCache.projects = reordered;
+  invalidateCachePrefix("cms:projects:");
   return reordered;
 }
 
@@ -762,19 +866,52 @@ export async function reorderProjects(orderedSlugs: string[]): Promise<ProjectIt
 let memoryClientsCache: ClientRecord[] = [];
 
 export async function getClients(): Promise<ClientRecord[]> {
-  try {
-    const { db, isConnected } = await connectToDatabase();
-    if (isConnected && db) {
-      const docs = await db.collection("clients").find({}).sort({ createdAt: -1 }).toArray();
-      return docs.map((doc: any) => {
-        const { _id, ...rest } = doc;
-        return rest as ClientRecord;
-      });
+  return cachedQuery("cms:clients:all", 30_000, async () => {
+    try {
+      const { db, isConnected } = await connectToDatabase();
+      if (isConnected && db) {
+        const docs = await db.collection("clients").find({}).sort({ createdAt: -1 }).toArray();
+        return docs.map((doc: any) => {
+          const { _id, ...rest } = doc;
+          return rest as ClientRecord;
+        });
+      }
+    } catch {
+      // Silent fallback
     }
-  } catch {
-    // Silent fallback
+    return memoryClientsCache;
+  });
+}
+
+/**
+ * Merge live ClientRecord fields (avatarUrl, name, role, company, linkedIn)
+ * into homepage/case-study testimonials so client profile is always the single source of truth.
+ */
+export function enrichTestimonialsWithClients<T extends Record<string, any>>(
+  testimonials: T[],
+  clientsList: ClientRecord[]
+): T[] {
+  if (!Array.isArray(testimonials) || !Array.isArray(clientsList) || clientsList.length === 0) {
+    return Array.isArray(testimonials) ? testimonials : [];
   }
-  return memoryClientsCache;
+  return testimonials.map((item) => {
+    const matched =
+      (item.clientId && clientsList.find((c) => c.id === item.clientId)) ||
+      (item.name &&
+        clientsList.find(
+          (c) => c.name.trim().toLowerCase() === String(item.name).trim().toLowerCase()
+        ));
+    if (!matched) return item;
+    return {
+      ...item,
+      clientId: matched.id,
+      name: matched.name || item.name,
+      role: matched.role || item.role,
+      company: matched.company || item.company,
+      linkedIn: matched.linkedIn ?? item.linkedIn,
+      image: matched.avatarUrl || item.image,
+    };
+  });
 }
 
 export async function getClientById(id: string): Promise<ClientRecord | undefined> {
@@ -829,6 +966,7 @@ export async function saveClient(
   if (idx >= 0) memoryClientsCache[idx] = record;
   else memoryClientsCache = [record, ...memoryClientsCache];
 
+  invalidateCachePrefix("cms:clients:");
   return record;
 }
 
@@ -842,6 +980,7 @@ export async function deleteClient(id: string): Promise<boolean> {
     // Silent fallback
   }
   memoryClientsCache = memoryClientsCache.filter((c) => c.id !== id);
+  invalidateCachePrefix("cms:clients:");
   return true;
 }
 
@@ -849,23 +988,25 @@ export async function deleteClient(id: string): Promise<boolean> {
    7. BLOGS COLLECTION (`blogs`)
    ========================================================================= */
 export async function getBlogPosts(): Promise<BlogPostItem[]> {
-  try {
-    const { db, isConnected } = await connectToDatabase();
-    if (isConnected && db) {
-      const docs = await db.collection("blogs").find({}).sort({ orderIndex: 1 }).toArray();
-      const seen = new Map<string, BlogPostItem>();
-      for (const doc of docs as any[]) {
-        const { _id, ...rest } = doc;
-        if (rest.slug && !seen.has(rest.slug)) {
-          seen.set(rest.slug, rest as BlogPostItem);
+  return cachedQuery("cms:blogs:all", 30_000, async () => {
+    try {
+      const { db, isConnected } = await connectToDatabase();
+      if (isConnected && db) {
+        const docs = await db.collection("blogs").find({}).sort({ orderIndex: 1 }).toArray();
+        const seen = new Map<string, BlogPostItem>();
+        for (const doc of docs as any[]) {
+          const { _id, ...rest } = doc;
+          if (rest.slug && !seen.has(rest.slug)) {
+            seen.set(rest.slug, rest as BlogPostItem);
+          }
         }
+        return Array.from(seen.values());
       }
-      return Array.from(seen.values());
+    } catch {
+      // Silent fallback
     }
-  } catch {
-    // Silent fallback
-  }
-  return memoryStoreCache.blogs || [];
+    return memoryStoreCache.blogs || [];
+  });
 }
 
 export async function getBlogPostBySlug(slug: string): Promise<BlogPostItem | null> {
@@ -930,6 +1071,7 @@ export async function saveBlogPost(
   } else {
     memoryStoreCache.blogs.push(postToSave);
   }
+  invalidateCachePrefix("cms:blogs:");
   return postToSave;
 }
 
@@ -945,6 +1087,7 @@ export async function deleteBlogPost(slug: string): Promise<boolean> {
   if (memoryStoreCache.blogs) {
     memoryStoreCache.blogs = memoryStoreCache.blogs.filter((p) => p.slug !== slug);
   }
+  invalidateCachePrefix("cms:blogs:");
   return true;
 }
 
@@ -984,6 +1127,7 @@ export async function reorderBlogPosts(orderedSlugs: string[]): Promise<BlogPost
   }
 
   memoryStoreCache.blogs = reordered;
+  invalidateCachePrefix("cms:blogs:");
   return reordered;
 }
 
@@ -1033,13 +1177,14 @@ export async function saveSEOSettings(
    9. GEO COLLECTION (`geo`)
    ========================================================================= */
 export async function getGEOSettings(): Promise<GEOSettings> {
-  return readSingleton<GEOSettings>("geo", EMPTY_GEO);
+  return cachedQuery("cms:geo", 30_000, () => readSingleton<GEOSettings>("geo", EMPTY_GEO));
 }
 
 export async function saveGEOSettings(geo: Partial<GEOSettings>): Promise<GEOSettings> {
   const current = await getGEOSettings();
   const updated = { ...current, ...geo };
   memoryStoreCache.geo = updated;
+  invalidateCachePrefix("cms:geo");
   return writeSingleton("geo", updated);
 }
 
@@ -1047,7 +1192,9 @@ export async function saveGEOSettings(geo: Partial<GEOSettings>): Promise<GEOSet
    10. TRACKING COLLECTION (`tracking`)
    ========================================================================= */
 export async function getTrackingSettings(): Promise<TrackingSettings> {
-  return readSingleton<TrackingSettings>("tracking", EMPTY_TRACKING);
+  return cachedQuery("cms:tracking", 30_000, () =>
+    readSingleton<TrackingSettings>("tracking", EMPTY_TRACKING)
+  );
 }
 
 export async function saveTrackingSettings(
@@ -1056,6 +1203,7 @@ export async function saveTrackingSettings(
   const current = await getTrackingSettings();
   const updated = { ...current, ...tracking };
   memoryStoreCache.tracking = updated;
+  invalidateCachePrefix("cms:tracking");
   return writeSingleton("tracking", updated);
 }
 
@@ -1075,38 +1223,26 @@ const EMPTY_ADMIN_PROFILE: AdminProfile = {
 let memoryAdminProfile: AdminProfile = { ...EMPTY_ADMIN_PROFILE };
 
 export async function getAdminProfile(): Promise<AdminProfile> {
-  try {
-    const { db, isConnected } = await connectToDatabase();
-    if (isConnected && db) {
-      const doc = await db.collection("profiles").findOne({ id: SINGLETON_ID });
-      if (doc) {
-        const { _id, id, passwordHash, passcodePlain, ...rest } = doc as any;
-        memoryAdminProfile = { ...EMPTY_ADMIN_PROFILE, ...rest } as AdminProfile;
-        return memoryAdminProfile;
+  return cachedQuery("cms:profile", 30_000, async () => {
+    try {
+      const { db, isConnected } = await connectToDatabase();
+      if (isConnected && db) {
+        const doc = await db.collection("profiles").findOne({ id: SINGLETON_ID });
+        if (doc) {
+          const { _id, id, passwordHash, passcodePlain, ...rest } = doc as any;
+          memoryAdminProfile = { ...EMPTY_ADMIN_PROFILE, ...rest } as AdminProfile;
+          return memoryAdminProfile;
+        }
       }
+    } catch {
+      // Silent fallback
     }
-  } catch {
-    // Silent fallback
-  }
-  return memoryAdminProfile;
+    return memoryAdminProfile;
+  });
 }
 
 export async function getCurrentAdminPasscode(): Promise<string> {
-  try {
-    const { db, isConnected } = await connectToDatabase();
-    if (isConnected && db) {
-      const doc = await db.collection("profiles").findOne({ id: SINGLETON_ID });
-      if (doc && typeof (doc as any).passcodePlain === "string") {
-        return (doc as any).passcodePlain;
-      }
-      if (doc && typeof (doc as any).passwordHash === "string") {
-        return "(Custom passcode set — change below to view)";
-      }
-    }
-  } catch {
-    // Silent fallback
-  }
-  return process.env.ADMIN_PASSWORD || "gravity2026!";
+  return "";
 }
 
 export async function saveAdminProfile(
@@ -1133,6 +1269,7 @@ export async function saveAdminProfile(
     // Silent fallback
   }
 
+  invalidateCachePrefix("cms:profile");
   return updated;
 }
 
@@ -1163,7 +1300,6 @@ export async function updateAdminPasscode(
         $set: {
           id: SINGLETON_ID,
           passwordHash: hashPasscode(newPassword),
-          passcodePlain: newPassword,
           updatedAt: new Date().toISOString(),
         },
       },
@@ -1660,6 +1796,7 @@ export async function saveCommunicationSettings(
   } catch {
     // Silent fallback
   }
+  invalidateCachePrefix("cms:profile");
   return updated;
 }
 
@@ -1756,6 +1893,7 @@ export async function resetCMSStore(): Promise<CMSFullStore> {
   }
 
   memoryStoreCache = { ...EMPTY_CMS_STORE };
+  invalidateAllCache();
   return memoryStoreCache;
 }
 

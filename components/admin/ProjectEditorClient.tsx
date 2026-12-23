@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useTransition } from "react";
+import React, { useState, useTransition, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -40,6 +40,8 @@ interface ProjectEditorClientProps {
   initialProject?: ProjectItem;
   initialTestimonial?: TestimonialInit | null;
   clientsList?: ClientRecord[];
+  existingCategories?: string[];
+  existingIndustries?: string[];
   defaultClientId?: string;
   nextNumber?: string;
   nextOrderIndex?: number;
@@ -84,6 +86,8 @@ export default function ProjectEditorClient({
   initialProject,
   initialTestimonial,
   clientsList = [],
+  existingCategories = [],
+  existingIndustries = [],
   defaultClientId = "",
   nextNumber = "01",
   nextOrderIndex = 0,
@@ -95,6 +99,29 @@ export default function ProjectEditorClient({
   const [isPending, startTransition] = useTransition();
   const [slugTouched, setSlugTouched] = useState(mode === "edit");
   const [techInput, setTechInput] = useState("");
+  const [customCategories, setCustomCategories] = useState<string[]>(() =>
+    Array.from(new Set([...CATEGORIES, ...existingCategories]))
+  );
+  const [customIndustries, setCustomIndustries] = useState<string[]>(() =>
+    Array.from(new Set([...INDUSTRIES, ...existingIndustries]))
+  );
+  const [isCustomCategory, setIsCustomCategory] = useState(false);
+  const [isCustomIndustry, setIsCustomIndustry] = useState(false);
+
+  useEffect(() => {
+    try {
+      const savedCats = JSON.parse(localStorage.getItem("gravity_custom_categories") || "[]");
+      if (Array.isArray(savedCats) && savedCats.length > 0) {
+        setCustomCategories((prev) => Array.from(new Set([...prev, ...savedCats])));
+      }
+      const savedInds = JSON.parse(localStorage.getItem("gravity_custom_industries") || "[]");
+      if (Array.isArray(savedInds) && savedInds.length > 0) {
+        setCustomIndustries((prev) => Array.from(new Set([...prev, ...savedInds])));
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
 
   const matchedDefaultClient = defaultClientId
     ? clientsList.find((c) => c.id === defaultClientId)
@@ -117,7 +144,7 @@ export default function ProjectEditorClient({
       slug: "",
       title: "",
       clientId: matchedDefaultClient?.id || "",
-      client: matchedDefaultClient ? matchedDefaultClient.company || matchedDefaultClient.name : "",
+      client: matchedDefaultClient ? matchedDefaultClient.name : "",
       category: "",
       industry: "",
       tagline: "",
@@ -208,23 +235,57 @@ export default function ProjectEditorClient({
       return;
     }
 
+    const catVal = (project.category || "").trim();
+    const indVal = (project.industry || "").trim();
+
+    if (catVal) {
+      setCustomCategories((prev) => {
+        const next = Array.from(new Set([...prev, catVal]));
+        try {
+          localStorage.setItem("gravity_custom_categories", JSON.stringify(next));
+        } catch {}
+        return next;
+      });
+    }
+    if (indVal) {
+      setCustomIndustries((prev) => {
+        const next = Array.from(new Set([...prev, indVal]));
+        try {
+          localStorage.setItem("gravity_custom_industries", JSON.stringify(next));
+        } catch {}
+        return next;
+      });
+    }
+
     const payload: ProjectItem = {
       ...project,
       slug: finalSlug,
-      metaString: `${(project.category || "CASE STUDY").toUpperCase()} · ${project.year}`,
+      projectType: catVal || project.projectType || "",
+      metaString: `${(catVal || "CASE STUDY").toUpperCase()}${project.year ? ` · ${project.year}` : ""}`,
     };
 
     startTransition(async () => {
-      const res = await saveProjectAction(
-        payload,
-        testimonialForm.enabled ? testimonialForm : undefined
-      );
-      if (res.success && res.data) {
-        showToast({ type: "success", message: `Case Study "${res.data.title}" saved!` });
-        router.push("/admin/projects");
-        router.refresh();
-      } else {
-        showToast({ type: "error", message: res.error || "Failed to save case study." });
+      try {
+        const res = await saveProjectAction(
+          payload,
+          testimonialForm.enabled ? testimonialForm : undefined
+        );
+        if (res.success && res.data) {
+          showToast({ type: "success", message: `Case Study "${res.data.title}" saved!` });
+          router.push("/admin/projects");
+          router.refresh();
+        } else {
+          showToast({ type: "error", message: res.error || "Failed to save case study." });
+        }
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : "Failed to save case study.";
+        showToast({
+          type: "error",
+          message:
+            msg === "Failed to fetch"
+              ? "Upload too large or server unreachable. Try a smaller file/URL or restart dev server."
+              : msg,
+        });
       }
     });
   };
@@ -330,71 +391,125 @@ export default function ProjectEditorClient({
             isDark={!isLight}
           />
           <CustomSelect
-            label="Select Existing Client"
-            placeholder="+ New Client (Type Below)"
+            label="Client"
+            placeholder="+ New Client"
             options={[
-              "+ New Client (Type Below)",
-              ...clientsList.map((c) =>
-                c.company ? `${c.name} (${c.company})` : c.name
-              ),
+              "+ New Client",
+              ...clientsList.map((c) => c.name),
             ]}
             value={(() => {
               const matched = clientsList.find((c) => c.id === project.clientId);
-              if (!matched) return "+ New Client (Type Below)";
-              return matched.company
-                ? `${matched.name} (${matched.company})`
-                : matched.name;
+              return matched ? matched.name : "+ New Client";
             })()}
             onChange={(val) => {
-              if (val === "+ New Client (Type Below)") {
+              if (val === "+ New Client") {
                 setProject({ ...project, clientId: "", client: "" });
                 return;
               }
-              const matched = clientsList.find(
-                (c) =>
-                  (c.company ? `${c.name} (${c.company})` : c.name) === val
-              );
+              const matched = clientsList.find((c) => c.name === val);
               if (matched) {
                 setProject({
                   ...project,
                   clientId: matched.id,
-                  client: matched.company || matched.name,
+                  client: matched.name,
                 });
                 setTestimonialForm((prev) => ({
                   ...prev,
-                  name: prev.name || matched.name || "",
-                  role: prev.role || matched.role || "",
-                  linkedIn: prev.linkedIn || matched.linkedIn || "",
-                  image: prev.image || matched.avatarUrl || "",
+                  name: matched.name || prev.name || "",
+                  role: matched.role || prev.role || "",
+                  linkedIn: matched.linkedIn ?? prev.linkedIn ?? "",
+                  image: matched.avatarUrl || prev.image || "",
                 }));
               }
             }}
             isDark={!isLight}
           />
-          <CustomInputField
-            label="Client Name"
-            name="client"
-            placeholder="e.g. Pravaah Supply Chain Pvt. Ltd."
-            value={project.client}
-            onChange={(e) => setProject({ ...project, client: e.target.value })}
-            isDark={!isLight}
-          />
-          <CustomSelect
-            label="Category"
-            placeholder="Select Category"
-            options={CATEGORIES}
-            value={CATEGORIES.includes(project.category) ? project.category : ""}
-            onChange={(val) => setProject({ ...project, category: val })}
-            isDark={!isLight}
-          />
-          <CustomSelect
-            label="Industry"
-            placeholder="Select Industry"
-            options={INDUSTRIES}
-            value={INDUSTRIES.includes(project.industry || "") ? (project.industry as string) : ""}
-            onChange={(val) => setProject({ ...project, industry: val })}
-            isDark={!isLight}
-          />
+          {!project.clientId && (
+            <CustomInputField
+              label="Client Name"
+              name="client"
+              placeholder="e.g. Ritik Patel"
+              value={project.client}
+              onChange={(e) => setProject({ ...project, client: e.target.value })}
+              isDark={!isLight}
+            />
+          )}
+          <div className="space-y-2">
+            <CustomSelect
+              label="Category"
+              placeholder="Select Category"
+              options={[...customCategories, "+ Custom Category"]}
+              value={
+                isCustomCategory
+                  ? "+ Custom Category"
+                  : customCategories.includes(project.category)
+                  ? project.category
+                  : project.category
+                  ? "+ Custom Category"
+                  : ""
+              }
+              onChange={(val) => {
+                if (val === "+ Custom Category") {
+                  setIsCustomCategory(true);
+                  setProject({ ...project, category: "", projectType: "" });
+                } else {
+                  setIsCustomCategory(false);
+                  setProject({ ...project, category: val, projectType: val });
+                }
+              }}
+              isDark={!isLight}
+            />
+            {(isCustomCategory ||
+              (project.category && !customCategories.includes(project.category))) && (
+              <CustomInputField
+                label="Custom Category"
+                name="customCategory"
+                placeholder="e.g. Spatial Computing"
+                value={project.category}
+                onChange={(e) =>
+                  setProject({ ...project, category: e.target.value, projectType: e.target.value })
+                }
+                isDark={!isLight}
+              />
+            )}
+          </div>
+          <div className="space-y-2">
+            <CustomSelect
+              label="Industry"
+              placeholder="Select Industry"
+              options={[...customIndustries, "+ Custom Industry"]}
+              value={
+                isCustomIndustry
+                  ? "+ Custom Industry"
+                  : customIndustries.includes(project.industry || "")
+                  ? (project.industry as string)
+                  : project.industry
+                  ? "+ Custom Industry"
+                  : ""
+              }
+              onChange={(val) => {
+                if (val === "+ Custom Industry") {
+                  setIsCustomIndustry(true);
+                  setProject({ ...project, industry: "" });
+                } else {
+                  setIsCustomIndustry(false);
+                  setProject({ ...project, industry: val });
+                }
+              }}
+              isDark={!isLight}
+            />
+            {(isCustomIndustry ||
+              (project.industry && !customIndustries.includes(project.industry))) && (
+              <CustomInputField
+                label="Custom Industry"
+                name="customIndustry"
+                placeholder="e.g. Logistics & Fleet"
+                value={project.industry || ""}
+                onChange={(e) => setProject({ ...project, industry: e.target.value })}
+                isDark={!isLight}
+              />
+            )}
+          </div>
           <CustomInputField
             label="Location"
             name="location"
@@ -409,14 +524,6 @@ export default function ProjectEditorClient({
             placeholder="e.g. 2026"
             value={project.year}
             onChange={(e) => setProject({ ...project, year: e.target.value })}
-            isDark={!isLight}
-          />
-          <CustomInputField
-            label="Project Type"
-            name="projectType"
-            placeholder="WEBGL DIGITAL EXPERIENCE"
-            value={project.projectType}
-            onChange={(e) => setProject({ ...project, projectType: e.target.value })}
             isDark={!isLight}
           />
           <CustomInputField

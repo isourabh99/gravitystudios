@@ -42,7 +42,10 @@ export default function ClientDetailClient({
   const [projects, setProjects] = useState<ProjectItem[]>(initialProjects);
   const [reviews, setReviews] = useState<ClientTestimonialRecord[]>(initialReviews);
 
-  // Add / Edit Review inline form
+  // Active tab for Client Projects vs Reviews
+  const [activeTab, setActiveTab] = useState<"projects" | "reviews">("projects");
+
+  // Edit Review inline form (only opened when editing an existing review)
   const [showReviewForm, setShowReviewForm] = useState(false);
   const [editingReviewId, setEditingReviewId] = useState<string>("");
   const [reviewQuote, setReviewQuote] = useState("");
@@ -290,27 +293,38 @@ export default function ClientDetailClient({
         </div>
       </form>
 
-      {/* 2. Client's Projects Table */}
+      {/* Tabs Switcher: Client Projects vs Project-Wise Reviews */}
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          type="button"
+          size="sm"
+          shape="square"
+          variant={activeTab === "projects" ? "danger" : isLight ? "outline" : "dark"}
+          onClick={() => setActiveTab("projects")}
+        >
+          Projects ({projects.length})
+        </Button>
+        <Button
+          type="button"
+          size="sm"
+          shape="square"
+          variant={activeTab === "reviews" ? "danger" : isLight ? "outline" : "dark"}
+          onClick={() => setActiveTab("reviews")}
+        >
+          Reviews ({reviews.length})
+        </Button>
+      </div>
+
+      {/* TAB 1: Client's Projects Table */}
+      {activeTab === "projects" && (
       <section className={`p-4 sm:p-5 border space-y-3 ${cardCls}`}>
-        <div className="flex items-center justify-between gap-2">
-          <div>
-            <span className="text-xs font-mono uppercase tracking-widest text-[#ED3327] font-bold block">
-              02 // Client Projects ({projects.length})
-            </span>
-            <p className={`text-[11px] font-mono ${textSub}`}>
-              All case studies associated with {client.name}.
-            </p>
-          </div>
-          <Button
-            type="button"
-            size="sm"
-            variant={isLight ? "outline" : "white"}
-            onClick={() => router.push(`/admin/projects/new?clientId=${client.id}`)}
-            className="!px-3 !py-1.5 text-[11px]"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            <span>Add Project</span>
-          </Button>
+        <div>
+          <span className="text-xs font-mono uppercase tracking-widest text-[#ED3327] font-bold block">
+            02 // Client Projects ({projects.length})
+          </span>
+          <p className={`text-[11px] font-mono ${textSub}`}>
+            Projects linked to {client.name}. Create new projects under Global Content → Projects.
+          </p>
         </div>
 
         <div className={`border overflow-x-auto ${borderSep}`}>
@@ -381,35 +395,18 @@ export default function ClientDetailClient({
           </table>
         </div>
       </section>
+      )}
 
-      {/* 3. Project-Wise Reviews */}
+      {/* TAB 2: Project-Wise Reviews */}
+      {activeTab === "reviews" && (
       <section className={`p-4 sm:p-5 border space-y-3 ${cardCls}`}>
-        <div className="flex items-center justify-between gap-2">
-          <div>
-            <span className="text-xs font-mono uppercase tracking-widest text-[#ED3327] font-bold block">
-              03 // Project-Wise Reviews ({reviews.length})
-            </span>
-            <p className={`text-[11px] font-mono ${textSub}`}>
-              Manage reviews per project. Toggle whether each review appears on Homepage + Case Study or Case Study Only.
-            </p>
-          </div>
-          <Button
-            type="button"
-            size="sm"
-            variant={isLight ? "outline" : "white"}
-            disabled={projects.length === 0}
-            onClick={() => {
-              setEditingReviewId("");
-              setReviewQuote("");
-              setReviewProjectSlug(projects[0]?.slug || "");
-              setReviewShowOnHome(true);
-              setShowReviewForm((prev) => !prev);
-            }}
-            className="!px-3 !py-1.5 text-[11px]"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            <span>Add Project Review</span>
-          </Button>
+        <div>
+          <span className="text-xs font-mono uppercase tracking-widest text-[#ED3327] font-bold block">
+            03 // Project-Wise Reviews ({reviews.length})
+          </span>
+          <p className={`text-[11px] font-mono ${textSub}`}>
+            Reviews added on this client&apos;s projects. Toggle whether each review appears on Homepage + Case Study or Case Study Only.
+          </p>
         </div>
 
         {showReviewForm && (
@@ -559,6 +556,7 @@ export default function ClientDetailClient({
           </table>
         </div>
       </section>
+      )}
     </div>
   );
 }

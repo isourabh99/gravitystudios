@@ -75,11 +75,10 @@ export default function AdminSidebar({
     pathname.startsWith("/admin/database")
   );
   const [globalContentOpen, setGlobalContentOpen] = useState(
-    pathname.startsWith("/admin/global/clients")
+    pathname.startsWith("/admin/global/clients") || pathname.startsWith("/admin/projects")
   );
   const [pagesDropdownOpen, setPagesDropdownOpen] = useState(
     pathname.startsWith("/admin/pages") ||
-    pathname.startsWith("/admin/projects") ||
     pathname.startsWith("/admin/blogs")
   );
 
@@ -97,7 +96,7 @@ export default function AdminSidebar({
 
   const corePages = [
     { name: "Home Page", slug: "home", href: "/admin/pages/home", badge: "4 SEC", perm: "pages" as AdminPermissionKey },
-    { name: "Projects Page", slug: "projects", href: "/admin/projects", badge: "CRUD", perm: "projects" as AdminPermissionKey },
+    { name: "Projects Page", slug: "projects", href: "/admin/pages/projects", badge: "SEC", perm: "pages" as AdminPermissionKey },
     { name: "Services Page", slug: "services", href: "/admin/pages/services", badge: "SEC", perm: "pages" as AdminPermissionKey },
     { name: "Studio Page", slug: "studio", href: "/admin/pages/studio", badge: "SEC", perm: "pages" as AdminPermissionKey },
     { name: "Industries Page", slug: "industries", href: "/admin/pages/industries", badge: "SEC", perm: "pages" as AdminPermissionKey },
@@ -354,7 +353,7 @@ export default function AdminSidebar({
                     type="button"
                     onClick={() => setGlobalContentOpen(!globalContentOpen)}
                     className={`flex items-center justify-between w-full px-3 py-2.5 rounded-none text-xs font-medium transition-all cursor-pointer ${
-                      pathname.startsWith("/admin/global/clients")
+                      pathname.startsWith("/admin/global/clients") || pathname.startsWith("/admin/projects")
                         ? isLight
                           ? "bg-neutral-100 text-black font-bold shadow-xs"
                           : "bg-[#141418] text-white font-bold shadow-xs"
@@ -366,7 +365,11 @@ export default function AdminSidebar({
                     <div className="flex items-center gap-3">
                       <Layers
                         className="w-4 h-4 shrink-0"
-                        style={pathname.startsWith("/admin/global/clients") ? { color: accentColor } : {}}
+                        style={
+                          pathname.startsWith("/admin/global/clients") || pathname.startsWith("/admin/projects")
+                            ? { color: accentColor }
+                            : {}
+                        }
                       />
                       <span>
                         <ScrambleText text="Global Content" hoverColor={accentColor} interactive={true} />
@@ -407,6 +410,29 @@ export default function AdminSidebar({
                         </span>
                         <span className="text-[9px] text-neutral-500 font-mono">CRM</span>
                       </Link>
+                      {canAccess("projects") && (
+                        <Link
+                          href="/admin/projects"
+                          className={`flex items-center justify-between px-3 py-1.5 rounded-none text-[11px] font-mono transition-all ${
+                            pathname.startsWith("/admin/projects")
+                              ? isLight
+                                ? "bg-neutral-200 text-black font-bold"
+                                : "bg-neutral-800 text-white font-bold"
+                              : isLight
+                              ? "text-neutral-500 hover:text-black hover:bg-neutral-100"
+                              : "text-neutral-400 hover:text-neutral-200 hover:bg-neutral-900/50"
+                          }`}
+                        >
+                          <span className="flex items-center gap-2">
+                            <FolderGit2
+                              className="w-3.5 h-3.5 shrink-0"
+                              style={pathname.startsWith("/admin/projects") ? { color: accentColor } : {}}
+                            />
+                            Projects
+                          </span>
+                          <span className="text-[9px] text-neutral-500 font-mono">CRUD</span>
+                        </Link>
+                      )}
                     </div>
                   )}
                 </>

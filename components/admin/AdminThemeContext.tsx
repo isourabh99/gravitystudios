@@ -39,26 +39,18 @@ export function AdminThemeProvider({
   const [adminTheme, setAdminTheme] = useState<"dark" | "light">(initialTheme);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(false);
 
-  // Ensure client localStorage & cookie stay synchronized across refreshes
+  // Always keep client theme synchronized with the logged-in user's DB theme
   useEffect(() => {
+    setAdminTheme(initialTheme);
     try {
-      const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
-      if (stored === "light" || stored === "dark") {
-        if (stored !== adminTheme) {
-          setAdminTheme(stored);
-        }
-        document.cookie = `${THEME_STORAGE_KEY}=${stored}; path=/; max-age=31536000; samesite=lax`;
-      } else {
-        window.localStorage.setItem(THEME_STORAGE_KEY, initialTheme);
-        document.cookie = `${THEME_STORAGE_KEY}=${initialTheme}; path=/; max-age=31536000; samesite=lax`;
-      }
+      window.localStorage.setItem(THEME_STORAGE_KEY, initialTheme);
+      document.cookie = `${THEME_STORAGE_KEY}=${initialTheme}; path=/; max-age=31536000; samesite=lax`;
     } catch {
       // Ignore storage access errors
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [initialTheme]);
 
-  const toggleTheme = () => {
+  const toggleTheme = async () => {
     const next: "dark" | "light" = adminTheme === "dark" ? "light" : "dark";
     setAdminTheme(next);
     try {
@@ -67,7 +59,11 @@ export function AdminThemeProvider({
     } catch {
       // Ignore storage errors
     }
-    updateAdminThemeAction(next).catch(() => {});
+    try {
+      await updateAdminThemeAction(next);
+    } catch {
+      // Ignore network errors
+    }
   };
 
   const toggleSidebar = () => {

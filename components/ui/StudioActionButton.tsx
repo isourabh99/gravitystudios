@@ -40,29 +40,27 @@ function ActionSvg({
   isDark: boolean;
   size?: "sm" | "md" | "lg";
 }) {
-  const isDelete = action === "delete";
-  const colorCls = isDelete
-    ? isDark
-      ? "text-neutral-300 group-hover:text-white group-active:text-white"
-      : "text-neutral-800 group-hover:text-white group-active:text-white"
-    : isDark
-      ? "text-white group-hover:text-black group-active:text-black"
-      : "text-neutral-900 group-hover:text-black group-active:text-black";
+  const colorCls =
+    action === "delete"
+      ? isDark
+        ? "text-neutral-300 group-hover:text-white group-active:text-white"
+        : "text-neutral-800 group-hover:text-white group-active:text-white"
+      : action === "view"
+        ? isDark
+          ? "text-white group-hover:text-white group-active:text-white"
+          : "text-neutral-900 group-hover:text-white group-active:text-white"
+        : isDark
+          ? "text-white group-hover:text-black group-active:text-black"
+          : "text-neutral-900 group-hover:text-black group-active:text-black";
 
-  let animCls = "transition-transform duration-300 ease-out";
+  let animCls = "transition-colors duration-200 ease-out";
   if (action === "close" || action === "add") {
     animCls = "transition-transform duration-300 ease-out group-hover:rotate-90 group-active:rotate-90";
   } else if (action === "refresh") {
     animCls = loading
       ? "animate-spin"
       : "transition-transform duration-500 ease-out group-hover:rotate-180 group-active:rotate-180";
-  } else if (action === "edit") {
-    animCls =
-      "transition-transform duration-300 ease-out group-hover:-rotate-12 group-hover:scale-105";
-  } else if (action === "view") {
-    animCls =
-      "transition-transform duration-300 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5";
-  } else if (action === "delete" || action === "menu") {
+  } else if (action === "menu") {
     animCls = "transition-transform duration-300 ease-out group-hover:scale-110 group-active:scale-110";
   }
 
@@ -120,10 +118,11 @@ function ActionSvg({
       return (
         <svg {...commonProps}>
           <path
-            strokeLinecap="square"
-            strokeLinejoin="miter"
-            d="M14 4h6v6M10 14L20 4M19 13v6H5V5h6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M2.25 12s3.75-6.75 9.75-6.75S21.75 12 21.75 12s-3.75 6.75-9.75 6.75S2.25 12 2.25 12z"
           />
+          <circle cx="12" cy="12" r="2.75" />
         </svg>
       );
     case "delete":
@@ -176,18 +175,26 @@ export default function StudioActionButton({
   const circleFillCls =
     action === "delete"
       ? "bg-[#ED3327]"
-      : isDark
-        ? "bg-white"
-        : "bg-neutral-200";
+      : action === "edit"
+        ? "bg-amber-400"
+        : action === "view"
+          ? "bg-blue-600"
+          : isDark
+            ? "bg-white"
+            : "bg-neutral-200";
 
   const labelColorCls =
     action === "delete"
       ? isDark
         ? "text-neutral-300 group-hover:text-white"
         : "text-neutral-800 group-hover:text-white"
-      : isDark
-        ? "text-white group-hover:text-black"
-        : "text-neutral-900 group-hover:text-black";
+      : action === "view"
+        ? isDark
+          ? "text-white group-hover:text-white"
+          : "text-neutral-900 group-hover:text-white"
+        : isDark
+          ? "text-white group-hover:text-black"
+          : "text-neutral-900 group-hover:text-black";
 
   const baseCls = `group relative inline-flex items-center justify-center gap-2 rounded-none overflow-hidden cursor-pointer focus:outline-none transition-colors duration-200 select-none shrink-0 disabled:opacity-50 disabled:cursor-not-allowed ${sizeCls} ${surfaceCls} ${className}`;
 

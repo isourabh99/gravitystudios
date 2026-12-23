@@ -217,23 +217,27 @@ export default function ClientsSection({
   }, [initialProjects]);
 
   useEffect(() => {
-    fetch("/api/pages/home/clients", { cache: "no-store" })
-      .then((res) => res.json())
-      .then((res) => {
-        const items = res?.data?.clients || res?.data?.items;
-        if (Array.isArray(items)) {
-          setClientsList(items.filter((c: ClientTestimonial) => c.showOnHome !== false));
-        }
-      })
-      .catch(() => {});
+    if (initialClients.length === 0) {
+      fetch("/api/pages/home/clients", { cache: "no-store" })
+        .then((res) => res.json())
+        .then((res) => {
+          const items = res?.data?.clients || res?.data?.items;
+          if (Array.isArray(items)) {
+            setClientsList(items.filter((c: ClientTestimonial) => c.showOnHome !== false));
+          }
+        })
+        .catch(() => {});
+    }
 
-    fetch("/api/cms/projects", { cache: "no-store" })
-      .then((res) => res.json())
-      .then((res) => {
-        if (res?.success && Array.isArray(res.projects)) setProjectsList(res.projects);
-      })
-      .catch(() => {});
-  }, []);
+    if (initialProjects.length === 0) {
+      fetch("/api/cms/projects", { cache: "no-store" })
+        .then((res) => res.json())
+        .then((res) => {
+          if (res?.success && Array.isArray(res.projects)) setProjectsList(res.projects);
+        })
+        .catch(() => {});
+    }
+  }, [initialClients.length, initialProjects.length]);
 
   const clientPairs: ClientTestimonial[][] = [];
   for (let i = 0; i < clientsList.length; i += 2) {

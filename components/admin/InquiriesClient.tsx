@@ -580,7 +580,7 @@ export default function InquiriesClient({
             type="button"
             size="sm"
             shape="square"
-            variant={workspaceTab === "inbox" ? (isDark ? "white" : "brand") : "outline"}
+            variant={workspaceTab === "inbox" ? "danger" : isDark ? "dark" : "outline"}
             onClick={() => setWorkspaceTab("inbox")}
           >
             Inbox Chats ({threads.length})
@@ -589,7 +589,7 @@ export default function InquiriesClient({
             type="button"
             size="sm"
             shape="square"
-            variant={workspaceTab === "updates" ? (isDark ? "white" : "brand") : "outline"}
+            variant={workspaceTab === "updates" ? "danger" : isDark ? "dark" : "outline"}
             onClick={() => setWorkspaceTab("updates")}
           >
             Occasional Updates & Templates ({logs.length})
@@ -602,7 +602,7 @@ export default function InquiriesClient({
               type="button"
               size="sm"
               shape="square"
-              variant={isLiveSync ? "success" : "outline"}
+              variant={isLiveSync ? "success" : isDark ? "dark" : "outline"}
               onClick={() => {
                 const next = !isLiveSync;
                 setIsLiveSync(next);
@@ -627,7 +627,7 @@ export default function InquiriesClient({
                 type="button"
                 size="sm"
                 shape="square"
-                variant="outline"
+                variant={isDark ? "dark" : "outline"}
                 onClick={() =>
                   setCheckedEmails(
                     checkedEmails.length === threads.length
@@ -952,7 +952,7 @@ export default function InquiriesClient({
                         type="button"
                         size="sm"
                         shape="square"
-                        variant={replyChannel === "whatsapp" ? "success" : "outline"}
+                        variant={replyChannel === "whatsapp" ? "success" : isDark ? "dark" : "outline"}
                         onClick={() => setReplyChannel("whatsapp")}
                       >
                         <MessageSquare className="w-3.5 h-3.5" />
@@ -962,7 +962,7 @@ export default function InquiriesClient({
                         type="button"
                         size="sm"
                         shape="square"
-                        variant={replyChannel === "email" ? "danger" : "outline"}
+                        variant={replyChannel === "email" ? "danger" : isDark ? "dark" : "outline"}
                         onClick={() => setReplyChannel("email")}
                       >
                         <Mail className="w-3.5 h-3.5" />
@@ -972,7 +972,7 @@ export default function InquiriesClient({
                       <Button
                         type="button"
                         size="sm"
-                        variant="outline"
+                        variant={isDark ? "dark" : "outline"}
                         shape="square"
                         onClick={() => handleToggleThreadRead(activeThread)}
                       >
@@ -985,7 +985,7 @@ export default function InquiriesClient({
                         <Button
                           type="button"
                           size="sm"
-                          variant="outline"
+                          variant={isDark ? "dark" : "outline"}
                           shape="square"
                           onClick={() => handleMarkNotReplied(activeThread)}
                         >
@@ -1007,7 +1007,7 @@ export default function InquiriesClient({
                           <Button
                             type="button"
                             size="sm"
-                            variant="outline"
+                            variant={isDark ? "dark" : "outline"}
                             shape="square"
                             onClick={() => setDeleteConfirmEmail(null)}
                           >
@@ -1188,7 +1188,7 @@ export default function InquiriesClient({
                             <Button
                               type="button"
                               size="sm"
-                              variant="outline"
+                              variant={isDark ? "dark" : "outline"}
                               shape="square"
                               onClick={() => setWorkspaceTab("updates")}
                             >
@@ -1350,7 +1350,7 @@ export default function InquiriesClient({
                             <Button
                               type="button"
                               size="sm"
-                              variant="outline"
+                              variant={isDark ? "dark" : "outline"}
                               shape="square"
                               onClick={() => setWorkspaceTab("updates")}
                             >

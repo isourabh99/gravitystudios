@@ -1,11 +1,20 @@
-import { NextResponse } from "next/server";
-import { getProjects } from "@/lib/cms/store";
+import { NextRequest, NextResponse } from "next/server";
+import { getProjects, getProjectsSummary, getProjectBySlug } from "@/lib/cms/store";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
-    const projects = await getProjects();
+    const slug = req.nextUrl.searchParams.get("slug");
+    if (slug) {
+      const project = await getProjectBySlug(slug);
+      return NextResponse.json({
+        success: Boolean(project),
+        project: project || null,
+      });
+    }
+    const isSummary = req.nextUrl.searchParams.get("summary") === "1";
+    const projects = isSummary ? await getProjectsSummary() : await getProjects();
     return NextResponse.json({
       success: true,
       projects,

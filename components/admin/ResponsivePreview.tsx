@@ -33,22 +33,19 @@ export default function ResponsivePreview({
 
   return (
     <div
-      className={`p-4 border space-y-3 transition-colors ${
-        isLight
-          ? "bg-white border-neutral-200 text-neutral-900"
-          : "bg-[#09090C] border-neutral-800 text-white"
-      }`}
+      className={`p-4 border space-y-3 transition-colors ${isLight
+        ? "bg-white border-neutral-200 text-neutral-900"
+        : "bg-[#09090C] border-neutral-800 text-white"
+        }`}
     >
       {!hideHeader && (
         <div
-          className={`flex items-center justify-between pb-2.5 border-b ${
-            isLight ? "border-neutral-200" : "border-neutral-800"
-          }`}
+          className={`flex items-center justify-between pb-2.5 border-b ${isLight ? "border-neutral-200" : "border-neutral-800"
+            }`}
         >
           <span
-            className={`text-[11px] font-mono uppercase tracking-widest font-bold flex items-center gap-2 ${
-              isLight ? "text-emerald-600" : "text-emerald-400"
-            }`}
+            className={`text-[11px] font-mono uppercase tracking-widest font-bold flex items-center gap-2 ${isLight ? "text-emerald-600" : "text-emerald-400"
+              }`}
           >
             <span className="w-1.5 h-1.5 bg-emerald-500 animate-pulse" />
             <span>{mode === "api" ? "POSTMAN API PREVIEW" : title}</span>
@@ -61,13 +58,12 @@ export default function ResponsivePreview({
               onClick={() => setMode("desktop")}
               title="Desktop Preview"
               aria-label="Desktop Preview"
-              className={`p-1 transition-colors cursor-pointer ${
-                mode === "desktop"
-                  ? "text-[#ED3327]"
-                  : isLight
+              className={`p-1 transition-colors cursor-pointer ${mode === "desktop"
+                ? "text-[#ED3327]"
+                : isLight
                   ? "text-neutral-400 hover:text-neutral-900"
                   : "text-neutral-500 hover:text-white"
-              }`}
+                }`}
             >
               <Monitor className="w-4 h-4" />
             </button>
@@ -76,13 +72,12 @@ export default function ResponsivePreview({
               onClick={() => setMode("mobile")}
               title="Mobile Preview"
               aria-label="Mobile Preview"
-              className={`p-1 transition-colors cursor-pointer ${
-                mode === "mobile"
-                  ? "text-[#ED3327]"
-                  : isLight
+              className={`p-1 transition-colors cursor-pointer ${mode === "mobile"
+                ? "text-[#ED3327]"
+                : isLight
                   ? "text-neutral-400 hover:text-neutral-900"
                   : "text-neutral-500 hover:text-white"
-              }`}
+                }`}
             >
               <Smartphone className="w-4 h-4" />
             </button>
@@ -92,13 +87,12 @@ export default function ResponsivePreview({
                 onClick={() => setMode("api")}
                 title="Postman API Endpoint & JSON Body"
                 aria-label="Postman API Preview"
-                className={`p-1 transition-colors cursor-pointer ${
-                  mode === "api"
-                    ? "text-[#ED3327]"
-                    : isLight
+                className={`p-1 transition-colors cursor-pointer ${mode === "api"
+                  ? "text-[#ED3327]"
+                  : isLight
                     ? "text-neutral-400 hover:text-neutral-900"
                     : "text-neutral-500 hover:text-white"
-                }`}
+                  }`}
               >
                 <Braces className="w-4 h-4" />
               </button>
@@ -109,9 +103,8 @@ export default function ResponsivePreview({
 
       {mode === "desktop" ? (
         <div
-          className={`border overflow-hidden ${
-            isLight ? "border-neutral-300" : "border-neutral-800"
-          }`}
+          className={`border overflow-hidden ${isLight ? "border-neutral-300" : "border-neutral-800"
+            }`}
         >
           {renderDesktop()}
         </div>
@@ -124,9 +117,8 @@ export default function ResponsivePreview({
         </div>
       ) : (
         <div
-          className={`border overflow-hidden ${
-            isLight ? "border-neutral-300" : "border-neutral-800"
-          }`}
+          className={`border overflow-hidden ${isLight ? "border-neutral-300" : "border-neutral-800"
+            }`}
         >
           {renderApi?.()}
         </div>

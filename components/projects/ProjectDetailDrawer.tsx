@@ -128,12 +128,42 @@ function DrawerScrambleText({
 }
 
 export default function ProjectDetailDrawer({
-  project,
+  project: initialProjectProp,
   isOpen,
   onClose,
 }: ProjectDetailDrawerProps) {
   const [hasScrolled, setHasScrolled] = useState(false);
+  const [fetchedProject, setFetchedProject] = useState<Project | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+
+  // Lazy-fetch full project media/details if drawer was opened with a lightweight summary object
+  useEffect(() => {
+    if (!isOpen || !initialProjectProp?.slug) return;
+    const needsFull =
+      !initialProjectProp.overview &&
+      (!initialProjectProp.images || initialProjectProp.images.length === 0);
+    if (!needsFull) {
+      setFetchedProject(null);
+      return;
+    }
+    let active = true;
+    fetch(`/api/cms/projects?slug=${encodeURIComponent(initialProjectProp.slug)}`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (active && data?.success && data.project) {
+          setFetchedProject(data.project);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [isOpen, initialProjectProp]);
+
+  const project =
+    fetchedProject && fetchedProject.slug === initialProjectProp?.slug
+      ? fetchedProject
+      : initialProjectProp;
 
   // Reset scroll & scramble state when drawer opens or project changes
   useEffect(() => {

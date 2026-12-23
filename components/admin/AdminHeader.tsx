@@ -167,12 +167,12 @@ export default function AdminHeader({
           target="_blank"
           rel="noopener noreferrer"
           size="sm"
-          variant={isLight ? "outline" : "white"}
+          variant={isLight ? "outline" : "dark"}
           title="Live Site"
           className={`!px-2 sm:!px-4 !py-2 text-[11px] whitespace-nowrap shrink-0 ${
             isLight
               ? "!border-transparent sm:!border-black"
-              : "!border-transparent sm:!border-white"
+              : "!border-transparent sm:!border-neutral-700 hover:!border-[#ED3327]"
           }`}
         >
           <span className="hidden sm:inline">Live Site</span>

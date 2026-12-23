@@ -31,12 +31,11 @@ export default async function AdminProfilePage() {
     : fallbackProfile;
 
   const isPrimaryAdmin = !userData || userData.user.id === "user-super-admin";
-  const resolvedPasscode = userData ? userData.passcodePlain : fallbackPasscode;
 
   return (
     <ProfileClient
       initialProfile={resolvedProfile}
-      currentPasscode={resolvedPasscode}
+      currentPasscode=""
       roles={roles.map((r) => r.name)}
       isPrimaryAdmin={isPrimaryAdmin}
       accentColor="#ED3327"

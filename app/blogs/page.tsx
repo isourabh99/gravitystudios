@@ -4,6 +4,8 @@ import Footer from "@/components/footer/Footer";
 import NewsListingClient from "@/components/news/NewsListingClient";
 import { getBlogPosts } from "@/lib/cms/store";
 
+export const revalidate = 3600;
+
 export const metadata = {
   title: "Blogs & Technical Insights | Gravity Studios",
   description: "Read technical articles, 3D WebGL architecture breakdowns, generative AI optimization, and digital craftsmanship directly from Gravity Studios.",

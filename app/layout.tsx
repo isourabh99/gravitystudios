@@ -8,7 +8,7 @@ import MetaPixel from "@/components/analytics/MetaPixel";
 import ScrollRestoration from "@/components/providers/ScrollRestoration";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
-import { getCMSStore } from "@/lib/cms/store";
+import { getGEOSettings, getTrackingSettings, getProjectsSummary } from "@/lib/cms/store";
 import { DEFAULT_CMS_STORE } from "@/lib/cms/seedData";
 import { CMSProvider } from "@/components/providers/CMSProvider";
 
@@ -100,9 +100,15 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const store = await getCMSStore();
-  const geo = store.geo;
-  const tracking = store.tracking;
+  const [geo, tracking, projectsSummary] = await Promise.all([
+    getGEOSettings(),
+    getTrackingSettings(),
+    getProjectsSummary().catch(() => []),
+  ]);
+  const footerProjects = projectsSummary.slice(0, 4).map((p) => ({
+    name: p.title || p.slug,
+    href: `/projects/${p.slug}`,
+  }));
 
   // Dynamic JSON-LD Structured Data Schema Markup (Google Search Rich Results + GEO)
   const jsonLd = {
@@ -192,6 +198,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <CMSProvider
             navbar={DEFAULT_CMS_STORE.navbars?.[0]}
             footer={DEFAULT_CMS_STORE.footer}
+            footerProjects={footerProjects}
           >
             <UniversalLoaderWrapper>
               {children}
