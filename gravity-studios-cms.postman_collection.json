@@ -1,0 +1,938 @@
+{
+  "info": {
+    "_postman_id": "gravity-studios-cms-v3",
+    "name": "Gravity Studios — Website & CMS APIs",
+    "description": "Organized into two separate top-level folders: (1) Website APIs (Public) and (2) CMS Admin APIs (in exact Admin Sidebar order).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01. Website APIs (Public)",
+      "item": [
+        {
+          "name": "Contact Form — Submit Lead",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Aarav Sharma\",\n  \"email\": \"aarav@example.com\",\n  \"phone\": \"9876543210\",\n  \"company\": \"Apex Robotics\",\n  \"service\": \"Interactive 3D & WebGL\",\n  \"message\": \"We want a 3D product showcase.\",\n  \"subscribeUpdates\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/contact",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "contact"]
+            }
+          }
+        },
+        {
+          "name": "Home — Get Hero Section",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/pages/home/hero",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "pages", "home", "hero"]
+            }
+          }
+        },
+        {
+          "name": "Home — Get Enriched Clients & Reviews",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/pages/home/clients",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "pages", "home", "clients"]
+            }
+          }
+        },
+        {
+          "name": "Projects — Get Summary List",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/cms/projects?summary=1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "cms", "projects"],
+              "query": [{ "key": "summary", "value": "1" }]
+            }
+          }
+        },
+        {
+          "name": "Projects — Get Single Case Study by Slug",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/cms/projects?slug=fleeto",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "cms", "projects"],
+              "query": [{ "key": "slug", "value": "fleeto" }]
+            }
+          }
+        },
+        {
+          "name": "Services — Get Published Services",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/global/services",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "global", "services"]
+            }
+          }
+        },
+        {
+          "name": "Industries — Get Published Industries",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/global/industries",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "global", "industries"]
+            }
+          }
+        },
+        {
+          "name": "Blogs — Get Published Blogs",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/global/blogs",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "global", "blogs"]
+            }
+          }
+        },
+        {
+          "name": "Blogs — Get Single Blog by Slug",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/global/blogs?slug=sample-blog",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "global", "blogs"],
+              "query": [{ "key": "slug", "value": "sample-blog" }]
+            }
+          }
+        },
+        {
+          "name": "Page — Get Page Config (home)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/pages/home",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "pages", "home"]
+            }
+          }
+        },
+        {
+          "name": "WhatsApp Webhook — Verify",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/webhooks/whatsapp",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "webhooks", "whatsapp"]
+            }
+          }
+        },
+        {
+          "name": "WhatsApp Webhook — Receive",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": {
+              "raw": "{{baseUrl}}/api/webhooks/whatsapp",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "webhooks", "whatsapp"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02. CMS Admin APIs",
+      "item": [
+        {
+          "name": "01. Authentication",
+          "item": [
+            {
+              "name": "Login",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"your-password\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/login",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "login"]
+                }
+              }
+            },
+            {
+              "name": "Check Session",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/session",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "session"]
+                }
+              }
+            },
+            {
+              "name": "Forgot Password (Send OTP)",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"admin@gravitystudios.dev\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/forgot-password",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "forgot-password"]
+                }
+              }
+            },
+            {
+              "name": "Reset Password (Verify OTP)",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"admin@gravitystudios.dev\",\n  \"otp\": \"123456\",\n  \"newPassword\": \"NewPass123!\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/reset-password",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "reset-password"]
+                }
+              }
+            },
+            {
+              "name": "Logout",
+              "request": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/logout",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "logout"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "02. Analytics",
+          "item": [
+            {
+              "name": "Get Studio Analytics Summary",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/analytics",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "analytics"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "03. Contact Inquiries",
+          "item": [
+            {
+              "name": "List Contact Inquiries",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/inquiries",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "inquiries"]
+                }
+              }
+            },
+            {
+              "name": "Update Inquiry Status",
+              "request": {
+                "method": "PATCH",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"id\": \"inq-123\",\n  \"status\": \"replied\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/inquiries",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "inquiries"]
+                }
+              }
+            },
+            {
+              "name": "Delete Inquiry",
+              "request": {
+                "method": "DELETE",
+                "url": {
+                  "raw": "{{baseUrl}}/api/inquiries?id=inq-123",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "inquiries"],
+                  "query": [{ "key": "id", "value": "inq-123" }]
+                }
+              }
+            },
+            {
+              "name": "Send Email / WhatsApp Message",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"channel\": \"email\",\n  \"recipientEmail\": \"aarav@example.com\",\n  \"recipientName\": \"Aarav Sharma\",\n  \"subject\": \"Re: Gravity Studios Inquiry\",\n  \"body\": \"Hi Aarav, thanks for reaching out!\",\n  \"kind\": \"reply\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/inquiries/send",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "inquiries", "send"]
+                }
+              }
+            },
+            {
+              "name": "List Message Templates",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/inquiries/templates",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "inquiries", "templates"]
+                }
+              }
+            },
+            {
+              "name": "Save Message Template",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Welcome Follow-up\",\n  \"channel\": \"both\",\n  \"subject\": \"Welcome to Gravity Studios\",\n  \"body\": \"Hi {{name}}, let us schedule a discovery call.\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/inquiries/templates",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "inquiries", "templates"]
+                }
+              }
+            },
+            {
+              "name": "Delete Message Template",
+              "request": {
+                "method": "DELETE",
+                "url": {
+                  "raw": "{{baseUrl}}/api/inquiries/templates?id=tpl-123",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "inquiries", "templates"],
+                  "query": [{ "key": "id", "value": "tpl-123" }]
+                }
+              }
+            },
+            {
+              "name": "Get Delivery Logs",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/inquiries/logs",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "inquiries", "logs"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "04. Global Section",
+          "item": [
+            {
+              "name": "Get SEO Settings",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/global/seo",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "global", "seo"]
+                }
+              }
+            },
+            {
+              "name": "Update SEO Settings",
+              "request": {
+                "method": "PUT",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{}" },
+                "url": {
+                  "raw": "{{baseUrl}}/api/global/seo",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "global", "seo"]
+                }
+              }
+            },
+            {
+              "name": "Get GEO Settings",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/global/geo",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "global", "geo"]
+                }
+              }
+            },
+            {
+              "name": "Update GEO Settings",
+              "request": {
+                "method": "PUT",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{}" },
+                "url": {
+                  "raw": "{{baseUrl}}/api/global/geo",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "global", "geo"]
+                }
+              }
+            },
+            {
+              "name": "Get Tracking & Pixels Settings",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/global/tracking",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "global", "tracking"]
+                }
+              }
+            },
+            {
+              "name": "Update Tracking & Pixels Settings",
+              "request": {
+                "method": "PUT",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{}" },
+                "url": {
+                  "raw": "{{baseUrl}}/api/global/tracking",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "global", "tracking"]
+                }
+              }
+            },
+            {
+              "name": "Get Mail & WhatsApp Settings",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/inquiries/settings",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "inquiries", "settings"]
+                }
+              }
+            },
+            {
+              "name": "Update Mail & WhatsApp Settings",
+              "request": {
+                "method": "PUT",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{}" },
+                "url": {
+                  "raw": "{{baseUrl}}/api/inquiries/settings",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "inquiries", "settings"]
+                }
+              }
+            },
+            {
+              "name": "Test MongoDB Connection",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/db/test",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "db", "test"]
+                }
+              }
+            },
+            {
+              "name": "Initialize MongoDB Collections",
+              "request": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{baseUrl}}/api/db/init",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "db", "init"]
+                }
+              }
+            },
+            {
+              "name": "Wipe MongoDB Collections",
+              "request": {
+                "method": "DELETE",
+                "url": {
+                  "raw": "{{baseUrl}}/api/db/wipe",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "db", "wipe"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "05. Global Content",
+          "item": [
+            {
+              "name": "Clients — List",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/global/clients",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "global", "clients"]
+                }
+              }
+            },
+            {
+              "name": "Clients — Create / Update",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Ritik Patel\",\n  \"role\": \"Founder\",\n  \"company\": \"Fleet Ways\",\n  \"location\": \"Indore\",\n  \"email\": \"ritik@example.com\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/global/clients",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "global", "clients"]
+                }
+              }
+            },
+            {
+              "name": "Clients — Delete",
+              "request": {
+                "method": "DELETE",
+                "url": {
+                  "raw": "{{baseUrl}}/api/global/clients?id=client-123",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "global", "clients"],
+                  "query": [{ "key": "id", "value": "client-123" }]
+                }
+              }
+            },
+            {
+              "name": "Projects — List (Full)",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/cms/projects",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "cms", "projects"]
+                }
+              }
+            },
+            {
+              "name": "Services — List",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/global/services",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "global", "services"]
+                }
+              }
+            },
+            {
+              "name": "Services — Create / Update",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Interactive 3D & WebGL\",\n  \"category\": \"Spatial Engineering\",\n  \"tagline\": \"Real-time 60FPS interactive product experiences\",\n  \"description\": \"Custom WebGL and Three.js platforms built for conversion.\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/global/services",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "global", "services"]
+                }
+              }
+            },
+            {
+              "name": "Services — Delete",
+              "request": {
+                "method": "DELETE",
+                "url": {
+                  "raw": "{{baseUrl}}/api/global/services?id=svc-123",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "global", "services"],
+                  "query": [{ "key": "id", "value": "svc-123" }]
+                }
+              }
+            },
+            {
+              "name": "Industries — List",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/global/industries",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "global", "industries"]
+                }
+              }
+            },
+            {
+              "name": "Industries — Create / Update",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Robotics & Autonomous Systems\",\n  \"category\": \"DeepTech\",\n  \"tagline\": \"Digital flagships for autonomous hardware teams\",\n  \"description\": \"Interactive telemetry and 3D product showcases.\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/global/industries",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "global", "industries"]
+                }
+              }
+            },
+            {
+              "name": "Industries — Delete",
+              "request": {
+                "method": "DELETE",
+                "url": {
+                  "raw": "{{baseUrl}}/api/global/industries?id=ind-123",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "global", "industries"],
+                  "query": [{ "key": "id", "value": "ind-123" }]
+                }
+              }
+            },
+            {
+              "name": "Blogs — List",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/global/blogs",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "global", "blogs"]
+                }
+              }
+            },
+            {
+              "name": "Blogs — Create / Update",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"slug\": \"webgl-architecture-guide\",\n  \"title\": \"WebGL Architecture for High-Conversion Flagships\",\n  \"category\": \"Engineering\",\n  \"excerpt\": \"How we engineer 60FPS Three.js experiences.\",\n  \"content\": \"Full article content...\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/global/blogs",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "global", "blogs"]
+                }
+              }
+            },
+            {
+              "name": "Blogs — Delete",
+              "request": {
+                "method": "DELETE",
+                "url": {
+                  "raw": "{{baseUrl}}/api/global/blogs?slug=webgl-architecture-guide",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "global", "blogs"],
+                  "query": [{ "key": "slug", "value": "webgl-architecture-guide" }]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "06. Website Pages",
+          "item": [
+            {
+              "name": "Get Page Config by Slug (home)",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/pages/home",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "pages", "home"]
+                }
+              }
+            },
+            {
+              "name": "Update Page Config by Slug (home)",
+              "request": {
+                "method": "PUT",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{}" },
+                "url": {
+                  "raw": "{{baseUrl}}/api/pages/home",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "pages", "home"]
+                }
+              }
+            },
+            {
+              "name": "Update Home Hero Section",
+              "request": {
+                "method": "PUT",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{}" },
+                "url": {
+                  "raw": "{{baseUrl}}/api/pages/home/hero",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "pages", "home", "hero"]
+                }
+              }
+            },
+            {
+              "name": "Update Home Clients Section",
+              "request": {
+                "method": "PUT",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{}" },
+                "url": {
+                  "raw": "{{baseUrl}}/api/pages/home/clients",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "pages", "home", "clients"]
+                }
+              }
+            },
+            {
+              "name": "Update Projects Page List Section",
+              "request": {
+                "method": "PUT",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{}" },
+                "url": {
+                  "raw": "{{baseUrl}}/api/pages/projects/list",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "pages", "projects", "list"]
+                }
+              }
+            },
+            {
+              "name": "Update Services Page Showcase Section",
+              "request": {
+                "method": "PUT",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{}" },
+                "url": {
+                  "raw": "{{baseUrl}}/api/pages/services/showcase",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "pages", "services", "showcase"]
+                }
+              }
+            },
+            {
+              "name": "Update Studio Page Manifesto Section",
+              "request": {
+                "method": "PUT",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{}" },
+                "url": {
+                  "raw": "{{baseUrl}}/api/pages/studio/manifesto",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "pages", "studio", "manifesto"]
+                }
+              }
+            },
+            {
+              "name": "Update Industries Page Sectors Section",
+              "request": {
+                "method": "PUT",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{}" },
+                "url": {
+                  "raw": "{{baseUrl}}/api/pages/industries/sectors",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "pages", "industries", "sectors"]
+                }
+              }
+            },
+            {
+              "name": "Update Contact Page Info Section",
+              "request": {
+                "method": "PUT",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{}" },
+                "url": {
+                  "raw": "{{baseUrl}}/api/pages/contact/info",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "pages", "contact", "info"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "07. Roles & Users",
+          "item": [
+            {
+              "name": "List Roles",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/roles",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "roles"]
+                }
+              }
+            },
+            {
+              "name": "Create / Update Role",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Content Editor\",\n  \"description\": \"Manage pages, blogs, and projects\",\n  \"permissions\": [\"analytics\", \"pages\", \"projects\", \"blogs\", \"profile\"]\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/roles",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "roles"]
+                }
+              }
+            },
+            {
+              "name": "Delete Role",
+              "request": {
+                "method": "DELETE",
+                "url": {
+                  "raw": "{{baseUrl}}/api/roles?id=role-123",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "roles"],
+                  "query": [{ "key": "id", "value": "role-123" }]
+                }
+              }
+            },
+            {
+              "name": "List Users",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/users",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "users"]
+                }
+              }
+            },
+            {
+              "name": "Create User",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"editor_1\",\n  \"fullName\": \"Editor One\",\n  \"email\": \"editor@gravitystudios.dev\",\n  \"roleId\": \"role-sales\",\n  \"password\": \"Pass123!\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/users",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "users"]
+                }
+              }
+            },
+            {
+              "name": "Update User (Role / Block)",
+              "request": {
+                "method": "PATCH",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"id\": \"user-123\",\n  \"isBlocked\": false\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/users",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "users"]
+                }
+              }
+            },
+            {
+              "name": "Delete User",
+              "request": {
+                "method": "DELETE",
+                "url": {
+                  "raw": "{{baseUrl}}/api/users?id=user-123",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "users"],
+                  "query": [{ "key": "id", "value": "user-123" }]
+                }
+              }
+            },
+            {
+              "name": "Get Own Profile",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/profile",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "profile"]
+                }
+              }
+            },
+            {
+              "name": "Update Own Profile",
+              "request": {
+                "method": "PUT",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"fullName\": \"Studio Lead\",\n  \"bio\": \"Lead WebGL & Systems Engineer\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/profile",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "profile"]
+                }
+              }
+            },
+            {
+              "name": "Change Own Passcode",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"currentPassword\": \"oldpass\",\n  \"newPassword\": \"NewPass123!\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/profile/password",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "profile", "password"]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

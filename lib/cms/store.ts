@@ -7,6 +7,8 @@ import {
   TrackingSettings,
   ProjectItem,
   ClientRecord,
+  GlobalServiceItem,
+  GlobalIndustryItem,
   BlogPostItem,
   DatabaseConfig,
   PageContentConfig,
@@ -491,7 +493,7 @@ export async function saveFooterSettings(footer: Partial<FooterSettings>): Promi
    5. PAGES COLLECTION (`pages`)
    ========================================================================= */
 export async function getPagesConfig(): Promise<Record<string, PageContentConfig>> {
-  return cachedQuery("cms:pages:all", 30_000, async () => {
+  return cachedQuery("cms:pages:all", 300_000, async () => {
     const pagesMap: Record<string, PageContentConfig> = {};
     try {
       const { db, isConnected } = await connectToDatabase();
@@ -535,7 +537,7 @@ export async function savePagesConfig(
 }
 
 export async function getPageBySlug(slug: string): Promise<PageContentConfig | null> {
-  return cachedQuery(`cms:pages:slug:${slug}`, 30_000, async () => {
+  return cachedQuery(`cms:pages:slug:${slug}`, 300_000, async () => {
     try {
       const { db, isConnected } = await connectToDatabase();
       if (isConnected && db) {
@@ -621,7 +623,7 @@ export async function getProjectsSummary(): Promise<
     >
   >
 > {
-  return cachedQuery("cms:projects:summary", 30_000, async () => {
+  return cachedQuery("cms:projects:summary", 300_000, async () => {
     try {
       const { db, isConnected } = await connectToDatabase();
       if (isConnected && db) {
@@ -680,7 +682,7 @@ export async function getProjectsSummary(): Promise<
 }
 
 export async function getProjects(): Promise<ProjectItem[]> {
-  return cachedQuery("cms:projects:all", 30_000, async () => {
+  return cachedQuery("cms:projects:all", 300_000, async () => {
     try {
       const { db, isConnected } = await connectToDatabase();
       if (isConnected && db) {
@@ -866,7 +868,7 @@ export async function reorderProjects(orderedSlugs: string[]): Promise<ProjectIt
 let memoryClientsCache: ClientRecord[] = [];
 
 export async function getClients(): Promise<ClientRecord[]> {
-  return cachedQuery("cms:clients:all", 30_000, async () => {
+  return cachedQuery("cms:clients:all", 300_000, async () => {
     try {
       const { db, isConnected } = await connectToDatabase();
       if (isConnected && db) {
@@ -985,10 +987,182 @@ export async function deleteClient(id: string): Promise<boolean> {
 }
 
 /* =========================================================================
+   6C. GLOBAL SERVICES (`services`) & INDUSTRIES (`industries`)
+   ========================================================================= */
+let memoryServicesCache: GlobalServiceItem[] = [];
+let memoryIndustriesCache: GlobalIndustryItem[] = [];
+
+export async function getServicesList(): Promise<GlobalServiceItem[]> {
+  return cachedQuery("cms:services:all", 300_000, async () => {
+    try {
+      const { db, isConnected } = await connectToDatabase();
+      if (isConnected && db) {
+        const docs = await db.collection("services").find({}).sort({ orderIndex: 1 }).toArray();
+        return docs.map((doc: any) => {
+          const { _id, ...rest } = doc;
+          return rest as GlobalServiceItem;
+        });
+      }
+    } catch {
+      // Silent fallback
+    }
+    return memoryServicesCache;
+  });
+}
+
+export async function saveServiceItem(
+  input: Partial<GlobalServiceItem> & { title: string }
+): Promise<GlobalServiceItem> {
+  const existingList = await getServicesList();
+  const existing = input.id ? existingList.find((s) => s.id === input.id) : undefined;
+  const now = new Date().toISOString();
+  const maxOrder = existingList.reduce((max, s) => Math.max(max, s.orderIndex || 0), -1);
+  const nextOrder = input.orderIndex ?? (existing ? existing.orderIndex : maxOrder + 1);
+  const record: GlobalServiceItem = {
+    id: input.id?.trim() || existing?.id || `svc-${Date.now()}`,
+    number: input.number?.trim() || existing?.number || String(nextOrder + 1).padStart(2, "0"),
+    title: input.title.trim(),
+    subtitle: (input.subtitle ?? existing?.subtitle ?? "").trim(),
+    category: (input.category ?? existing?.category ?? "Engineering").trim(),
+    tagline: (input.tagline ?? existing?.tagline ?? "").trim(),
+    description: (input.description ?? existing?.description ?? "").trim(),
+    imageUrl: input.imageUrl ?? existing?.imageUrl ?? "",
+    imageAlt: (input.imageAlt ?? existing?.imageAlt ?? input.title).trim(),
+    accentColor: input.accentColor || existing?.accentColor || "#ED3327",
+    overview: (input.overview ?? existing?.overview ?? "").trim(),
+    challenge: (input.challenge ?? existing?.challenge ?? "").trim(),
+    solution: (input.solution ?? existing?.solution ?? "").trim(),
+    deliverables: Array.isArray(input.deliverables) ? input.deliverables : existing?.deliverables || [],
+    technologies: Array.isArray(input.technologies) ? input.technologies : existing?.technologies || [],
+    results: Array.isArray(input.results) ? input.results : existing?.results || [],
+    domain: (input.domain ?? existing?.domain ?? "").trim(),
+    timeline: (input.timeline ?? existing?.timeline ?? "").trim(),
+    year: (input.year ?? existing?.year ?? "2026").trim(),
+    serviceType: (input.serviceType ?? existing?.serviceType ?? "").trim(),
+    published: input.published ?? existing?.published ?? true,
+    orderIndex: nextOrder,
+    createdAt: existing?.createdAt || now,
+    updatedAt: now,
+  };
+
+  try {
+    const { db, isConnected } = await connectToDatabase();
+    if (isConnected && db) {
+      await db.collection("services").updateOne({ id: record.id }, { $set: record }, { upsert: true });
+    }
+  } catch {
+    // Silent fallback
+  }
+
+  const idx = memoryServicesCache.findIndex((s) => s.id === record.id);
+  if (idx >= 0) memoryServicesCache[idx] = record;
+  else memoryServicesCache = [...memoryServicesCache, record];
+  invalidateCachePrefix("cms:services:");
+  return record;
+}
+
+export async function deleteServiceItem(id: string): Promise<boolean> {
+  try {
+    const { db, isConnected } = await connectToDatabase();
+    if (isConnected && db) {
+      await db.collection("services").deleteOne({ id });
+    }
+  } catch {
+    // Silent fallback
+  }
+  memoryServicesCache = memoryServicesCache.filter((s) => s.id !== id);
+  invalidateCachePrefix("cms:services:");
+  return true;
+}
+
+export async function getIndustriesList(): Promise<GlobalIndustryItem[]> {
+  return cachedQuery("cms:industries:all", 300_000, async () => {
+    try {
+      const { db, isConnected } = await connectToDatabase();
+      if (isConnected && db) {
+        const docs = await db.collection("industries").find({}).sort({ orderIndex: 1 }).toArray();
+        return docs.map((doc: any) => {
+          const { _id, ...rest } = doc;
+          return rest as GlobalIndustryItem;
+        });
+      }
+    } catch {
+      // Silent fallback
+    }
+    return memoryIndustriesCache;
+  });
+}
+
+export async function saveIndustryItem(
+  input: Partial<GlobalIndustryItem> & { title: string }
+): Promise<GlobalIndustryItem> {
+  const existingList = await getIndustriesList();
+  const existing = input.id ? existingList.find((i) => i.id === input.id) : undefined;
+  const now = new Date().toISOString();
+  const maxOrder = existingList.reduce((max, i) => Math.max(max, i.orderIndex || 0), -1);
+  const nextOrder = input.orderIndex ?? (existing ? existing.orderIndex : maxOrder + 1);
+  const record: GlobalIndustryItem = {
+    id: input.id?.trim() || existing?.id || `ind-${Date.now()}`,
+    number: input.number?.trim() || existing?.number || String(nextOrder + 1).padStart(2, "0"),
+    title: input.title.trim(),
+    category: (input.category ?? existing?.category ?? "Sector").trim(),
+    tagline: (input.tagline ?? existing?.tagline ?? "").trim(),
+    description: (input.description ?? existing?.description ?? "").trim(),
+    imageUrl: input.imageUrl ?? existing?.imageUrl ?? "",
+    imageAlt: (input.imageAlt ?? existing?.imageAlt ?? input.title).trim(),
+    accentColor: input.accentColor || existing?.accentColor || "#ED3327",
+    link: (input.link ?? existing?.link ?? "/industries").trim(),
+    overview: (input.overview ?? existing?.overview ?? "").trim(),
+    challenge: (input.challenge ?? existing?.challenge ?? "").trim(),
+    solution: (input.solution ?? existing?.solution ?? "").trim(),
+    deliverables: Array.isArray(input.deliverables) ? input.deliverables : existing?.deliverables || [],
+    technologies: Array.isArray(input.technologies) ? input.technologies : existing?.technologies || [],
+    results: Array.isArray(input.results) ? input.results : existing?.results || [],
+    domain: (input.domain ?? existing?.domain ?? "").trim(),
+    location: (input.location ?? existing?.location ?? "").trim(),
+    year: (input.year ?? existing?.year ?? "2026").trim(),
+    sectorType: (input.sectorType ?? existing?.sectorType ?? "").trim(),
+    published: input.published ?? existing?.published ?? true,
+    orderIndex: nextOrder,
+    createdAt: existing?.createdAt || now,
+    updatedAt: now,
+  };
+
+  try {
+    const { db, isConnected } = await connectToDatabase();
+    if (isConnected && db) {
+      await db.collection("industries").updateOne({ id: record.id }, { $set: record }, { upsert: true });
+    }
+  } catch {
+    // Silent fallback
+  }
+
+  const idx = memoryIndustriesCache.findIndex((i) => i.id === record.id);
+  if (idx >= 0) memoryIndustriesCache[idx] = record;
+  else memoryIndustriesCache = [...memoryIndustriesCache, record];
+  invalidateCachePrefix("cms:industries:");
+  return record;
+}
+
+export async function deleteIndustryItem(id: string): Promise<boolean> {
+  try {
+    const { db, isConnected } = await connectToDatabase();
+    if (isConnected && db) {
+      await db.collection("industries").deleteOne({ id });
+    }
+  } catch {
+    // Silent fallback
+  }
+  memoryIndustriesCache = memoryIndustriesCache.filter((i) => i.id !== id);
+  invalidateCachePrefix("cms:industries:");
+  return true;
+}
+
+/* =========================================================================
    7. BLOGS COLLECTION (`blogs`)
    ========================================================================= */
 export async function getBlogPosts(): Promise<BlogPostItem[]> {
-  return cachedQuery("cms:blogs:all", 30_000, async () => {
+  return cachedQuery("cms:blogs:all", 300_000, async () => {
     try {
       const { db, isConnected } = await connectToDatabase();
       if (isConnected && db) {
@@ -1177,7 +1351,7 @@ export async function saveSEOSettings(
    9. GEO COLLECTION (`geo`)
    ========================================================================= */
 export async function getGEOSettings(): Promise<GEOSettings> {
-  return cachedQuery("cms:geo", 30_000, () => readSingleton<GEOSettings>("geo", EMPTY_GEO));
+  return cachedQuery("cms:geo", 300_000, () => readSingleton<GEOSettings>("geo", EMPTY_GEO));
 }
 
 export async function saveGEOSettings(geo: Partial<GEOSettings>): Promise<GEOSettings> {
@@ -1192,7 +1366,7 @@ export async function saveGEOSettings(geo: Partial<GEOSettings>): Promise<GEOSet
    10. TRACKING COLLECTION (`tracking`)
    ========================================================================= */
 export async function getTrackingSettings(): Promise<TrackingSettings> {
-  return cachedQuery("cms:tracking", 30_000, () =>
+  return cachedQuery("cms:tracking", 300_000, () =>
     readSingleton<TrackingSettings>("tracking", EMPTY_TRACKING)
   );
 }
@@ -1223,7 +1397,7 @@ const EMPTY_ADMIN_PROFILE: AdminProfile = {
 let memoryAdminProfile: AdminProfile = { ...EMPTY_ADMIN_PROFILE };
 
 export async function getAdminProfile(): Promise<AdminProfile> {
-  return cachedQuery("cms:profile", 30_000, async () => {
+  return cachedQuery("cms:profile", 300_000, async () => {
     try {
       const { db, isConnected } = await connectToDatabase();
       if (isConnected && db) {

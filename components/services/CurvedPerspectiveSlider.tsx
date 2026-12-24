@@ -585,6 +585,9 @@ function SlideCard({
    3D CAROUSEL SCENE (Handled inside Fiber Canvas)
 ═══════════════════════════════════════════════════════════════════════════ */
 interface SceneProps {
+  industriesList: IndustryDetailData[];
+  loopItems: Array<IndustryDetailData & { uniqueKey: string; globalIndex: number }>;
+  oneSetWidth: number;
   trackOffsetRef: React.MutableRefObject<number>;
   targetTrackOffsetRef: React.MutableRefObject<number>;
   hasMovedEnoughForDrag: React.MutableRefObject<boolean>;
@@ -596,6 +599,9 @@ interface SceneProps {
 }
 
 function CarouselScene({
+  industriesList,
+  loopItems,
+  oneSetWidth,
   trackOffsetRef,
   targetTrackOffsetRef,
   hasMovedEnoughForDrag,
@@ -646,18 +652,21 @@ function CarouselScene({
     trackOffsetRef.current += (target - current) * smoothFactor;
 
     // Seamless Infinite Looping
-    const curr = trackOffsetRef.current;
-    if (curr < -(ONE_SET_WIDTH * 2)) {
-      trackOffsetRef.current += ONE_SET_WIDTH;
-      targetTrackOffsetRef.current += ONE_SET_WIDTH;
-    } else if (curr > -ONE_SET_WIDTH) {
-      trackOffsetRef.current -= ONE_SET_WIDTH;
-      targetTrackOffsetRef.current -= ONE_SET_WIDTH;
+    if (oneSetWidth > 0) {
+      const curr = trackOffsetRef.current;
+      if (curr < -(oneSetWidth * 2)) {
+        trackOffsetRef.current += oneSetWidth;
+        targetTrackOffsetRef.current += oneSetWidth;
+      } else if (curr > -oneSetWidth) {
+        trackOffsetRef.current -= oneSetWidth;
+        targetTrackOffsetRef.current -= oneSetWidth;
+      }
     }
 
-    // Active item index calculation (mapped to 0..5)
+    // Active item index calculation
+    const count = Math.max(1, industriesList.length);
     const activeGlobal = Math.round(-trackOffsetRef.current / CARD_STRIDE);
-    const activeDot = ((activeGlobal % BASE_INDUSTRIES.length) + BASE_INDUSTRIES.length) % BASE_INDUSTRIES.length;
+    const activeDot = ((activeGlobal % count) + count) % count;
     if (activeDot !== lastActiveRef.current) {
       lastActiveRef.current = activeDot;
       onActiveIndexChange(activeDot);
@@ -666,11 +675,11 @@ function CarouselScene({
 
   return (
     <group>
-      {LOOP_ITEMS.map((item, idx) => (
+      {loopItems.map((item, idx) => (
         <SlideCard
           key={item.uniqueKey}
           item={item}
-          texture={textures[idx % BASE_INDUSTRIES.length]}
+          texture={textures[idx % Math.max(1, industriesList.length)]}
           trackOffsetRef={trackOffsetRef}
           hasMovedEnoughForDrag={hasMovedEnoughForDrag}
           onCardClick={onCardClick}
@@ -684,9 +693,41 @@ function CarouselScene({
 /* ═══════════════════════════════════════════════════════════════════════════
    MAIN CURVED PERSPECTIVE SLIDER EXPORT WITH PROJECT-STYLE DETAIL DRAWER
 ═══════════════════════════════════════════════════════════════════════════ */
-export default function CurvedPerspectiveSlider() {
+export default function CurvedPerspectiveSlider({
+  industries = [],
+}: {
+  industries?: IndustryDetailData[];
+}) {
+  const industriesList = industries;
+  const count = industriesList.length;
+  const loopItems = React.useMemo(
+    () =>
+      count === 0
+        ? []
+        : [
+            ...industriesList.map((item, idx) => ({
+              ...item,
+              uniqueKey: `set1-${item.id}-${idx}`,
+              globalIndex: idx,
+            })),
+            ...industriesList.map((item, idx) => ({
+              ...item,
+              uniqueKey: `set2-${item.id}-${idx}`,
+              globalIndex: idx + count,
+            })),
+            ...industriesList.map((item, idx) => ({
+              ...item,
+              uniqueKey: `set3-${item.id}-${idx}`,
+              globalIndex: idx + count * 2,
+            })),
+          ],
+    [industriesList, count]
+  );
+  const oneSetWidth = count * CARD_STRIDE;
+  const initialCenter = count > 0 ? count : 0;
+
   const [mounted, setMounted] = useState(false);
-  const [activeDotIndex, setActiveDotIndex] = useState(3);
+  const [activeDotIndex, setActiveDotIndex] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const [isHoveringCenter, setIsHoveringCenter] = useState(false);
   const [selectedIndustry, setSelectedIndustry] = useState<IndustryDetailData | null>(null);
@@ -701,8 +742,8 @@ export default function CurvedPerspectiveSlider() {
   }, [activeDotIndex]);
 
   // Smooth glide track offset in world units
-  const trackOffsetRef = useRef<number>(-INITIAL_CENTER_INDEX * CARD_STRIDE);
-  const targetTrackOffsetRef = useRef<number>(-INITIAL_CENTER_INDEX * CARD_STRIDE);
+  const trackOffsetRef = useRef<number>(-initialCenter * CARD_STRIDE);
+  const targetTrackOffsetRef = useRef<number>(-initialCenter * CARD_STRIDE);
 
   // Pointer drag state
   const dragStartX = useRef<number>(0);
@@ -717,11 +758,17 @@ export default function CurvedPerspectiveSlider() {
 
   useEffect(() => {
     setMounted(true);
+    if (industriesList.length === 0) {
+      setTextures([]);
+      return;
+    }
 
-    const loadedTextures: THREE.CanvasTexture[] = BASE_INDUSTRIES.map((ind) => {
+    const loadedTextures: THREE.CanvasTexture[] = industriesList.map((ind) => {
       const img = new Image();
       img.crossOrigin = "anonymous";
-      img.src = ind.imageUrl;
+      if (ind.imageUrl?.trim()) {
+        img.src = ind.imageUrl;
+      }
       return createCardCanvasTexture(img, ind.title, ind.category, ind.accentColor, ind.num);
     });
 
@@ -730,7 +777,7 @@ export default function CurvedPerspectiveSlider() {
     return () => {
       loadedTextures.forEach((tex) => tex.dispose());
     };
-  }, []);
+  }, [industriesList]);
 
   // Smooth glide navigation helper
   const glideToIndex = useCallback((targetIndex: number) => {
@@ -964,15 +1011,15 @@ export default function CurvedPerspectiveSlider() {
     if (hasMovedEnoughForDrag.current) return;
     const currentCardIndex = Math.round(-targetTrackOffsetRef.current / CARD_STRIDE);
     const diff = globalIndex - currentCardIndex;
-    if (diff === 0) {
+    if (diff === 0 && industriesList.length > 0) {
       // Active center card clicked - open detail drawer
-      const baseIndex = ((globalIndex % BASE_INDUSTRIES.length) + BASE_INDUSTRIES.length) % BASE_INDUSTRIES.length;
-      openActiveIndustryDrawer(BASE_INDUSTRIES[baseIndex]);
+      const baseIndex = ((globalIndex % industriesList.length) + industriesList.length) % industriesList.length;
+      openActiveIndustryDrawer(industriesList[baseIndex]);
     }
     // Side card clicked - DO NOT change slide on click!
   };
 
-  const activeIndustry = BASE_INDUSTRIES[activeDotIndex] || BASE_INDUSTRIES[0];
+  const activeIndustry = industriesList[activeDotIndex] || industriesList[0];
 
   const lastOpenTimeRef = useRef<number>(0);
   const openActiveIndustryDrawer = (itemToOpen?: IndustryDetailData) => {
@@ -1005,6 +1052,21 @@ export default function CurvedPerspectiveSlider() {
       openActiveIndustryDrawer();
     }
   };
+
+  if (!activeIndustry) {
+    return (
+      <section id="industries" className="relative w-full bg-[#F4F4F0] select-none overflow-hidden border-t border-neutral-200">
+        <div className="w-full max-w-8xl mx-auto px-6 sm:px-12 py-16 sm:py-24">
+          <h2 className="font-mg12-regular text-3xl sm:text-4xl lg:text-5xl text-neutral-900 tracking-tight mb-3">
+            Industries We Address
+          </h2>
+          <p className="font-mono text-xs uppercase tracking-widest text-neutral-500">
+            No industries published yet. Add industries under Global Content → Industries.
+          </p>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section id="industries" className="relative w-full bg-[#F4F4F0] select-none overflow-hidden">
@@ -1097,6 +1159,9 @@ export default function CurvedPerspectiveSlider() {
               >
                 <ambientLight intensity={1.3} />
                 <CarouselScene
+                  industriesList={industriesList}
+                  loopItems={loopItems}
+                  oneSetWidth={oneSetWidth}
                   trackOffsetRef={trackOffsetRef}
                   targetTrackOffsetRef={targetTrackOffsetRef}
                   hasMovedEnoughForDrag={hasMovedEnoughForDrag}
@@ -1116,7 +1181,7 @@ export default function CurvedPerspectiveSlider() {
 
           {/* Screen Reader accessible semantic links */}
           <div className="sr-only" style={{ pointerEvents: "none" }} data-centered={activeDotIndex}>
-            {BASE_INDUSTRIES.map((ind) => (
+            {industriesList.map((ind) => (
               <a key={ind.id} href={ind.link}>
                 {ind.alt}
               </a>
@@ -1135,7 +1200,7 @@ export default function CurvedPerspectiveSlider() {
           <div className="space-y-3 max-w-5xl lg:max-w-6xl w-full">
             <div className="flex items-center gap-2.5">
               <span className="font-mono text-xs text-black font-bold tracking-wider">
-                {activeIndustry.num} / 06
+                {activeIndustry?.num || "00"} / {String(industriesList.length).padStart(2, "0")}
               </span>
               <span className="font-mono text-xs text-neutral-400 uppercase tracking-widest">
                 {"//"} {activeIndustry.category}

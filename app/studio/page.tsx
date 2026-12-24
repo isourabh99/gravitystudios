@@ -6,7 +6,9 @@ import Footer from "@/components/footer/Footer";
 import ShutterImage from "@/components/ui/ShutterImage";
 import ScrambleText from "@/components/ui/ScrambleText";
 import CtaButton from "@/components/ui/CtaButton";
-import { getPagesConfig } from "@/lib/cms/store";
+import { getPageBySlug } from "@/lib/cms/store";
+
+export const revalidate = 3600;
 
 export const metadata = {
   title: "Studio & Manifesto | Gravity Studios",
@@ -15,8 +17,7 @@ export const metadata = {
 
 export default async function StudioPage() {
   const accentColor = "#ED3327";
-  const pages = await getPagesConfig();
-  const studioPage = pages?.studio as any;
+  const studioPage = (await getPageBySlug("studio")) as any;
   const heroSection = studioPage?.sections?.find((s: any) => s.id === "studio-hero") || {};
   const pillars: any[] = heroSection.pillars || [];
   const team: any[] = heroSection.team || [];

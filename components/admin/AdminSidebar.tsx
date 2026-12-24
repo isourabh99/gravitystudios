@@ -25,6 +25,8 @@ import {
   Mail,
   Users,
   Layers,
+  Briefcase,
+  Building2,
 } from "lucide-react";
 import GravityLogo from "@/components/logo/GravityLogo";
 import ScrambleText from "@/components/ui/ScrambleText";
@@ -75,11 +77,14 @@ export default function AdminSidebar({
     pathname.startsWith("/admin/database")
   );
   const [globalContentOpen, setGlobalContentOpen] = useState(
-    pathname.startsWith("/admin/global/clients") || pathname.startsWith("/admin/projects")
+    pathname.startsWith("/admin/global/clients") ||
+    pathname.startsWith("/admin/global/services") ||
+    pathname.startsWith("/admin/global/industries") ||
+    pathname.startsWith("/admin/projects") ||
+    pathname.startsWith("/admin/blogs")
   );
   const [pagesDropdownOpen, setPagesDropdownOpen] = useState(
-    pathname.startsWith("/admin/pages") ||
-    pathname.startsWith("/admin/blogs")
+    pathname.startsWith("/admin/pages")
   );
 
   const isLight = adminTheme === "light";
@@ -100,7 +105,6 @@ export default function AdminSidebar({
     { name: "Services Page", slug: "services", href: "/admin/pages/services", badge: "SEC", perm: "pages" as AdminPermissionKey },
     { name: "Studio Page", slug: "studio", href: "/admin/pages/studio", badge: "SEC", perm: "pages" as AdminPermissionKey },
     { name: "Industries Page", slug: "industries", href: "/admin/pages/industries", badge: "SEC", perm: "pages" as AdminPermissionKey },
-    { name: "Blogs", slug: "blogs", href: "/admin/blogs", badge: "CRUD", perm: "blogs" as AdminPermissionKey },
     { name: "Contact Page", slug: "contact", href: "/admin/pages/contact", badge: "SEC", perm: "pages" as AdminPermissionKey },
   ].filter((item) => canAccess(item.perm));
 
@@ -344,8 +348,8 @@ export default function AdminSidebar({
           </div>
           )}
 
-          {/* 2B. GLOBAL CONTENT DROPDOWN (Clients, etc.) */}
-          {(canAccess("projects") || canAccess("pages")) && (
+          {/* 2B. GLOBAL CONTENT DROPDOWN (Clients, Projects, Services, Industries, Blogs) */}
+          {(canAccess("projects") || canAccess("pages") || canAccess("blogs")) && (
             <div className="pt-1">
               {!isCollapsed ? (
                 <>
@@ -353,7 +357,11 @@ export default function AdminSidebar({
                     type="button"
                     onClick={() => setGlobalContentOpen(!globalContentOpen)}
                     className={`flex items-center justify-between w-full px-3 py-2.5 rounded-none text-xs font-medium transition-all cursor-pointer ${
-                      pathname.startsWith("/admin/global/clients") || pathname.startsWith("/admin/projects")
+                      pathname.startsWith("/admin/global/clients") ||
+                      pathname.startsWith("/admin/global/services") ||
+                      pathname.startsWith("/admin/global/industries") ||
+                      pathname.startsWith("/admin/projects") ||
+                      pathname.startsWith("/admin/blogs")
                         ? isLight
                           ? "bg-neutral-100 text-black font-bold shadow-xs"
                           : "bg-[#141418] text-white font-bold shadow-xs"
@@ -366,7 +374,11 @@ export default function AdminSidebar({
                       <Layers
                         className="w-4 h-4 shrink-0"
                         style={
-                          pathname.startsWith("/admin/global/clients") || pathname.startsWith("/admin/projects")
+                          pathname.startsWith("/admin/global/clients") ||
+                          pathname.startsWith("/admin/global/services") ||
+                          pathname.startsWith("/admin/global/industries") ||
+                          pathname.startsWith("/admin/projects") ||
+                          pathname.startsWith("/admin/blogs")
                             ? { color: accentColor }
                             : {}
                         }
@@ -433,6 +445,75 @@ export default function AdminSidebar({
                           <span className="text-[9px] text-neutral-500 font-mono">CRUD</span>
                         </Link>
                       )}
+                      {canAccess("pages") && (
+                        <>
+                          <Link
+                            href="/admin/global/services"
+                            className={`flex items-center justify-between px-3 py-1.5 rounded-none text-[11px] font-mono transition-all ${
+                              pathname.startsWith("/admin/global/services")
+                                ? isLight
+                                  ? "bg-neutral-200 text-black font-bold"
+                                  : "bg-neutral-800 text-white font-bold"
+                                : isLight
+                                ? "text-neutral-500 hover:text-black hover:bg-neutral-100"
+                                : "text-neutral-400 hover:text-neutral-200 hover:bg-neutral-900/50"
+                            }`}
+                          >
+                            <span className="flex items-center gap-2">
+                              <Briefcase
+                                className="w-3.5 h-3.5 shrink-0"
+                                style={pathname.startsWith("/admin/global/services") ? { color: accentColor } : {}}
+                              />
+                              Services
+                            </span>
+                            <span className="text-[9px] text-neutral-500 font-mono">CMS</span>
+                          </Link>
+                          <Link
+                            href="/admin/global/industries"
+                            className={`flex items-center justify-between px-3 py-1.5 rounded-none text-[11px] font-mono transition-all ${
+                              pathname.startsWith("/admin/global/industries")
+                                ? isLight
+                                  ? "bg-neutral-200 text-black font-bold"
+                                  : "bg-neutral-800 text-white font-bold"
+                                : isLight
+                                ? "text-neutral-500 hover:text-black hover:bg-neutral-100"
+                                : "text-neutral-400 hover:text-neutral-200 hover:bg-neutral-900/50"
+                            }`}
+                          >
+                            <span className="flex items-center gap-2">
+                              <Building2
+                                className="w-3.5 h-3.5 shrink-0"
+                                style={pathname.startsWith("/admin/global/industries") ? { color: accentColor } : {}}
+                              />
+                              Industries
+                            </span>
+                            <span className="text-[9px] text-neutral-500 font-mono">CMS</span>
+                          </Link>
+                        </>
+                      )}
+                      {canAccess("blogs") && (
+                        <Link
+                          href="/admin/blogs"
+                          className={`flex items-center justify-between px-3 py-1.5 rounded-none text-[11px] font-mono transition-all ${
+                            pathname.startsWith("/admin/blogs")
+                              ? isLight
+                                ? "bg-neutral-200 text-black font-bold"
+                                : "bg-neutral-800 text-white font-bold"
+                              : isLight
+                              ? "text-neutral-500 hover:text-black hover:bg-neutral-100"
+                              : "text-neutral-400 hover:text-neutral-200 hover:bg-neutral-900/50"
+                          }`}
+                        >
+                          <span className="flex items-center gap-2">
+                            <Newspaper
+                              className="w-3.5 h-3.5 shrink-0"
+                              style={pathname.startsWith("/admin/blogs") ? { color: accentColor } : {}}
+                            />
+                            Blogs
+                          </span>
+                          <span className="text-[9px] text-neutral-500 font-mono">CMS</span>
+                        </Link>
+                      )}
                     </div>
                   )}
                 </>
@@ -456,9 +537,7 @@ export default function AdminSidebar({
                 <button
                   type="button"
                   onClick={() => setPagesDropdownOpen(!pagesDropdownOpen)}
-                  className={`flex items-center justify-between w-full px-3 py-2.5 rounded-none text-xs font-medium transition-all cursor-pointer ${pathname.startsWith("/admin/pages") ||
-                    pathname.startsWith("/admin/projects") ||
-                    pathname.startsWith("/admin/blogs")
+                  className={`flex items-center justify-between w-full px-3 py-2.5 rounded-none text-xs font-medium transition-all cursor-pointer ${pathname.startsWith("/admin/pages")
                     ? isLight
                       ? "bg-neutral-100 text-black  font-bold shadow-xs"
                       : "bg-[#141418] text-white  font-bold shadow-xs"

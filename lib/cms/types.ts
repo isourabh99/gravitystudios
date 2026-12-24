@@ -404,6 +404,60 @@ export interface UpdateDeliveryLog {
   sentAt: string;
 }
 
+export interface GlobalServiceItem {
+  id: string;
+  number: string;
+  title: string;
+  subtitle: string;
+  category: string;
+  tagline: string;
+  description: string;
+  imageUrl: string;
+  imageAlt?: string;
+  accentColor?: string;
+  overview: string;
+  challenge: string;
+  solution: string;
+  deliverables: string[];
+  technologies: string[];
+  results: { value: string; label: string }[];
+  domain?: string;
+  timeline?: string;
+  year?: string;
+  serviceType?: string;
+  published?: boolean;
+  orderIndex: number;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface GlobalIndustryItem {
+  id: string;
+  number: string;
+  title: string;
+  category: string;
+  tagline: string;
+  description: string;
+  imageUrl: string;
+  imageAlt?: string;
+  accentColor?: string;
+  link?: string;
+  overview: string;
+  challenge: string;
+  solution: string;
+  deliverables: string[];
+  technologies: string[];
+  results: { value: string; label: string }[];
+  domain?: string;
+  location?: string;
+  year?: string;
+  sectorType?: string;
+  published?: boolean;
+  orderIndex: number;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
 export interface CMSFullStore {
   version: string;
   updatedAt: string;

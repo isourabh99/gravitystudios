@@ -90,7 +90,7 @@ export default function UniversalLoader({
   pathname = "/",
   topLeft,
   bottomRight,
-  duration = 1400,
+  duration = 450,
   onComplete,
 }: UniversalLoaderProps) {
   const [isExiting, setIsExiting] = useState(false);

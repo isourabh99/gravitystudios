@@ -23,6 +23,10 @@ import {
   getClients,
   saveClient,
   deleteClient,
+  saveServiceItem,
+  deleteServiceItem,
+  saveIndustryItem,
+  deleteIndustryItem,
   saveBlogPost,
   deleteBlogPost,
   reorderBlogPosts,
@@ -50,6 +54,8 @@ import {
   TrackingSettings,
   ProjectItem,
   ClientRecord,
+  GlobalServiceItem,
+  GlobalIndustryItem,
   BlogPostItem,
   DatabaseConfig,
   NavbarSettings,
@@ -842,6 +848,66 @@ export async function changePasswordAction(
 
     revalidatePath("/admin/profile");
     return { success: true, message: "Master passcode updated successfully." };
+  } catch (err) {
+    return { success: false, error: (err as Error).message };
+  }
+}
+
+/**
+ * Save / Delete Global Service (`services` collection)
+ */
+export async function saveGlobalServiceAction(
+  input: Partial<GlobalServiceItem> & { title: string }
+): Promise<ActionResponse<GlobalServiceItem>> {
+  try {
+    const saved = await saveServiceItem(input);
+    revalidatePath("/", "layout");
+    revalidatePath("/services");
+    revalidatePath("/admin/global/services");
+    return { success: true, message: `Service "${saved.title}" saved.`, data: saved };
+  } catch (err) {
+    return { success: false, error: (err as Error).message };
+  }
+}
+
+export async function deleteGlobalServiceAction(id: string): Promise<ActionResponse<void>> {
+  try {
+    await deleteServiceItem(id);
+    revalidatePath("/", "layout");
+    revalidatePath("/services");
+    revalidatePath("/admin/global/services");
+    return { success: true, message: "Service deleted." };
+  } catch (err) {
+    return { success: false, error: (err as Error).message };
+  }
+}
+
+/**
+ * Save / Delete Global Industry (`industries` collection)
+ */
+export async function saveGlobalIndustryAction(
+  input: Partial<GlobalIndustryItem> & { title: string }
+): Promise<ActionResponse<GlobalIndustryItem>> {
+  try {
+    const saved = await saveIndustryItem(input);
+    revalidatePath("/", "layout");
+    revalidatePath("/services");
+    revalidatePath("/industries");
+    revalidatePath("/admin/global/industries");
+    return { success: true, message: `Industry "${saved.title}" saved.`, data: saved };
+  } catch (err) {
+    return { success: false, error: (err as Error).message };
+  }
+}
+
+export async function deleteGlobalIndustryAction(id: string): Promise<ActionResponse<void>> {
+  try {
+    await deleteIndustryItem(id);
+    revalidatePath("/", "layout");
+    revalidatePath("/services");
+    revalidatePath("/industries");
+    revalidatePath("/admin/global/industries");
+    return { success: true, message: "Industry deleted." };
   } catch (err) {
     return { success: false, error: (err as Error).message };
   }

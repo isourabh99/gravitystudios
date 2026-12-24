@@ -159,15 +159,23 @@ export default function AlternatingItemView({
           </div>
 
           {/* Panoramic Visible 16:9 Image Banner */}
-          <div className="relative w-full h-28 sm:h-31 md:h-33 rounded-none overflow-hidden my-2 border border-neutral-800 group-hover:border-neutral-600 transition-colors shadow-md shrink-0">
-            <Image
-              src={item.imageUrl}
-              alt={item.imageAlt}
-              fill
-              sizes="(max-width: 640px) 350px, (max-width: 768px) 400px, 440px"
-              className="object-cover object-center filter brightness-[0.94] contrast-[1.08] transition-transform duration-500 ease-out group-hover:scale-106"
-              unoptimized
-            />
+          <div className="relative w-full h-28 sm:h-31 md:h-33 rounded-none overflow-hidden my-2 border border-neutral-800 group-hover:border-neutral-600 transition-colors shadow-md shrink-0 bg-neutral-900">
+            {(() => {
+              const raw = typeof item.imageUrl === "string" ? item.imageUrl.trim() : "";
+              const isValidSrc =
+                raw.length > 0 &&
+                (raw.startsWith("/") ||
+                  raw.startsWith("http://") ||
+                  raw.startsWith("https://") ||
+                  raw.startsWith("data:"));
+              return isValidSrc ? (
+                <img
+                  src={raw}
+                  alt={item.imageAlt || item.title}
+                  className="absolute inset-0 w-full h-full object-cover object-center filter brightness-[0.94] contrast-[1.08] transition-transform duration-500 ease-out group-hover:scale-106"
+                />
+              ) : null;
+            })()}
             {/* Soft bottom vignette */}
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent pointer-events-none" />
             

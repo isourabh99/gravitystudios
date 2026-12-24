@@ -9,6 +9,7 @@ import {
   getProjectsSummary,
   getBlogPosts,
   getClients,
+  getServicesList,
   enrichTestimonialsWithClients,
 } from "@/lib/cms/store";
 import type { PageContentSection } from "@/lib/cms/types";
@@ -16,12 +17,26 @@ import type { PageContentSection } from "@/lib/cms/types";
 export const revalidate = 3600;
 
 export default async function SinglePageHome() {
-  const [homePage, projects, blogs, clientsList] = await Promise.all([
+  const [homePage, projects, blogs, clientsList, globalServices] = await Promise.all([
     getPageBySlug("home"),
     getProjectsSummary().catch(() => []),
     getBlogPosts().catch(() => []),
     getClients().catch(() => []),
+    getServicesList().catch(() => []),
   ]);
+  const publishedGlobalServices = globalServices
+    .filter((s) => s.published !== false)
+    .map((s, idx, arr) => ({
+      id: s.id,
+      number: s.number || String(idx + 1).padStart(2, "0"),
+      total: String(arr.length).padStart(2, "0"),
+      title: s.title,
+      description: s.description,
+      image: s.imageUrl,
+      ctaText: "Explore Service",
+      ctaHref: "/services",
+      tagline: s.tagline || s.category,
+    }));
   const sections: PageContentSection[] = homePage?.sections || [];
   const heroSection = sections.find((s) => s.id === "hero");
   const clientsSection = sections.find((s) => s.id === "clients");
@@ -60,7 +75,7 @@ export default async function SinglePageHome() {
       {servicesSection?.visible !== false && (
         <HomeServicesSection
           accentColor="#ED3327"
-          initialServices={(servicesSection as any)?.items || (servicesSection as any)?.services || []}
+          initialServices={publishedGlobalServices}
         />
       )}
       {newsSection?.visible !== false && (

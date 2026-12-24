@@ -320,9 +320,9 @@ export default function StudioFileUpload({
       : "";
 
   const metaLine = [
-    recommendedDimensions ? `Recommended: ${recommendedDimensions}` : null,
+    recommendedDimensions ? `Required: ${recommendedDimensions}` : null,
     maxSizeLabel ? maxSizeLabel : null,
-    actualDims ? `Actual: ${actualDims}` : null,
+    actualDims ? `Uploaded: ${actualDims}` : null,
   ]
     .filter(Boolean)
     .join(" · ");

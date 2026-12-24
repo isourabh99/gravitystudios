@@ -21,16 +21,7 @@ export default function HorizontalServicesShowcase({
   const [items, setItems] = useState<ConveyorServiceItem[]>(initialItems);
 
   useEffect(() => {
-    if (initialItems.length > 0) return;
-    fetch("/api/pages/services/showcase")
-      .then((res) => res.json())
-      .then((res) => {
-        const fetched = res?.data?.items || res?.data?.services;
-        if (Array.isArray(fetched) && fetched.length > 0) {
-          setItems(fetched);
-        }
-      })
-      .catch(() => {});
+    setItems(initialItems);
   }, [initialItems]);
   const containerRef = useRef<HTMLDivElement>(null);
   const lenis = useSmoothScroll();

@@ -6,6 +6,8 @@ const dbName = process.env.MONGODB_DB || "gravity_studio_localDB";
 export const CMS_COLLECTIONS = [
   "pages",
   "projects",
+  "services",
+  "industries",
   "clients",
   "blogs",
   "seo",

@@ -43,25 +43,25 @@ function ActionSvg({
   const colorCls =
     action === "delete"
       ? isDark
-        ? "text-neutral-300 group-hover:text-white group-active:text-white"
-        : "text-neutral-800 group-hover:text-white group-active:text-white"
+        ? "text-neutral-300 group-hover/action:text-white group-active/action:text-white"
+        : "text-neutral-800 group-hover/action:text-white group-active/action:text-white"
       : action === "view"
         ? isDark
-          ? "text-white group-hover:text-white group-active:text-white"
-          : "text-neutral-900 group-hover:text-white group-active:text-white"
+          ? "text-white group-hover/action:text-white group-active/action:text-white"
+          : "text-neutral-900 group-hover/action:text-white group-active/action:text-white"
         : isDark
-          ? "text-white group-hover:text-black group-active:text-black"
-          : "text-neutral-900 group-hover:text-black group-active:text-black";
+          ? "text-white group-hover/action:text-black group-active/action:text-black"
+          : "text-neutral-900 group-hover/action:text-black group-active/action:text-black";
 
   let animCls = "transition-colors duration-200 ease-out";
   if (action === "close" || action === "add") {
-    animCls = "transition-transform duration-300 ease-out group-hover:rotate-90 group-active:rotate-90";
+    animCls = "transition-transform duration-300 ease-out group-hover/action:rotate-90 group-active/action:rotate-90";
   } else if (action === "refresh") {
     animCls = loading
       ? "animate-spin"
-      : "transition-transform duration-500 ease-out group-hover:rotate-180 group-active:rotate-180";
+      : "transition-transform duration-500 ease-out group-hover/action:rotate-180 group-active/action:rotate-180";
   } else if (action === "menu") {
-    animCls = "transition-transform duration-300 ease-out group-hover:scale-110 group-active:scale-110";
+    animCls = "transition-transform duration-300 ease-out group-hover/action:scale-110 group-active/action:scale-110";
   }
 
   const iconSizeCls =
@@ -186,22 +186,22 @@ export default function StudioActionButton({
   const labelColorCls =
     action === "delete"
       ? isDark
-        ? "text-neutral-300 group-hover:text-white"
-        : "text-neutral-800 group-hover:text-white"
+        ? "text-neutral-300 group-hover/action:text-white"
+        : "text-neutral-800 group-hover/action:text-white"
       : action === "view"
         ? isDark
-          ? "text-white group-hover:text-white"
-          : "text-neutral-900 group-hover:text-white"
+          ? "text-white group-hover/action:text-white"
+          : "text-neutral-900 group-hover/action:text-white"
         : isDark
-          ? "text-white group-hover:text-black"
-          : "text-neutral-900 group-hover:text-black";
+          ? "text-white group-hover/action:text-black"
+          : "text-neutral-900 group-hover/action:text-black";
 
-  const baseCls = `group relative inline-flex items-center justify-center gap-2 rounded-none overflow-hidden cursor-pointer focus:outline-none transition-colors duration-200 select-none shrink-0 disabled:opacity-50 disabled:cursor-not-allowed ${sizeCls} ${surfaceCls} ${className}`;
+  const baseCls = `group/action relative inline-flex items-center justify-center gap-2 rounded-none overflow-hidden cursor-pointer focus:outline-none transition-colors duration-200 select-none shrink-0 disabled:opacity-50 disabled:cursor-not-allowed ${sizeCls} ${surfaceCls} ${className}`;
 
   const content = (
     <>
       <span
-        className={`absolute w-2.5 h-2.5 rounded-full scale-0 group-hover:scale-[6.5] group-active:scale-[6.5] transition-transform duration-500 ease-out origin-center pointer-events-none ${circleFillCls}`}
+        className={`absolute w-2.5 h-2.5 rounded-full scale-0 group-hover/action:scale-[6.5] group-active/action:scale-[6.5] transition-transform duration-500 ease-out origin-center pointer-events-none ${circleFillCls}`}
         aria-hidden="true"
       />
       <ActionSvg action={action} loading={loading} isDark={isDark} size={size} />

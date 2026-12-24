@@ -216,11 +216,13 @@ export default function ServiceDetailDrawer({
             >
               {/* 1. TOP HERO MEDIA SECTION */}
               <div className="relative w-full bg-black aspect-16/10 overflow-hidden border-b border-neutral-300">
-                <img
-                  src={service.imageUrl}
-                  alt={service.alt}
-                  className="w-full h-full object-cover select-none pointer-events-none filter brightness-90"
-                />
+                {service.imageUrl?.trim() ? (
+                  <img
+                    src={service.imageUrl}
+                    alt={service.alt}
+                    className="w-full h-full object-cover select-none pointer-events-none filter brightness-90"
+                  />
+                ) : null}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-black/30" />
                 <div className="absolute bottom-4 left-6 right-6 flex items-center justify-between text-xs font-mono text-white/90">
                   <span className="flex items-center gap-2">

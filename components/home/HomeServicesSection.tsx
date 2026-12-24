@@ -30,18 +30,9 @@ export default function HomeServicesSection({
   const [currentIndex, setCurrentIndex] = useState(0);
 
   useEffect(() => {
-    if (initialServices.length > 0) return;
-    fetch("/api/pages/home/services")
-      .then((res) => res.json())
-      .then((res) => {
-        const items = res?.data?.items || res?.data?.services;
-        if (Array.isArray(items) && items.length > 0) {
-          setServicesList(items);
-          setCurrentIndex(0);
-        }
-      })
-      .catch(() => {});
-  }, [initialServices.length]);
+    setServicesList(initialServices);
+    setCurrentIndex(0);
+  }, [initialServices]);
 
   if (servicesList.length === 0) {
     return (

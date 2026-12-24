@@ -82,6 +82,7 @@ export function getRequiredPermissionForPath(
   if (pathname.startsWith("/admin/seo")) return "seo";
   if (pathname.startsWith("/admin/integrations")) return "integrations";
   if (pathname.startsWith("/admin/global/communications")) return "communications";
+  if (pathname.startsWith("/admin/global/services") || pathname.startsWith("/admin/global/industries")) return "pages";
   if (pathname.startsWith("/admin/database")) return "database";
   if (pathname.startsWith("/admin/pages")) return "pages";
   if (pathname.startsWith("/admin/projects")) return "projects";

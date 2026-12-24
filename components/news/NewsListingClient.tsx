@@ -4,7 +4,6 @@ import React, { useState, useMemo } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Search, Sparkles, Filter, Calendar, Clock } from "lucide-react";
 import ShutterImage from "@/components/ui/ShutterImage";
-import ScrambleText from "@/components/ui/ScrambleText";
 import { BlogPostItem } from "@/lib/cms/types";
 
 interface NewsListingClientProps {
@@ -63,7 +62,7 @@ export default function NewsListingClient({
           </div>
 
           <h1 className="text-4xl sm:text-6xl lg:text-7xl font-bold font-mg12-bold tracking-tight text-neutral-950 leading-[1.05]">
-            <ScrambleText text="Insights, 3D Thought & Engineering" hoverColor={accentColor} />
+            Insights, 3D Thought &amp; Engineering
           </h1>
 
           <p className="max-w-2xl text-base sm:text-lg text-neutral-600 font-sans leading-relaxed">
@@ -163,7 +162,7 @@ export default function NewsListingClient({
                       {/* Title, Excerpt & Metadata */}
                       <div className="space-y-2">
                         <h2 className="text-xl sm:text-2xl font-bold font-mg12-bold text-neutral-950 group-hover:text-[#ED3327] transition-colors leading-snug">
-                          <ScrambleText text={blog.title} hoverColor={accentColor} interactive={true} />
+                          {blog.title}
                         </h2>
 
                         <p className="text-sm text-neutral-600 line-clamp-2 leading-relaxed">

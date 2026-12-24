@@ -69,7 +69,7 @@ function sanitizeUser(u: StoredAdminUser): AdminUser {
    ROLES CRUD (`admin_roles`)
    ========================================================================= */
 export async function getAdminRoles(): Promise<AdminRole[]> {
-  return cachedQuery("rbac:roles", 30_000, async () => {
+  return cachedQuery("rbac:roles", 300_000, async () => {
     try {
       const { db, isConnected } = await connectToDatabase();
       if (isConnected && db) {
@@ -181,7 +181,7 @@ export async function deleteAdminRole(
    USERS CRUD (`admin_users`)
    ========================================================================= */
 async function loadStoredUsers(): Promise<StoredAdminUser[]> {
-  return cachedQuery("rbac:users", 30_000, loadStoredUsersUncached);
+  return cachedQuery("rbac:users", 300_000, loadStoredUsersUncached);
 }
 
 async function loadStoredUsersUncached(): Promise<StoredAdminUser[]> {

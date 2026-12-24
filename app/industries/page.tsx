@@ -4,9 +4,10 @@ import { ArrowUpRight, Sparkles } from "lucide-react";
 import Navbar from "@/components/navbar/Navbar";
 import Footer from "@/components/footer/Footer";
 import ShutterImage from "@/components/ui/ShutterImage";
-import ScrambleText from "@/components/ui/ScrambleText";
 import CtaButton from "@/components/ui/CtaButton";
-import { getPagesConfig } from "@/lib/cms/store";
+import { getPageBySlug, getIndustriesList } from "@/lib/cms/store";
+
+export const revalidate = 3600;
 
 export const metadata = {
   title: "Industries & Sectors | Gravity Studios",
@@ -15,10 +16,22 @@ export const metadata = {
 
 export default async function IndustriesPage() {
   const accentColor = "#ED3327";
-  const pages = await getPagesConfig();
-  const industriesPage = pages?.industries as any;
-  const heroSection = industriesPage?.sections?.find((s: any) => s.id === "industries-hero") || {};
-  const industries: any[] = heroSection.sectors || heroSection.industries || [];
+  const [industriesPage, globalIndustries] = await Promise.all([
+    getPageBySlug("industries").catch(() => null),
+    getIndustriesList().catch(() => []),
+  ]);
+  const heroSection = (industriesPage as any)?.sections?.find((s: any) => s.id === "industries-hero") || {};
+  const publishedGlobal = globalIndustries.filter((i) => i.published !== false);
+  const industries: any[] = publishedGlobal.map((i) => ({
+    id: i.id,
+    name: i.title,
+    category: i.category,
+    tagline: i.tagline,
+    description: i.description,
+    image: i.imageUrl,
+    deliverables: i.deliverables,
+    technologies: i.technologies,
+  }));
 
   return (
     <main className="min-h-screen bg-[#F4F4F0] text-neutral-900 flex flex-col font-sans selection:bg-[#ED3327] selection:text-white select-none">
@@ -33,7 +46,7 @@ export default async function IndustriesPage() {
           </div>
 
           <h1 className="text-4xl sm:text-6xl lg:text-7xl font-bold font-mg12-bold tracking-tight text-neutral-950 leading-[1.05] max-w-5xl">
-            <ScrambleText text={heroSection.headline || "Industries"} hoverColor={accentColor} />
+            {heroSection.headline || "Industries"}
           </h1>
 
           {heroSection.description && (
@@ -103,7 +116,7 @@ export default async function IndustriesPage() {
                     </div>
 
                     <h2 className="text-2xl sm:text-4xl font-bold font-mg12-bold text-neutral-950 leading-tight">
-                      <ScrambleText text={ind.name} hoverColor={accentColor} />
+                      {ind.name}
                     </h2>
 
                     {ind.subtitle && (

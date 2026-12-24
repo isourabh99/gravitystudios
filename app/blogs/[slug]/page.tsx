@@ -8,6 +8,8 @@ import ShutterImage from "@/components/ui/ShutterImage";
 import ScrambleText from "@/components/ui/ScrambleText";
 import { getBlogPostBySlug, getBlogPosts } from "@/lib/cms/store";
 
+export const revalidate = 3600;
+
 interface BlogPostPageProps {
   params: Promise<{ slug: string }>;
 }
