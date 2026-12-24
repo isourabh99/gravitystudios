@@ -160,10 +160,27 @@ export default function ProjectDetailDrawer({
     };
   }, [isOpen, initialProjectProp]);
 
-  const project =
+  const rawProject =
     fetchedProject && fetchedProject.slug === initialProjectProp?.slug
       ? fetchedProject
       : initialProjectProp;
+
+  const project = rawProject
+    ? {
+        ...rawProject,
+        tagline: rawProject.tagline || "",
+        description: rawProject.description || "",
+        overview: rawProject.overview || "",
+        challenge: rawProject.challenge || "",
+        solution: rawProject.solution || "",
+        metaString: rawProject.metaString || "",
+        projectType: rawProject.projectType || "",
+        results: Array.isArray(rawProject.results) ? rawProject.results : [],
+        deliverables: Array.isArray(rawProject.deliverables) ? rawProject.deliverables : [],
+        technologies: Array.isArray(rawProject.technologies) ? rawProject.technologies : [],
+        images: Array.isArray(rawProject.images) ? rawProject.images : [],
+      }
+    : null;
 
   // Reset scroll & scramble state when drawer opens or project changes
   useEffect(() => {

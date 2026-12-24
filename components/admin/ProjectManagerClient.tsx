@@ -359,7 +359,7 @@ export default function ProjectManagerClient({
                             action="edit"
                             size="sm"
                             isDark={!isLight}
-                            onClick={() => router.push(`/admin/projects/${project.slug}`)}
+                            href={`/admin/projects/${project.slug}`}
                             title="Edit Case Study"
                           />
                           <StudioActionButton

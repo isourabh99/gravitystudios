@@ -603,7 +603,7 @@ export default function GlobalCatalogManagerClient({
                           action="edit"
                           size="sm"
                           isDark={!isLight}
-                          onClick={() => router.push(`${baseAdminRoute}/${item.id}`)}
+                          href={`${baseAdminRoute}/${item.id}`}
                           title={`Edit ${singularLabel}`}
                         />
                         <StudioActionButton

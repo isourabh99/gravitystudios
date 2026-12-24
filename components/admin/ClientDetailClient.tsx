@@ -376,7 +376,7 @@ export default function ClientDetailClient({
                           action="edit"
                           size="sm"
                           isDark={!isLight}
-                          onClick={() => router.push(`/admin/projects/${p.slug}`)}
+                          href={`/admin/projects/${p.slug}`}
                           title="Edit Project"
                         />
                         <StudioActionButton

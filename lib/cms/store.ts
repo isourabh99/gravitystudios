@@ -620,10 +620,11 @@ export async function getProjectsSummary(): Promise<
       | "liveUrl"
       | "published"
       | "orderIndex"
-    >
+      | "images"
+    > & { video?: { poster?: string } }
   >
 > {
-  return cachedQuery("cms:projects:summary", 300_000, async () => {
+  return cachedQuery("cms:projects:summary:v2", 300_000, async () => {
     try {
       const { db, isConnected } = await connectToDatabase();
       if (isConnected && db) {
@@ -647,6 +648,8 @@ export async function getProjectsSummary(): Promise<
                 liveUrl: 1,
                 published: 1,
                 orderIndex: 1,
+                images: { $slice: 1 },
+                "video.poster": 1,
               },
             }
           )
@@ -677,6 +680,8 @@ export async function getProjectsSummary(): Promise<
       liveUrl: p.liveUrl,
       published: p.published,
       orderIndex: p.orderIndex,
+      images: p.images?.slice(0, 1) || [],
+      video: p.video?.poster ? { poster: p.video.poster } : undefined,
     }));
   });
 }

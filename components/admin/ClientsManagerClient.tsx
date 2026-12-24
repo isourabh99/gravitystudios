@@ -223,7 +223,7 @@ export default function ClientsManagerClient({
                             action="view"
                             size="sm"
                             isDark={!isLight}
-                            onClick={() => router.push(`/admin/global/clients/${client.id}`)}
+                            href={`/admin/global/clients/${client.id}`}
                             title="View Client Projects & Reviews"
                           />
                           <StudioActionButton

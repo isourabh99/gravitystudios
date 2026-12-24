@@ -842,7 +842,7 @@ export default function ProjectEditorClient({
             </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
             <StudioFileUpload
               variant="dropzone"
               mediaType="video"
@@ -875,81 +875,50 @@ export default function ProjectEditorClient({
               isDark={!isLight}
             />
 
-            <StudioFileUpload
-              variant="dropzone"
-              label="Video Poster Thumbnail"
-              recommendedDimensions="1600 × 1000 px (16:10)"
-              maxSizeLabel="PNG, JPG, WEBP · Max 2 MB"
-              previewAspect="16/10"
-              value={project.video?.poster || ""}
-              onChange={(dataUrl) =>
-                setProject({
-                  ...project,
-                  video: {
-                    ...(project.video || {
-                      id: `vid-${Date.now()}`,
-                      type: "video",
-                      src: "",
-                      alt: "Demo",
-                      caption: "SHOWCASE DEMO",
-                    }),
-                    poster: dataUrl,
-                  },
-                })
-              }
-              onClear={() =>
-                setProject({
-                  ...project,
-                  video: { ...project.video, poster: "" },
-                })
-              }
-              isDark={!isLight}
-            />
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <CustomInputField
-              label="Or Video URL (MP4 / WebM)"
-              name="videoSrc"
-              placeholder="https://.../showcase.mp4"
-              value={project.video?.src || ""}
-              onChange={(e) =>
-                setProject({
-                  ...project,
-                  video: {
-                    ...(project.video || {
-                      id: `vid-${Date.now()}`,
-                      type: "video",
-                      alt: "Demo",
-                      caption: "SHOWCASE DEMO",
-                    }),
-                    src: e.target.value,
-                  },
-                })
-              }
-              isDark={!isLight}
-            />
-            <CustomInputField
-              label="Video Slide Caption"
-              name="videoCaption"
-              placeholder="SHOWCASE DEMO"
-              value={project.video?.caption || ""}
-              onChange={(e) =>
-                setProject({
-                  ...project,
-                  video: {
-                    ...(project.video || {
-                      id: `vid-${Date.now()}`,
-                      type: "video",
-                      src: "",
-                      alt: "Demo",
-                    }),
-                    caption: e.target.value,
-                  },
-                })
-              }
-              isDark={!isLight}
-            />
+            <div className="space-y-4">
+              <CustomInputField
+                label="Or Video URL (MP4 / WebM)"
+                name="videoSrc"
+                placeholder="https://.../showcase.mp4"
+                value={project.video?.src || ""}
+                onChange={(e) =>
+                  setProject({
+                    ...project,
+                    video: {
+                      ...(project.video || {
+                        id: `vid-${Date.now()}`,
+                        type: "video",
+                        alt: "Demo",
+                        caption: "SHOWCASE DEMO",
+                      }),
+                      src: e.target.value,
+                    },
+                  })
+                }
+                isDark={!isLight}
+              />
+              <CustomInputField
+                label="Video Slide Caption"
+                name="videoCaption"
+                placeholder="SHOWCASE DEMO"
+                value={project.video?.caption || ""}
+                onChange={(e) =>
+                  setProject({
+                    ...project,
+                    video: {
+                      ...(project.video || {
+                        id: `vid-${Date.now()}`,
+                        type: "video",
+                        src: "",
+                        alt: "Demo",
+                      }),
+                      caption: e.target.value,
+                    },
+                  })
+                }
+                isDark={!isLight}
+              />
+            </div>
           </div>
         </div>
 

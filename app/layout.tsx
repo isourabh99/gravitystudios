@@ -6,6 +6,7 @@ import SmoothScrollProvider from "@/components/providers/SmoothScrollProvider";
 import GoogleAnalytics from "@/components/analytics/GoogleAnalytics";
 import MetaPixel from "@/components/analytics/MetaPixel";
 import ScrollRestoration from "@/components/providers/ScrollRestoration";
+import TopNavigationLoader from "@/components/ui/TopNavigationLoader";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { getGEOSettings, getTrackingSettings, getProjectsSummary } from "@/lib/cms/store";
@@ -186,6 +187,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         />
       </head>
       <body className="min-h-full flex flex-col" suppressHydrationWarning>
+        <TopNavigationLoader />
         <ScrollRestoration />
         <GoogleAnalytics gaId={tracking.googleAnalyticsId} />
         <MetaPixel pixelId={tracking.metaPixelEnabled ? tracking.metaPixelId : undefined} />

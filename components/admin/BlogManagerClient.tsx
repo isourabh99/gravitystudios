@@ -220,7 +220,7 @@ export default function BlogManagerClient({
                           action="edit"
                           size="sm"
                           isDark={!isLight}
-                          onClick={() => router.push(`/admin/blogs/${blog.slug}`)}
+                          href={`/admin/blogs/${blog.slug}`}
                           title="Edit Blog"
                         />
                         <StudioActionButton

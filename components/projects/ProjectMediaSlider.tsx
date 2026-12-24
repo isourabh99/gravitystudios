@@ -16,16 +16,20 @@ export default function ProjectMediaSlider({
   isHovered,
   className = "",
 }: ProjectMediaSliderProps) {
-  const mediaList = useMemo<ProjectMediaItem[]>(
-    () => [project.video, ...project.images],
-    [project.video, project.images]
-  );
+  const mediaList = useMemo<ProjectMediaItem[]>(() => {
+    const raw = [project?.video, ...(Array.isArray(project?.images) ? project.images : [])];
+    return raw.filter((m): m is ProjectMediaItem => Boolean(m && (m.src || m.poster)));
+  }, [project?.video, project?.images]);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
 
-  // Auto-slide every 2 seconds (2000ms) when hovered
+  // Auto-slide every 2 seconds (2000ms); pause on hover without resetting slide
   useEffect(() => {
     if (!isHovered) {
       setActiveIndex(0);
+      return;
+    }
+    if (isPaused || mediaList.length <= 1) {
       return;
     }
 
@@ -34,17 +38,32 @@ export default function ProjectMediaSlider({
     }, 2000);
 
     return () => clearInterval(interval);
-  }, [isHovered, mediaList.length]);
+  }, [isHovered, isPaused, mediaList.length]);
 
-  const currentMedia = mediaList[activeIndex];
+  const safeIndex = mediaList.length > 0 ? activeIndex % mediaList.length : 0;
+  const currentMedia = mediaList[safeIndex];
+
+  if (!currentMedia) {
+    return (
+      <div
+        className={`relative w-full aspect-16/10 overflow-hidden bg-neutral-900 border border-neutral-800 rounded-none shadow-2xl select-none flex items-center justify-center ${className}`}
+      >
+        <span className="font-mono text-[10px] uppercase tracking-widest text-neutral-500">
+          Loading media...
+        </span>
+      </div>
+    );
+  }
 
   return (
     <div
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
       className={`relative w-full aspect-16/10 overflow-hidden bg-neutral-900 border border-neutral-800 rounded-none shadow-2xl select-none ${className}`}
     >
       <AnimatePresence mode="wait">
         <motion.div
-          key={currentMedia.id}
+          key={`${currentMedia.id || "slide"}-${safeIndex}`}
           initial={{ opacity: 0, scale: 0.97 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 1.03 }}
@@ -63,15 +82,18 @@ export default function ProjectMediaSlider({
       {/* Top Right: Progress Indicators (Auto 2s Slide Pagination) */}
       <div className="absolute top-2.5 right-2.5 z-20 flex items-center gap-1.5 px-2 py-1 bg-black/80 backdrop-blur-md rounded-none border border-white/10">
         <span className="font-mono text-[9px] text-neutral-300 mr-1 select-none">
-          {String(activeIndex + 1).padStart(2, "0")}/{String(mediaList.length).padStart(2, "0")}
+          {String(safeIndex + 1).padStart(2, "0")}/{String(mediaList.length).padStart(2, "0")}
         </span>
         {mediaList.map((m, idx) => (
-          <span
-            key={m.id}
-            className={`h-1 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-              idx === activeIndex
+          <button
+            key={`${m.id || "slide"}-${idx}`}
+            type="button"
+            onClick={() => setActiveIndex(idx)}
+            aria-label={`Slide ${idx + 1}`}
+            className={`h-1 cursor-pointer transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+              idx === safeIndex
                 ? "w-4 bg-[#ED3327]"
-                : "w-1.5 bg-white/30"
+                : "w-1.5 bg-white/30 hover:bg-white/60"
             }`}
           />
         ))}
